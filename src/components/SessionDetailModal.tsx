@@ -8,6 +8,16 @@ export interface SessionDetailModalProps {
   onClose: () => void;
 }
 
+const getPillClass = (type: SessionType): string => {
+  switch (type) {
+    case 'lecture': return 'pill-lecture';
+    case 'td': return 'pill-td';
+    case 'tp': return 'pill-tp';
+    case 'exam': return 'pill-exam';
+    default: return 'pill-lecture';
+  }
+};
+
 export default function SessionDetailModal({ session, onClose }: SessionDetailModalProps) {
   const [addedToCalendar, setAddedToCalendar] = useState<boolean>(false);
 
@@ -32,27 +42,21 @@ export default function SessionDetailModal({ session, onClose }: SessionDetailMo
 
   const groupLabel = getGroupBadgeLabel(session.groups);
 
-  const getPillClass = (type: SessionType): string => {
-    switch (type) {
-      case 'lecture': return 'pill-lecture';
-      case 'td': return 'pill-td';
-      case 'tp': return 'pill-tp';
-      case 'exam': return 'pill-exam';
-      default: return 'pill-lecture';
-    }
-  };
-
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 bg-black/80 backdrop-blur-md animate-fadeIn"
-      onClick={onClose}
+    <dialog 
+      open
+      aria-labelledby="modal-session-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3.5 sm:p-4 w-full h-full max-w-none max-h-none m-0 border-none bg-transparent"
     >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close modal backdrop"
+        onClick={onClose}
+        className="fixed inset-0 bg-black/80 backdrop-blur-md animate-fadeIn cursor-default border-none"
+      />
       <div 
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-session-title"
-        className="w-full max-w-lg bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-2xl p-4 sm:p-6 shadow-2xl animate-scaleUp overflow-hidden relative"
-        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-2xl p-4 sm:p-6 shadow-2xl animate-scaleUp overflow-hidden relative z-10"
       >
         {/* Close Button */}
         <button
@@ -153,6 +157,6 @@ export default function SessionDetailModal({ session, onClose }: SessionDetailMo
         </button>
 
       </div>
-    </div>
+    </dialog>
   );
 }

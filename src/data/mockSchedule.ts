@@ -44,9 +44,12 @@ export function getGroupBadgeLabel(groups?: string[]): string {
   if (!groups || groups.length === 0) return 'All Groups';
   if (groups.includes('group-promo') || groups.length >= 4) return 'All Groups';
   
-  const groupNames = groups
-    .filter(g => g !== 'group-promo')
-    .map(g => g.replace('group-', '').toUpperCase());
+  const groupNames: string[] = [];
+  for (const g of groups) {
+    if (g !== 'group-promo') {
+      groupNames.push(g.replace('group-', '').toUpperCase());
+    }
+  }
     
   if (groupNames.length === 1) return `Group ${groupNames[0]}`;
   return `Groups ${groupNames.join(', ')}`;

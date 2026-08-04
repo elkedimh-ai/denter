@@ -10,6 +10,16 @@ export interface FullScheduleDrawerProps {
   onSelectSession: (session: Session) => void;
 }
 
+const getPillClass = (type: SessionType): string => {
+  switch (type) {
+    case 'lecture': return 'pill-lecture';
+    case 'td': return 'pill-td';
+    case 'tp': return 'pill-tp';
+    case 'exam': return 'pill-exam';
+    default: return 'pill-lecture';
+  }
+};
+
 export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelectSession }: FullScheduleDrawerProps) {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('all');
@@ -36,27 +46,21 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
     return matchesSearch && matchesType;
   });
 
-  const getPillClass = (type: SessionType): string => {
-    switch (type) {
-      case 'lecture': return 'pill-lecture';
-      case 'td': return 'pill-td';
-      case 'tp': return 'pill-tp';
-      case 'exam': return 'pill-exam';
-      default: return 'pill-lecture';
-    }
-  };
-
   return (
-    <div 
-      className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-md animate-fadeIn"
-      onClick={onClose}
+    <dialog 
+      open
+      aria-labelledby="drawer-schedule-title"
+      className="fixed inset-0 z-50 flex justify-end w-full h-full max-w-none max-h-none m-0 border-none bg-transparent"
     >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close drawer backdrop"
+        onClick={onClose}
+        className="fixed inset-0 bg-black/75 backdrop-blur-md animate-fadeIn cursor-default border-none"
+      />
       <div 
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="drawer-schedule-title"
-        className="w-full max-w-xl bg-[var(--bg-primary)] border-l border-[var(--bg-glass-border)] h-full flex flex-col shadow-2xl animate-slideLeft"
-        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-xl bg-[var(--bg-primary)] border-l border-[var(--bg-glass-border)] h-full flex flex-col shadow-2xl animate-slideLeft z-10"
       >
         {/* Header */}
         <div className="p-3.5 sm:p-5 border-b border-[var(--bg-glass-border)] flex items-center justify-between glass-pill">
@@ -82,9 +86,14 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
         <div className="p-3.5 border-b border-[var(--bg-glass-border)] space-y-2.5 bg-[var(--bg-card)]">
           {/* Search Input */}
           <div className="relative">
+            <label htmlFor="schedule-search-input" className="sr-only">
+              Search schedule
+            </label>
             <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-2.5" />
             <input
+              id="schedule-search-input"
               type="text"
+              aria-label="Search module, professor, or room"
               placeholder="Search module, professor, or room..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -98,7 +107,7 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
               <button
                 key={type}
                 onClick={() => setSelectedType(type)}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-wider whitespace-nowrap transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
                   selectedType === type
                     ? 'bg-amber-500 text-black font-bold'
                     : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--bg-glass-border)]'
@@ -123,11 +132,20 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
               return (
                 <div
                   key={sess.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => {
                     onSelectSession(sess);
                     onClose();
                   }}
-                  className="glass-card p-3.5 hover:border-amber-500/40 cursor-pointer transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 group"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectSession(sess);
+                      onClose();
+                    }
+                  }}
+                  className="glass-card p-3.5 hover:border-amber-500/40 cursor-pointer transition-colors duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 group"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -173,6 +191,6 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
         </div>
 
       </div>
-    </div>
+    </dialog>
   );
 }

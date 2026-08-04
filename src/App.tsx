@@ -14,7 +14,7 @@ import { Group, NotificationItem, Session, Theme, NavTab } from './types/schedul
 export default function App() {
   // 1. Group Persistence
   const [activeGroup, setActiveGroup] = useState<Group>(() => {
-    const saved = localStorage.getItem('denter_active_group');
+    const saved = localStorage.getItem('denter_active_group:v1') || localStorage.getItem('denter_active_group');
     if (saved) {
       try {
         return JSON.parse(saved) as Group;
@@ -64,7 +64,7 @@ export default function App() {
 
   const handleSelectGroup = useCallback((group: Group) => {
     setActiveGroup(group);
-    localStorage.setItem('denter_active_group', JSON.stringify(group));
+    localStorage.setItem('denter_active_group:v1', JSON.stringify(group));
   }, []);
 
   // 5. Session Detail Modal State

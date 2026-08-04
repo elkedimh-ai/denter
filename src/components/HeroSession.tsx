@@ -15,6 +15,33 @@ interface TypeStyle {
   label: string;
 }
 
+const TYPE_STYLES: Record<SessionType, TypeStyle> = {
+  lecture: {
+    pillClass: 'pill-lecture',
+    glowClass: 'glow-lecture',
+    accentColor: '#f59e0b',
+    label: 'Cours / Amphi',
+  },
+  td: {
+    pillClass: 'pill-td',
+    glowClass: 'glow-td',
+    accentColor: '#14b8a6',
+    label: 'TD (Directed Work)',
+  },
+  tp: {
+    pillClass: 'pill-tp',
+    glowClass: 'glow-tp',
+    accentColor: '#8b5cf6',
+    label: 'TP (Practical Lab)',
+  },
+  exam: {
+    pillClass: 'pill-exam',
+    glowClass: 'glow-exam',
+    accentColor: '#ef4444',
+    label: 'Contrôle / Exam',
+  },
+};
+
 function HeroSession({ session, onSelectSession }: HeroSessionProps) {
   const [timeLeftStr, setTimeLeftStr] = useState<string>('');
   const [progressPercent, setProgressPercent] = useState<number>(0);
@@ -64,34 +91,7 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
     );
   }
 
-  const typeStyles: Record<SessionType, TypeStyle> = {
-    lecture: {
-      pillClass: 'pill-lecture',
-      glowClass: 'glow-lecture',
-      accentColor: '#f59e0b',
-      label: 'Cours / Amphi',
-    },
-    td: {
-      pillClass: 'pill-td',
-      glowClass: 'glow-td',
-      accentColor: '#14b8a6',
-      label: 'TD (Directed Work)',
-    },
-    tp: {
-      pillClass: 'pill-tp',
-      glowClass: 'glow-tp',
-      accentColor: '#8b5cf6',
-      label: 'TP (Practical Lab)',
-    },
-    exam: {
-      pillClass: 'pill-exam',
-      glowClass: 'glow-exam',
-      accentColor: '#ef4444',
-      label: 'Contrôle / Exam',
-    },
-  };
-
-  const style = typeStyles[session.type] || typeStyles.lecture;
+  const style = TYPE_STYLES[session.type] || TYPE_STYLES.lecture;
   const groupLabel = getGroupBadgeLabel(session.groups);
 
   return (
@@ -112,8 +112,16 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
 
       {/* Hero Card */}
       <div
+        role="button"
+        tabIndex={0}
         onClick={() => onSelectSession(session)}
-        className={`group relative overflow-hidden glass-card p-4 sm:p-6 cursor-pointer transition-all duration-300 ${style.glowClass} hover:scale-[1.005] active:scale-[0.99]`}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelectSession(session);
+          }
+        }}
+        className={`group relative overflow-hidden glass-card p-4 sm:p-6 cursor-pointer transition-transform duration-300 ${style.glowClass} hover:scale-[1.005] active:scale-[0.99]`}
       >
         {/* Ambient Glow */}
         <div 
@@ -196,7 +204,7 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
               {/* Progress bar */}
               <div className="w-full h-1 bg-slate-800/30 rounded-full mt-1.5 overflow-hidden">
                 <div 
-                  className="h-full bg-gradient-to-r from-amber-500 to-teal-500 transition-all duration-1000"
+                  className="h-full bg-gradient-to-r from-amber-500 to-teal-500 transition-[width] duration-1000"
                   style={{ width: `${Math.max(10, progressPercent)}%` }}
                 ></div>
               </div>

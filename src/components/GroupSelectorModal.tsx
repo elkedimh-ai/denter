@@ -26,16 +26,20 @@ export default function GroupSelectorModal({ isOpen, onClose, currentGroup, onSe
   if (!isOpen) return null;
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3.5 bg-black/75 backdrop-blur-md animate-fadeIn"
-      onClick={onClose}
+    <dialog 
+      open
+      aria-labelledby="group-selector-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3.5 w-full h-full max-w-none max-h-none m-0 border-none bg-transparent"
     >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close modal backdrop"
+        onClick={onClose}
+        className="fixed inset-0 bg-black/75 backdrop-blur-md animate-fadeIn cursor-default border-none"
+      />
       <div 
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="group-selector-title"
-        className="w-full max-w-md glass-card p-5 sm:p-6 border border-[var(--bg-glass-border)] shadow-2xl relative animate-scaleUp max-h-[90vh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md glass-card p-5 sm:p-6 border border-[var(--bg-glass-border)] shadow-2xl relative animate-scaleUp max-h-[90vh] overflow-y-auto z-10"
       >
         {/* Close Button */}
         <button
@@ -69,11 +73,20 @@ export default function GroupSelectorModal({ isOpen, onClose, currentGroup, onSe
             return (
               <div
                 key={grp.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => {
                   onSelectGroup(grp);
                   onClose();
                 }}
-                className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all duration-200 ${
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectGroup(grp);
+                    onClose();
+                  }
+                }}
+                className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-colors duration-200 ${
                   isSelected
                     ? 'bg-amber-500/15 border-amber-500/50 text-amber-400 shadow-md shadow-amber-500/5'
                     : 'bg-[var(--bg-primary)] border-[var(--bg-glass-border)] hover:border-amber-500/30 text-[var(--text-primary)]'
@@ -108,6 +121,6 @@ export default function GroupSelectorModal({ isOpen, onClose, currentGroup, onSe
         </div>
 
       </div>
-    </div>
+    </dialog>
   );
 }

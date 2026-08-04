@@ -19,18 +19,48 @@ interface TypeStyle {
   pillClass: string;
 }
 
+const FILTER_OPTIONS: FilterOption[] = [
+  { id: 'all', label: 'All Upcoming' },
+  { id: 'today', label: 'Today Only' },
+  { id: 'lecture', label: 'Cours' },
+  { id: 'td', label: 'TDs' },
+  { id: 'tp', label: 'TPs' },
+  { id: 'exam', label: 'Exams' },
+];
+
+const getTypeStyle = (type: SessionType): TypeStyle => {
+  switch (type) {
+    case 'lecture':
+      return {
+        glow: 'glow-lecture',
+        pillClass: 'pill-lecture',
+      };
+    case 'td':
+      return {
+        glow: 'glow-td',
+        pillClass: 'pill-td',
+      };
+    case 'tp':
+      return {
+        glow: 'glow-tp',
+        pillClass: 'pill-tp',
+      };
+    case 'exam':
+      return {
+        glow: 'glow-exam',
+        pillClass: 'pill-exam',
+      };
+    default:
+      return {
+        glow: '',
+        pillClass: 'bg-slate-500/20 text-slate-400',
+      };
+  }
+};
+
 function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarouselProps) {
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const carouselRef = useRef<HTMLDivElement | null>(null);
-
-  const filterOptions: FilterOption[] = [
-    { id: 'all', label: 'All Upcoming' },
-    { id: 'today', label: 'Today Only' },
-    { id: 'lecture', label: 'Cours' },
-    { id: 'td', label: 'TDs' },
-    { id: 'tp', label: 'TPs' },
-    { id: 'exam', label: 'Exams' },
-  ];
 
   const filteredSessions = sessions.filter((sess) => {
     if (activeFilter === 'all') return true;
@@ -42,36 +72,6 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
     if (carouselRef.current) {
       const scrollAmount = direction === 'left' ? -260 : 260;
       carouselRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    }
-  };
-
-  const getTypeStyle = (type: SessionType): TypeStyle => {
-    switch (type) {
-      case 'lecture':
-        return {
-          glow: 'glow-lecture',
-          pillClass: 'pill-lecture',
-        };
-      case 'td':
-        return {
-          glow: 'glow-td',
-          pillClass: 'pill-td',
-        };
-      case 'tp':
-        return {
-          glow: 'glow-tp',
-          pillClass: 'pill-tp',
-        };
-      case 'exam':
-        return {
-          glow: 'glow-exam',
-          pillClass: 'pill-exam',
-        };
-      default:
-        return {
-          glow: '',
-          pillClass: 'bg-slate-500/20 text-slate-400',
-        };
     }
   };
 
@@ -96,14 +96,14 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => scroll('left')}
-            className="w-9 h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--bg-glass-border)] text-[var(--text-secondary)] hover:text-amber-500 hover:border-amber-500/30 flex items-center justify-center transition-all active:scale-95"
+            className="w-9 h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--bg-glass-border)] text-[var(--text-secondary)] hover:text-amber-500 hover:border-amber-500/30 flex items-center justify-center transition-colors duration-200 active:scale-95"
             aria-label="Scroll stream left"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             onClick={() => scroll('right')}
-            className="w-9 h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--bg-glass-border)] text-[var(--text-secondary)] hover:text-amber-500 hover:border-amber-500/30 flex items-center justify-center transition-all active:scale-95"
+            className="w-9 h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--bg-glass-border)] text-[var(--text-secondary)] hover:text-amber-500 hover:border-amber-500/30 flex items-center justify-center transition-colors duration-200 active:scale-95"
             aria-label="Scroll stream right"
           >
             <ChevronRight className="w-4 h-4" />
@@ -114,11 +114,11 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
       {/* Filter Pills with High Contrast Theme Adaptability */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-2.5 mb-1 no-scrollbar">
         <Filter className="w-3.5 h-3.5 text-[var(--text-muted)] flex-shrink-0 ml-1 mr-0.5" />
-        {filterOptions.map((opt) => (
+        {FILTER_OPTIONS.map((opt) => (
           <button
             key={opt.id}
             onClick={() => setActiveFilter(opt.id)}
-            className={`px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold font-mono whitespace-nowrap transition-all duration-200 min-h-[36px] flex items-center ${
+            className={`px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold font-mono whitespace-nowrap transition-colors duration-200 min-h-[36px] flex items-center ${
               activeFilter === opt.id
                 ? 'bg-amber-500 text-black font-extrabold shadow-md shadow-amber-500/20 scale-102'
                 : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--bg-glass-border)] hover:border-amber-500/40 hover:text-[var(--text-primary)]'
@@ -147,9 +147,17 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
             return (
               <div
                 key={sess.id}
+                role="button"
+                tabIndex={0}
                 onClick={() => onSelectSession(sess)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectSession(sess);
+                  }
+                }}
                 style={{ contentVisibility: 'auto', containIntrinsicSize: '260px 180px' }}
-                className={`w-[230px] sm:w-[260px] md:w-[280px] glass-card p-4 cursor-pointer flex flex-col justify-between transition-all duration-300 ${typeStyle.glow} ${
+                className={`w-[230px] sm:w-[260px] md:w-[280px] glass-card p-4 cursor-pointer flex flex-col justify-between transition-transform duration-300 ${typeStyle.glow} ${
                   isDedicated ? 'ring-1 ring-amber-500/40' : ''
                 } hover:-translate-y-0.5 active:scale-[0.98]`}
               >
