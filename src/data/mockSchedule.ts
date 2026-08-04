@@ -1,0 +1,217 @@
+// Mock Dental School Schedule Data for Denter
+import { Group, NotificationItem, Session } from '../types/schedule';
+
+export const MOCK_GROUPS: Group[] = [
+  { id: 'group-a', name: 'Group A', year: '2nd Year Dental' },
+  { id: 'group-b', name: 'Group B', year: '2nd Year Dental' },
+  { id: 'group-c', name: 'Group C', year: '2nd Year Dental' },
+  { id: 'group-d', name: 'Group D', year: '2nd Year Dental' },
+  { id: 'group-promo', name: 'Whole Promotion (All Groups)', year: '2nd Year Dental' },
+];
+
+export const MOCK_NOTIFICATIONS: NotificationItem[] = [
+  {
+    id: 'notif-1',
+    type: 'alert',
+    badge: 'ROOM CHANGE',
+    title: 'TD Pathologie Dentaire moved to Salle TD 4B',
+    time: '10 mins ago',
+    details: 'The 16:00 TD session for Group B has been relocated to Salle 4B due to maintenance.',
+    isImportant: true,
+  },
+  {
+    id: 'notif-2',
+    type: 'warning',
+    badge: 'TP CANCELLED',
+    title: 'TP Prothèse Fixée (Group C) cancelled tomorrow',
+    time: '1 hour ago',
+    details: 'Dr. Khelil has rescheduled the session to Friday 09:00 AM.',
+    isImportant: false,
+  },
+  {
+    id: 'notif-3',
+    type: 'info',
+    badge: 'EXAM ANNOUNCEMENT',
+    title: 'Anatomy Midterm schedule published',
+    time: '3 hours ago',
+    details: 'Grand Amphi - Seating arrangements available on the administrative board.',
+    isImportant: false,
+  }
+];
+
+// Helper to format group array into human-readable label
+export function getGroupBadgeLabel(groups?: string[]): string {
+  if (!groups || groups.length === 0) return 'All Groups';
+  if (groups.includes('group-promo') || groups.length >= 4) return 'All Groups';
+  
+  const groupNames = groups
+    .filter(g => g !== 'group-promo')
+    .map(g => g.replace('group-', '').toUpperCase());
+    
+  if (groupNames.length === 1) return `Group ${groupNames[0]}`;
+  return `Groups ${groupNames.join(', ')}`;
+}
+
+// Priority sorter: dedicated target group sessions first -> all-group sessions second -> other groups third
+export function sortSessionsByGroupPriority(sessions: Session[], activeGroupId?: string): Session[] {
+  return [...sessions].sort((a, b) => {
+    const isTargetA = activeGroupId && activeGroupId !== 'group-promo' && a.groups.includes(activeGroupId);
+    const isTargetB = activeGroupId && activeGroupId !== 'group-promo' && b.groups.includes(activeGroupId);
+
+    const isPromoA = a.groups.includes('group-promo') || a.groups.length >= 4;
+    const isPromoB = b.groups.includes('group-promo') || b.groups.length >= 4;
+
+    // Rank 1: Dedicated group session (not all-promo)
+    const rankA = isTargetA && !isPromoA ? 1 : isPromoA ? 2 : 3;
+    const rankB = isTargetB && !isPromoB ? 1 : isPromoB ? 2 : 3;
+
+    if (rankA !== rankB) return rankA - rankB;
+
+    // Secondary sort: start time
+    if (a.startDateObj && b.startDateObj) {
+      return a.startDateObj.getTime() - b.startDateObj.getTime();
+    }
+    return 0;
+  });
+}
+
+// Dynamic dynamic relative timestamps for dynamic countdowns
+const now = new Date();
+
+const formatTimeStr = (date: Date): string => {
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+};
+
+const session1Start = new Date(now.getTime() + 35 * 60 * 1000); // 35 mins from now
+const session1End = new Date(now.getTime() + 120 * 60 * 1000);
+
+const session2Start = new Date(now.getTime() + 160 * 60 * 1000); // 2.5 hours from now
+const session2End = new Date(now.getTime() + 250 * 60 * 1000);
+
+const session3Start = new Date(now.getTime() + (24 + 1) * 3600 * 1000); // Tomorrow
+const session4Start = new Date(now.getTime() + (48 + 4) * 3600 * 1000); // In 2 days
+const examStart = new Date(now.getTime() + (72 + 8) * 3600 * 1000); // In 3 days
+
+export const MOCK_SESSIONS: Session[] = [
+  {
+    id: 'sess-2',
+    title: 'Fixed Prosthodontics Lab',
+    type: 'tp',
+    typeLabel: 'TP (Travaux Pratiques)',
+    groups: ['group-b'],
+    startTime: formatTimeStr(session1Start),
+    endTime: formatTimeStr(session1End),
+    startDateObj: session1Start,
+    dayLabel: 'Today',
+    location: 'Lab Room TP 3 (Phantom Lab)',
+    professor: 'Dr. M. Khelil',
+    code: 'PROTH-204',
+    description: 'Crown preparation on maxillary central incisor typhodont teeth.',
+    materialsNeeded: 'Typhodont model, High-speed handpiece, Diamond burs.',
+    status: 'upcoming',
+    isHero: true,
+  },
+  {
+    id: 'sess-[1]',
+    title: 'Oral Pathology & Diagnostics',
+    type: 'lecture',
+    typeLabel: 'Cours / Amphi',
+    groups: ['group-promo'],
+    startTime: formatTimeStr(session2Start),
+    endTime: formatTimeStr(session2End),
+    startDateObj: session2Start,
+    dayLabel: 'Today',
+    location: 'Amphi A (Main Hall)',
+    professor: 'Prof. A. Benali',
+    code: 'DENT-201',
+    description: 'Histopathological analysis of periodontal lesions and radiographic diagnosis.',
+    materialsNeeded: 'Bring Clinical Pathology Notebook & Atlas Vol 2.',
+    status: 'upcoming',
+  },
+  {
+    id: 'sess-3',
+    title: 'Operative Dentistry & Endodontics',
+    type: 'td',
+    typeLabel: 'TD (Travaux Dirigés)',
+    groups: ['group-b', 'group-a'],
+    startTime: '16:00',
+    endTime: '17:30',
+    startDateObj: session2Start,
+    dayLabel: 'Today',
+    location: 'Salle TD 4B',
+    professor: 'Mme. Dr. Mansouri',
+    code: 'ENDO-202',
+    description: 'Case study discussion on root canal morphology and rotary instrumentation.',
+    materialsNeeded: 'Calculated working length case studies.',
+    status: 'upcoming',
+  },
+  {
+    id: 'sess-3b',
+    title: 'Periodontology Clinical Workshop',
+    type: 'tp',
+    typeLabel: 'TP (Travaux Pratiques)',
+    groups: ['group-a', 'group-c'],
+    startTime: '14:00',
+    endTime: '16:00',
+    startDateObj: session2Start,
+    dayLabel: 'Today',
+    location: 'Clinic Bay 1',
+    professor: 'Dr. Z. Brahimi',
+    code: 'PERIO-203',
+    description: 'Scaling and root planing simulation on manikins.',
+    materialsNeeded: 'Periodontal probe & Gracey curettes.',
+    status: 'upcoming',
+  },
+  {
+    id: 'sess-4',
+    title: 'Dental Anatomy & Embryology',
+    type: 'lecture',
+    typeLabel: 'Cours / Amphi',
+    groups: ['group-promo'],
+    startTime: '08:30',
+    endTime: '10:30',
+    startDateObj: session3Start,
+    dayLabel: 'Tomorrow',
+    location: 'Amphi B',
+    professor: 'Prof. R. Touati',
+    code: 'ANAT-102',
+    description: 'Occlusal morphology of primary vs permanent dentition.',
+    materialsNeeded: 'Lecture slides printed.',
+    status: 'upcoming',
+  },
+  {
+    id: 'sess-5',
+    title: 'Pediatric Dentistry & Prevention',
+    type: 'tp',
+    typeLabel: 'TP (Travaux Pratiques)',
+    groups: ['group-b', 'group-c'],
+    startTime: '10:45',
+    endTime: '12:45',
+    startDateObj: session4Start,
+    dayLabel: 'Thursday',
+    location: 'Pediatric Clinic Bay 2',
+    professor: 'Dr. S. Amrani',
+    code: 'PEDO-301',
+    description: 'Fissure sealant application and fluoride varnish protocol simulation.',
+    materialsNeeded: 'Clean clinical gown and protective eyewear required.',
+    status: 'upcoming',
+  },
+  {
+    id: 'sess-6',
+    title: 'Head & Neck Anatomy Final Exam',
+    type: 'exam',
+    typeLabel: 'Contrôle / Partiel',
+    groups: ['group-promo'],
+    startTime: '09:00',
+    endTime: '11:00',
+    startDateObj: examStart,
+    dayLabel: 'Friday (Aug 7)',
+    location: 'Grand Amphi Central',
+    professor: 'Departmental Board',
+    code: 'EXAM-ANAT',
+    description: 'Comprehensive written evaluation covering osteology, cranial nerves, and fascia spaces.',
+    materialsNeeded: 'Student ID card & National Dental School Registration required.',
+    status: 'upcoming',
+    isCrucial: true,
+  },
+];

@@ -1,0 +1,42 @@
+export interface Group {
+  id: string;
+  name: string;
+  year: string;
+}
+
+export type NotificationType = 'alert' | 'warning' | 'info';
+
+export interface NotificationItem {
+  id: string;
+  type: NotificationType;
+  badge: string;
+  title: string;
+  time: string;
+  details: string;
+  isImportant: boolean;
+}
+
+export type SessionType = 'tp' | 'td' | 'lecture' | 'exam';
+
+export interface Session {
+  id: string;
+  title: string;
+  type: SessionType;
+  typeLabel: string;
+  groups: string[];
+  startTime: string;
+  endTime: string;
+  startDateObj?: Date;
+  dayLabel: string;
+  location: string;
+  professor: string;
+  code: string;
+  description: string;
+  materialsNeeded?: string;
+  status: 'upcoming' | 'ongoing' | 'completed';
+  isHero?: boolean;
+  isCrucial?: boolean;
+}
+
+export type Theme = 'dark' | 'light';
+export type NavTab = 'overview' | 'schedule' | 'groups';

@@ -1,0 +1,113 @@
+import { useEffect } from 'react';
+import { X, Check, Users, ShieldAlert } from 'lucide-react';
+import { MOCK_GROUPS } from '../data/mockSchedule';
+import { Group } from '../types/schedule';
+
+export interface GroupSelectorModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  currentGroup: Group;
+  onSelectGroup: (group: Group) => void;
+}
+
+export default function GroupSelectorModal({ isOpen, onClose, currentGroup, onSelectGroup }: GroupSelectorModalProps) {
+  // Body scroll lock
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  return (
+    <div 
+      className="fixed inset-0 z-50 flex items-center justify-center p-3.5 bg-black/75 backdrop-blur-md animate-fadeIn"
+      onClick={onClose}
+    >
+      <div 
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="group-selector-title"
+        className="w-full max-w-md glass-card p-5 sm:p-6 border border-[var(--bg-glass-border)] shadow-2xl relative animate-scaleUp max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Close Button */}
+        <button
+          onClick={onClose}
+          className="absolute top-3.5 right-3.5 w-9 h-9 flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] rounded-full hover:bg-[var(--bg-glass-border)] transition-colors"
+          aria-label="Close group selector"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        {/* Modal Header */}
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-2.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30">
+            <Users className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 id="group-selector-title" className="text-base font-bold text-[var(--text-primary)]">
+              Select Student Group
+            </h3>
+            <p className="text-xs text-[var(--text-muted)]">
+              Choose your promotion group to view your personalized schedule.
+            </p>
+          </div>
+        </div>
+
+        {/* Group Options List */}
+        <div className="space-y-2 mb-5">
+          {MOCK_GROUPS.map((grp) => {
+            const isSelected = currentGroup && currentGroup.id === grp.id;
+
+            return (
+              <div
+                key={grp.id}
+                onClick={() => {
+                  onSelectGroup(grp);
+                  onClose();
+                }}
+                className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-all duration-200 ${
+                  isSelected
+                    ? 'bg-amber-500/15 border-amber-500/50 text-amber-400 shadow-md shadow-amber-500/5'
+                    : 'bg-[var(--bg-primary)] border-[var(--bg-glass-border)] hover:border-amber-500/30 text-[var(--text-primary)]'
+                }`}
+              >
+                <div>
+                  <div className="font-bold text-xs sm:text-sm flex items-center gap-2">
+                    <span>{grp.name}</span>
+                    {isSelected && (
+                      <span className="text-[9px] bg-amber-500 text-black px-2 py-0.2 rounded-full font-mono font-extrabold">
+                        ACTIVE
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[11px] text-[var(--text-muted)] font-mono">{grp.year}</span>
+                </div>
+
+                <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${
+                  isSelected ? 'border-amber-500 bg-amber-500 text-black' : 'border-[var(--bg-glass-border)] text-transparent'
+                }`}>
+                  <Check className="w-3 h-3 stroke-[3]" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Footer info */}
+        <div className="p-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] text-[11px] text-[var(--text-muted)] flex items-start gap-2">
+          <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+          <span>Saved locally on your device. Change group anytime from the header.</span>
+        </div>
+
+      </div>
+    </div>
+  );
+}
