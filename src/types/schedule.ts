@@ -40,3 +40,12 @@ export interface Session {
 
 export type Theme = 'dark' | 'light';
 export type NavTab = 'overview' | 'schedule' | 'groups';
+export type AdminSection = 'sessions' | 'notifications' | 'groups' | 'professors';
+
+export interface Professor {
+  id: string;
+  name: string;
+  department: string;
+  email?: string;
+  phone?: string;
+}
