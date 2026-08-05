@@ -59,7 +59,13 @@ function loadStorage<T>(key: string, fallback: T[]): T[] {
       return structuredClone(fallback);
     }
     const parsed = JSON.parse(item);
-    return Array.isArray(parsed) ? parsed : fallback;
+    if (Array.isArray(parsed)) {
+      if (key === KEYS.GROUPS) {
+        return parsed.filter((g: any) => g.id !== 'group-promo') as T[];
+      }
+      return parsed;
+    }
+    return fallback;
   } catch (e) {
     console.error(`Failed to load ${key} from localStorage`, e);
     return fallback;

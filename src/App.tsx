@@ -13,19 +13,23 @@ import { MOCK_GROUPS, sortSessionsByGroupPriority } from './data/mockSchedule';
 import { Group, Session, Theme, NavTab } from './types/schedule';
 
 export default function App() {
-  const { sessions, notifications: dataNotifications } = useDataService();
+  const { sessions, notifications: dataNotifications, groups } = useDataService();
 
   // 1. Group Persistence
   const [activeGroup, setActiveGroup] = useState<Group>(() => {
     const saved = localStorage.getItem('denter_active_group:v1') || localStorage.getItem('denter_active_group');
     if (saved) {
       try {
-        return JSON.parse(saved) as Group;
+        const parsed = JSON.parse(saved) as Group;
+        if (parsed.id === 'group-promo') {
+          return { id: 'all-groups', name: 'Whole Promotion (All Groups)' };
+        }
+        return parsed;
       } catch (e) {
         console.error(e);
       }
     }
-    return MOCK_GROUPS[1]; // Default to Group B
+    return MOCK_GROUPS[0] || { id: 'group-a', name: 'Group A' };
   });
 
   // 2. Theme State
@@ -106,8 +110,9 @@ export default function App() {
 
   // Memoize group filter & priority sorting to avoid re-computations on every tick
   const prioritizedSessions = useMemo(() => {
+    const isAllGroups = activeGroup.id === 'all-groups' || activeGroup.id === 'group-promo';
     const relevant = sessions.filter((sess) => {
-      if (activeGroup.id === 'all-groups') return true;
+      if (isAllGroups) return true;
       return (
         sess.groups.includes(activeGroup.id) ||
         sess.groups.includes('group-promo') ||
@@ -169,6 +174,7 @@ export default function App() {
         onClose={handleCloseGroupSelector}
         currentGroup={activeGroup}
         onSelectGroup={handleSelectGroup}
+        groups={groups}
       />
 
       <SessionDetailModal

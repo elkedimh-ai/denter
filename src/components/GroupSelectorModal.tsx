@@ -8,9 +8,16 @@ export interface GroupSelectorModalProps {
   onClose: () => void;
   currentGroup: Group;
   onSelectGroup: (group: Group) => void;
+  groups?: Group[];
 }
 
-export default function GroupSelectorModal({ isOpen, onClose, currentGroup, onSelectGroup }: GroupSelectorModalProps) {
+export default function GroupSelectorModal({
+  isOpen,
+  onClose,
+  currentGroup,
+  onSelectGroup,
+  groups,
+}: GroupSelectorModalProps) {
   // Body scroll lock
   useEffect(() => {
     if (isOpen) {
@@ -24,6 +31,15 @@ export default function GroupSelectorModal({ isOpen, onClose, currentGroup, onSe
   }, [isOpen]);
 
   if (!isOpen) return null;
+
+  const actualGroups = (groups && groups.length > 0 ? groups : MOCK_GROUPS).filter(
+    (g) => g.id !== 'group-promo' && g.id !== 'all-groups'
+  );
+
+  const optionsList: Group[] = [
+    { id: 'all-groups', name: 'Whole Promotion (All Groups)' },
+    ...actualGroups,
+  ];
 
   return (
     <dialog 
@@ -67,8 +83,11 @@ export default function GroupSelectorModal({ isOpen, onClose, currentGroup, onSe
 
         {/* Group Options List */}
         <div className="space-y-2 mb-5">
-          {[{ id: 'all-groups', name: 'Whole Promotion (All Groups)' }, ...MOCK_GROUPS].map((grp) => {
-            const isSelected = currentGroup && currentGroup.id === grp.id;
+          {optionsList.map((grp) => {
+            const isSelected =
+              currentGroup &&
+              (currentGroup.id === grp.id ||
+                (grp.id === 'all-groups' && (currentGroup.id === 'all-groups' || currentGroup.id === 'group-promo')));
 
             return (
               <div
