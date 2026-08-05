@@ -107,10 +107,11 @@ export default function App() {
   // Memoize group filter & priority sorting to avoid re-computations on every tick
   const prioritizedSessions = useMemo(() => {
     const relevant = sessions.filter((sess) => {
+      if (activeGroup.id === 'all-groups') return true;
       return (
         sess.groups.includes(activeGroup.id) ||
         sess.groups.includes('group-promo') ||
-        activeGroup.id === 'group-promo'
+        sess.groups.length >= 4
       );
     });
     return sortSessionsByGroupPriority(relevant, activeGroup.id);

@@ -88,10 +88,9 @@ export function getRelativeTimeString(createdAt?: string, fallbackTime?: string)
   return new Date(createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' });
 }
 
-// Helper to format group array into human-readable label
-export function getGroupBadgeLabel(groups?: string[]): string {
+export function getGroupBadgeLabel(groups?: string[], totalGroupsCount = 4): string {
   if (!groups || groups.length === 0) return 'All Groups';
-  if (groups.includes('group-promo') || groups.length >= 4) return 'All Groups';
+  if (groups.includes('group-promo') || groups.length >= totalGroupsCount) return 'All Groups';
   
   const groupNames: string[] = [];
   for (const g of groups) {
@@ -100,23 +99,26 @@ export function getGroupBadgeLabel(groups?: string[]): string {
     }
   }
     
+  if (groupNames.length >= totalGroupsCount) return 'All Groups';
   if (groupNames.length === 1) return `Group ${groupNames[0]}`;
   return `Groups ${groupNames.join(', ')}`;
 }
 
 // Helper to safely resolve professor name by professorId or fallback string
-export function getProfessorName(session: Session): string {
+export function getProfessorName(session: Session, professors?: Professor[]): string {
   if (session.professorId) {
-    const prof = MOCK_PROFESSORS.find((p) => p.id === session.professorId);
+    const list = professors && professors.length > 0 ? professors : MOCK_PROFESSORS;
+    const prof = list.find((p) => p.id === session.professorId);
     if (prof) return prof.name;
   }
   return session.professor || 'TBD';
 }
 
 // Helper to safely resolve location name by locationId or fallback string
-export function getLocationName(session: Session): string {
+export function getLocationName(session: Session, locations?: LocationItem[]): string {
   if (session.locationId) {
-    const loc = MOCK_LOCATIONS.find((l) => l.id === session.locationId);
+    const list = locations && locations.length > 0 ? locations : MOCK_LOCATIONS;
+    const loc = list.find((l) => l.id === session.locationId);
     if (loc) return loc.name;
   }
   return session.location || 'TBD';
@@ -124,13 +126,13 @@ export function getLocationName(session: Session): string {
 
 
 // Priority sorter: dedicated target group sessions first -> all-group sessions second -> other groups third
-export function sortSessionsByGroupPriority(sessions: Session[], activeGroupId?: string): Session[] {
+export function sortSessionsByGroupPriority(sessions: Session[], activeGroupId?: string, totalGroupsCount = 4): Session[] {
   return [...sessions].sort((a, b) => {
-    const isTargetA = activeGroupId && activeGroupId !== 'group-promo' && a.groups.includes(activeGroupId);
-    const isTargetB = activeGroupId && activeGroupId !== 'group-promo' && b.groups.includes(activeGroupId);
+    const isPromoA = a.groups.includes('group-promo') || a.groups.length >= totalGroupsCount;
+    const isPromoB = b.groups.includes('group-promo') || b.groups.length >= totalGroupsCount;
 
-    const isPromoA = a.groups.includes('group-promo') || a.groups.length >= 4;
-    const isPromoB = b.groups.includes('group-promo') || b.groups.length >= 4;
+    const isTargetA = activeGroupId && activeGroupId !== 'all-groups' && activeGroupId !== 'group-promo' && a.groups.includes(activeGroupId);
+    const isTargetB = activeGroupId && activeGroupId !== 'all-groups' && activeGroupId !== 'group-promo' && b.groups.includes(activeGroupId);
 
     // Rank 1: Dedicated group session (not all-promo)
     const rankA = isTargetA && !isPromoA ? 1 : isPromoA ? 2 : 3;
@@ -189,7 +191,7 @@ export const MOCK_SESSIONS: Session[] = [
     title: 'Oral Pathology & Diagnostics',
     type: 'lecture',
     typeLabel: 'Cours / Amphi',
-    groups: ['group-promo'],
+    groups: ['group-a', 'group-b', 'group-c', 'group-d'],
     startTime: formatTimeStr(session2Start),
     endTime: formatTimeStr(session2End),
     startDateObj: session2Start,
@@ -246,7 +248,7 @@ export const MOCK_SESSIONS: Session[] = [
     title: 'Dental Anatomy & Embryology',
     type: 'lecture',
     typeLabel: 'Cours / Amphi',
-    groups: ['group-promo'],
+    groups: ['group-a', 'group-b', 'group-c', 'group-d'],
     startTime: '08:30',
     endTime: '10:30',
     startDateObj: session3Start,
@@ -284,7 +286,7 @@ export const MOCK_SESSIONS: Session[] = [
     title: 'Head & Neck Anatomy Final Exam',
     type: 'exam',
     typeLabel: 'Contrôle / Partiel',
-    groups: ['group-promo'],
+    groups: ['group-a', 'group-b', 'group-c', 'group-d'],
     startTime: '09:00',
     endTime: '11:00',
     startDateObj: examStart,

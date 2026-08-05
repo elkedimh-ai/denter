@@ -67,7 +67,7 @@ export default function GroupSelectorModal({ isOpen, onClose, currentGroup, onSe
 
         {/* Group Options List */}
         <div className="space-y-2 mb-5">
-          {MOCK_GROUPS.map((grp) => {
+          {[{ id: 'all-groups', name: 'Whole Promotion (All Groups)' }, ...MOCK_GROUPS].map((grp) => {
             const isSelected = currentGroup && currentGroup.id === grp.id;
 
             return (

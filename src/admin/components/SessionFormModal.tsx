@@ -207,7 +207,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             <SessionExtraFields
               groups={groups}
               selectedGroups={formData.groups}
-              onToggleGroup={toggleGroup}
+              onToggleGroup={(id) => toggleGroup(id, groups.map((g) => g.id))}
               description={formData.description}
               onChangeDescription={(val) => handleChange('description', val)}
               materialsNeeded={formData.materialsNeeded || ''}

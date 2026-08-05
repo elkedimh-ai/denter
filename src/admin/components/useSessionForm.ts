@@ -126,9 +126,16 @@ export function useSessionForm({
     }
   };
 
-  const toggleGroup = (groupId: string) => {
+  const toggleGroup = (groupId: string, allGroupIds?: string[]) => {
     setFormData((prev) => {
       const current = prev.groups;
+      if (groupId === 'all') {
+        const allIds = allGroupIds || [];
+        const isAllSelected = allIds.length > 0 && allIds.every((id) => current.includes(id));
+        const next = isAllSelected ? [] : [...allIds];
+        return { ...prev, groups: next };
+      }
+
       const next = current.includes(groupId)
         ? current.filter((id) => id !== groupId)
         : [...current, groupId];

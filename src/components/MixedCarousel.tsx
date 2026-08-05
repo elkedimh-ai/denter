@@ -143,7 +143,8 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
           {filteredSessions.map((sess) => {
             const typeStyle = getTypeStyle(sess.type);
             const groupLabel = getGroupBadgeLabel(sess.groups);
-            const isDedicated = activeGroup && activeGroup.id !== 'group-promo' && sess.groups.includes(activeGroup.id) && !sess.groups.includes('group-promo');
+            const isPromo = sess.groups.includes('group-promo') || sess.groups.length >= 4;
+            const isDedicated = activeGroup && activeGroup.id !== 'all-groups' && sess.groups.includes(activeGroup.id) && !isPromo;
             const profName = getProfessorName(sess);
             const locName = getLocationName(sess);
 

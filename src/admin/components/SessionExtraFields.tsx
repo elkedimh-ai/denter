@@ -36,30 +36,58 @@ export const SessionExtraFields: React.FC<SessionExtraFieldsProps> = ({
   groupsError,
 }) => {
   const groupSet = new Set(selectedGroups);
+  const allGroupIds = groups.map((g) => g.id);
+  const isAllGroupsSelected =
+    allGroupIds.length > 0 && allGroupIds.every((id) => groupSet.has(id));
 
   return (
     <>
       <div className="space-y-2 md:col-span-2">
         <span className="text-sm font-medium text-[var(--text-secondary)] font-sans block">Groups *</span>
         <div className="flex flex-wrap gap-2">
+          {/* Master "All Groups (Whole Promotion)" Toggle */}
+          <button
+            type="button"
+            onClick={() => onToggleGroup('all')}
+            className={`px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all border ${
+              isAllGroupsSelected
+                ? 'pill-group border-transparent font-bold shadow-sm'
+                : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--bg-glass-border)] hover:bg-[var(--bg-card-hover)]'
+            }`}
+          >
+            All Groups (Whole Promotion)
+          </button>
+
+          {/* Individual Group Toggles */}
           {groups.map((group) => {
             const isSelected = groupSet.has(group.id);
+            const isDisabled = isAllGroupsSelected;
+
             return (
               <button
                 key={group.id}
                 type="button"
+                disabled={isDisabled}
                 onClick={() => onToggleGroup(group.id)}
-                className={`px-3 py-1.5 rounded-lg text-sm transition-all border
-                  ${isSelected
-                    ? 'pill-group border-transparent'
+                title={isDisabled ? 'All groups are currently selected' : undefined}
+                className={`px-3 py-1.5 rounded-lg text-sm transition-all border ${
+                  isDisabled
+                    ? 'bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--bg-glass-border)] opacity-40 cursor-not-allowed'
+                    : isSelected
+                    ? 'pill-group border-transparent font-medium'
                     : 'bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--bg-glass-border)] hover:bg-[var(--bg-card-hover)]'
-                  }`}
+                }`}
               >
                 {group.name}
               </button>
             );
           })}
         </div>
+        {isAllGroupsSelected && (
+          <p className="text-xs text-[var(--text-muted)] mt-1 font-mono">
+            ℹ️ "All Groups" includes every academic group. Click "All Groups" to unselect and choose individual groups.
+          </p>
+        )}
         {groupsError && <p className="text-red-500 text-xs mt-1">{groupsError}</p>}
       </div>
 
