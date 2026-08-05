@@ -64,7 +64,6 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [showCustomDayLabel, setShowCustomDayLabel] = useState(false);
 
   const [formData, setFormData] = useState<Omit<Session, 'id'>>({
     title: '',
@@ -117,14 +116,13 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
       setShowNewProfInput(false);
       setNewProfName('');
       setNewProfDept('');
-      setShowCustomDayLabel(false);
       if (editingSession) {
         const { id, ...rest } = editingSession;
         const initialDate = rest.date || (rest.startDateObj ? new Date(rest.startDateObj).toISOString().split('T')[0] : getTodayIso());
         setFormData({
           ...rest,
           date: initialDate,
-          dayLabel: rest.dayLabel || getAutoDayLabel(initialDate),
+          dayLabel: getAutoDayLabel(initialDate),
         });
       } else {
         const initialDate = getTodayIso();
@@ -196,7 +194,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
     setFormData((prev) => ({
       ...prev,
       date: dateStr,
-      dayLabel: showCustomDayLabel ? prev.dayLabel : autoLabel,
+      dayLabel: autoLabel,
     }));
     if (errors.date || errors.dayLabel) {
       setErrors((prev) => {
@@ -294,16 +292,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Date *</label>
-                <button
-                  type="button"
-                  onClick={() => setShowCustomDayLabel(!showCustomDayLabel)}
-                  className="text-xs text-amber-500 hover:text-amber-400 font-medium transition-colors"
-                >
-                  {showCustomDayLabel ? 'Use Auto Label' : 'Set Custom Label'}
-                </button>
-              </div>
+              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Date *</label>
 
               <input
                 type="date"
@@ -349,27 +338,12 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                 </button>
               </div>
 
-              {/* Display generated day label or allow custom input */}
-              {showCustomDayLabel ? (
-                <div className="mt-2 space-y-1">
-                  <label className="text-xs text-[var(--text-muted)] font-sans">Custom Day Label</label>
-                  <input
-                    type="text"
-                    value={formData.dayLabel}
-                    onChange={(e) => handleChange('dayLabel', e.target.value)}
-                    className={inputClass('dayLabel')}
-                    placeholder="e.g., Exam Day 1, Holiday Session"
-                  />
-                </div>
-              ) : (
-                <div className="text-xs text-[var(--text-muted)] flex items-center justify-between pt-1 px-1">
-                  <span>Display Label:</span>
-                  <span className="font-semibold text-amber-500">{formData.dayLabel || 'None'}</span>
-                </div>
-              )}
+              <div className="text-xs text-[var(--text-muted)] flex items-center justify-between pt-1 px-1">
+                <span>Display Label:</span>
+                <span className="font-semibold text-amber-500">{formData.dayLabel || 'None'}</span>
+              </div>
 
               {errors.date && <p className="text-red-500 text-xs mt-1">{errors.date}</p>}
-              {errors.dayLabel && <p className="text-red-500 text-xs mt-1">{errors.dayLabel}</p>}
             </div>
 
             <div className="space-y-2 md:col-span-2">
