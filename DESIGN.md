@@ -122,6 +122,7 @@ Layouts adapt seamlessly between phone viewports and wide desktop displays.
 - **Header Bar:** Sticky top glass bar (`glass-pill`) with 34-36px touch targets.
 - **Stream Carousel:** Horizontal snap-scrolling list (`snap-carousel`) with fixed card widths (`230px` mobile to `280px` desktop) and `content-visibility: auto`.
 - **Full Schedule Drawer:** Slide-out side panel (`max-w-xl`) with search filter bar and full schedule listing.
+- **Admin Shell (`AdminLayout.tsx`):** Header bar with active tab pills (`Sessions`, `Notifications`, `Groups`, `Professors`, `Locations`), quick stats overview, action triggers, and logout pill control.
 
 ## Elevation & Depth
 
@@ -131,9 +132,12 @@ Depth is established through frosted glass translucent layering (`backdrop-filte
 - **Card Ambient Shadow** (`box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5)`): Standard elevation at rest for session cards and modals.
 - **Lecture Glow** (`box-shadow: 0 0 35px -5px rgba(245, 158, 11, 0.25)`): Ambient glow border for lectures.
 - **Exam Glow** (`box-shadow: 0 0 40px 0px rgba(239, 68, 68, 0.35)`): Intense glow boundary for exams.
+- **Modal Overlay Backdrop** (`backdrop-filter: blur(12px)`, `rgba(7, 7, 11, 0.75)`): Deep dimming backdrop for form modals and deletion alerts.
 
 ### Named Rules
 **The Glass Depth Rule.** Surfaces use translucent backgrounds (`rgba(20, 20, 32, 0.85)`) over dark canvas rather than solid flat fills, creating optical depth behind sticky headers and floating bottom navigation.
+
+**The Modal Focus Rule.** Modal dialogs (`SessionFormModal`, `DeleteConfirmModal`) use centered glass containers (`bg-[var(--bg-card)]`) with elevated 1px glass borders (`border-white/10`) and high z-index layering (`z-50`).
 
 ## Shapes
 
@@ -159,6 +163,18 @@ Depth is established through frosted glass translucent layering (`backdrop-filte
 
 ### Navigation
 - **Floating Bottom Pill (`FloatingNav.jsx`):** Fixed bottom glass capsule bar housing section navigation (`Overview`, `Schedule`, `Groups`).
+- **Admin Tab Navigation (`AdminLayout.tsx`):** Glass pill bar with active tab high-contrast styling and icon badges.
+
+### Admin Form Controls & Searchable Combobox (`SearchableCombobox.tsx`)
+- **Input Fields:** Semi-transparent glass inputs (`bg-white/5` dark, `bg-slate-100` light) with `rounded-xl` (12px) borders and focus ring (`ring-2 ring-amber-500/50`).
+- **Searchable Combobox:** Floating options dropdown overlay (`max-h-60 overflow-y-auto`) with real-time filtering and an inline `+ Quick Create` action trigger button.
+
+### Feedback Toasts (`ToastContainer.tsx`)
+- **Position:** Fixed top-right floating container (`top-4 right-4 z-50`).
+- **Visual Coding:**
+  - **Success:** Emerald border (`border-emerald-500/30`), emerald background glow (`bg-emerald-500/10`), checkmark icon.
+  - **Error:** Red border (`border-red-500/30`), red background glow (`bg-red-500/10`), alert icon.
+  - **Info:** Amber border (`border-amber-500/30`), amber background glow (`bg-amber-500/10`), info icon.
 
 ## Do's and Don'ts
 
@@ -166,8 +182,11 @@ Depth is established through frosted glass translucent layering (`backdrop-filte
 - **Do** format display times using uppercase monospace font (`JetBrains Mono`).
 - **Do** prioritize sessions for the user's selected group to the top of the hero display and carousel stream.
 - **Do** use theme-adaptive pill classes (`pill-lecture`, `pill-group`, etc.) to guarantee high-contrast readability in both dark and light themes.
+- **Do** use `DeleteConfirmModal` for all destructive admin actions with clear entity name context.
 
 ### Don't:
 - **Don't** use generic default blue/grey colors for session badges; adhere strictly to the type accent tokens.
 - **Don't** perform sudden DOM state removal without exit keyframe choreography (e.g. use `animate-slideOutRight` for notification dismissals).
 - **Don't** add side-tab vertical bar indicators; use soft glass borders and type glows instead.
+- **Don't** perform direct silent deletions in the admin suite without user confirmation.
+

@@ -1,6 +1,6 @@
 # 🦷 Denter
 
-> **Interactive, real-time schedule orchestrator and streaming dashboard for dental school promotion sessions.**
+> **Interactive, real-time schedule orchestrator and streaming dashboard for dental school promotion sessions, powered by an integrated full-featured Admin Management Suite.**
 
 [![React](https://img.shields.io/badge/React-19.2-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -14,13 +14,14 @@
 
 **Denter** provides dental school students with instant, zero-friction, public access to their daily and weekly schedules. Designed around the concept of a **"Streaming Wall"**, Denter dynamically organizes and prioritizes lectures (*Cours*), laboratory sessions (*TDs* and *TPs*), and exams based on the student's selected academic group.
 
-Whether on mobile, tablet, or desktop, students can check real-time session statuses, countdown timers, room allocations, and urgent promotion announcements without needing to sign in.
+Alongside the student streaming view, Denter includes a PIN-protected **Admin Management Suite** for promotion delegates and administrators to manage sessions, urgent announcements, academic groups, professor directories, and campus locations with normalized relational bindings and persistent real-time updates.
 
 ---
 
 ## ✨ Key Features
 
-- ⚡ **Zero-Friction Access:** No authentication or setup required. Students view live schedules instantly.
+### 🎓 Student Streaming View
+- ⚡ **Zero-Friction Access:** No authentication or setup required for students. View live schedules instantly.
 - 🎯 **Dynamic Group Prioritization:** Instant sorting and filtering customized for Academic Groups (**Group A, B, C, D, or All Groups**).
 - 🏷️ **Type-Specific Visual Coding:** Distinct visual glows, border accents, and high-contrast badges for each session type:
   - 🟡 **Cours (Lectures):** Amber (`#f59e0b`)
@@ -31,7 +32,16 @@ Whether on mobile, tablet, or desktop, students can check real-time session stat
 - 📁 **Full Schedule Drawer & Filtering:** Expandable schedule browser with search, date range filtering, and session type toggles.
 - 🌗 **Light & Dark Theme Support:** Seamless dark streaming wall & light mode styles with WCAG AAA compliant text contrast.
 - 🔔 **Interactive Announcements:** Dismissible, priority-coded alert banners for room shifts, exam notices, and schedule updates.
-- 📱 **Mobile-First & Touch Optimized:** Glassmorphism UI with 44px touch targets, mobile drawer overlays, and floating quick navigation.
+
+### 🔐 Admin Management Suite (`#admin`)
+- 🔑 **PIN Security Gate:** Session-persistent PIN protection (`PinGate.tsx`) safeguarding administrative access.
+- 📅 **Sessions Management (`SessionsSection.tsx`):** Full CRUD orchestrator for schedule entries, featuring modular form sub-components (`SessionHeaderTitleFields`, `SessionLocationProfFields`, `SessionTypeTimeFields`, `SessionExtraFields`), collision-free UUID session code generation, and normalized entity bindings (`professorId`, `locationId`).
+- 🔍 **Searchable Combobox & Quick-Create:** Dynamic search combobox (`SearchableCombobox.tsx`) allowing inline quick-creation of missing professors or locations directly inside session workflows.
+- 📣 **Notifications Center (`NotificationsSection.tsx`):** Full management of promotion alerts with priority visual coding (`URGENT`, `WARNING`, `INFO`), active state toggling, and target group targeting.
+- 👥 **Groups Directory (`GroupsSection.tsx`):** Manage academic groups, student capacities, and monitor live linked session counts.
+- 👨‍🏫 **Professors Directory (`ProfessorsSection.tsx`):** Manage faculty profiles (title, department, email, office room) with auto-linked schedule references.
+- 📍 **Locations Directory (`LocationsSection.tsx`):** Campus room directory (building, room code, capacity, room type) with active assignment tracking.
+- 💬 **Toast Feedback & Deletion Safety:** Real-time feedback alerts (`ToastContainer.tsx`) and confirmation modals (`DeleteConfirmModal.tsx`) to eliminate accidental deletions.
 
 ---
 
@@ -45,6 +55,7 @@ Whether on mobile, tablet, or desktop, students can check real-time session stat
 | **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) + Custom CSS Glassmorphism |
 | **Icons** | [Lucide React](https://lucide.dev/) |
 | **Linter** | [Oxlint](https://oxc.rs/) |
+| **Diagnostics** | React Doctor (100/100 audit score) |
 
 ---
 
@@ -54,8 +65,33 @@ Whether on mobile, tablet, or desktop, students can check real-time session stat
 denter/
 ├── public/                 # Static assets & favicons
 ├── src/
+│   ├── admin/              # Admin Dashboard Application
+│   │   ├── components/     # Admin-specific modular UI components
+│   │   │   ├── AdminLayout.tsx               # Admin shell layout & tab navigation
+│   │   │   ├── DeleteConfirmModal.tsx        # Safe deletion modal
+│   │   │   ├── GroupsSection.tsx             # Academic groups management view
+│   │   │   ├── LocationsSection.tsx          # Campus locations directory view
+│   │   │   ├── NotificationsSection.tsx      # Announcements manager view
+│   │   │   ├── PinGate.tsx                   # PIN authentication barrier
+│   │   │   ├── ProfessorsSection.tsx         # Faculty directory manager view
+│   │   │   ├── SearchableCombobox.tsx        # Auto-complete combobox with quick-create
+│   │   │   ├── SessionExtraFields.tsx        # Session notes & group target inputs
+│   │   │   ├── SessionFormModal.tsx          # Master session creation & edit modal
+│   │   │   ├── SessionHeaderTitleFields.tsx  # Code, title & module inputs
+│   │   │   ├── SessionLocationProfFields.tsx # Location & professor selector fields
+│   │   │   ├── SessionTableCards.tsx         # Responsive session table & cards
+│   │   │   ├── SessionTypeTimeFields.tsx     # Type, date & time range inputs
+│   │   │   ├── SessionsSection.tsx           # Schedule sessions orchestrator view
+│   │   │   ├── ToastContainer.tsx            # Floating toast notification feedback
+│   │   │   ├── sessionFormHelpers.ts         # Session form validation & defaults
+│   │   │   └── useSessionForm.ts             # Session form state hook
+│   │   ├── hooks/          # Data service hooks
+│   │   │   └── useDataService.ts             # Data state controller & toast dispatcher
+│   │   ├── services/       # Persistent storage service
+│   │   │   └── dataService.ts                # LocalStorage & mock data synchronization
+│   │   └── AdminApp.tsx    # Admin module entry & section router
 │   ├── assets/             # Images and design assets
-│   ├── components/         # Modular React components
+│   ├── components/         # Student view modular React components
 │   │   ├── FloatingNav.tsx           # Quick navigation pill menu
 │   │   ├── FullScheduleDrawer.tsx    # Slide-over full schedule viewer & filter
 │   │   ├── GroupSelectorModal.tsx    # Academic group selection modal
@@ -65,13 +101,16 @@ denter/
 │   │   ├── NotificationBanner.tsx    # Important promotion alerts & updates
 │   │   └── SessionDetailModal.tsx    # Detailed session modal inspector
 │   ├── data/               # Mock schedule & notification datasets
+│   │   └── mockSchedule.ts
 │   ├── types/              # TypeScript interfaces & type definitions
 │   │   └── schedule.ts
-│   ├── App.tsx             # Main application orchestrator & state
+│   ├── utils/              # Shared utility modules
+│   │   └── routerStore.ts                # Hash-based client router store
+│   ├── App.tsx             # Main student application orchestrator & state
 │   ├── App.css             # Component-level layout & animation utilities
 │   ├── index.css           # Design tokens, variables & glassmorphism theme rules
-│   └── main.tsx            # Application entry point
-├── docs/                   # Project documentation
+│   └── main.tsx            # Application entry point & router dispatcher
+├── docs/                   # Project documentation & architectural decisions
 ├── DESIGN.md               # Design system specifications & color tokens
 ├── PRODUCT.md              # Product context & functional requirements
 ├── tsconfig.json           # TypeScript configuration
@@ -108,7 +147,8 @@ Start the Vite development server with Hot Module Replacement (HMR):
 npm run dev
 ```
 
-Open your browser and navigate to `http://localhost:5173`.
+- **Student Streaming View:** Open `http://localhost:5173/`
+- **Admin Dashboard:** Append `#admin` to the URL (`http://localhost:5173/#admin`) or click the Admin access toggle. Default PIN is `1234`.
 
 ---
 
@@ -138,3 +178,4 @@ Denter follows a tailored **"Streaming Wall"** design language:
 ## 📄 License
 
 This project is open-source and available under the [MIT License](LICENSE).
+
