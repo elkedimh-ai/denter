@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Calendar, UserPlus } from 'lucide-react';
+import { X, Calendar, UserPlus, ChevronDown } from 'lucide-react';
 import { Session, SessionType, Professor } from '../../types/schedule';
 
 interface SessionFormModalProps {
@@ -451,22 +451,25 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                   </div>
                 </div>
               ) : (
-                <select
-                  value={formData.professor}
-                  onChange={(e) => handleChange('professor', e.target.value)}
-                  className={inputClass('professor')}
-                >
-                  <option value="" disabled>Select a professor...</option>
-                  {professors.map((p) => (
-                    <option key={p.id} value={p.name}>
-                      {p.name} ({p.department})
-                    </option>
-                  ))}
-                  {/* If editing an existing session with a custom prof name not in list */}
-                  {formData.professor && !professors.some(p => p.name === formData.professor) && (
-                    <option value={formData.professor}>{formData.professor}</option>
-                  )}
-                </select>
+                <div className="relative">
+                  <select
+                    value={formData.professor}
+                    onChange={(e) => handleChange('professor', e.target.value)}
+                    className={`${inputClass('professor')} appearance-none pr-10 cursor-pointer`}
+                  >
+                    <option value="" disabled className="bg-[var(--bg-card)] text-[var(--text-muted)]">Select a professor...</option>
+                    {professors.map((p) => (
+                      <option key={p.id} value={p.name} className="bg-[var(--bg-card)] text-[var(--text-primary)]">
+                        {p.name} ({p.department})
+                      </option>
+                    ))}
+                    {/* If editing an existing session with a custom prof name not in list */}
+                    {formData.professor && !professors.some(p => p.name === formData.professor) && (
+                      <option value={formData.professor} className="bg-[var(--bg-card)] text-[var(--text-primary)]">{formData.professor}</option>
+                    )}
+                  </select>
+                  <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)] pointer-events-none" />
+                </div>
               )}
               {errors.professor && <p className="text-red-500 text-xs mt-1">{errors.professor}</p>}
             </div>

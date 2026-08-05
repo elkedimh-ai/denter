@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Bell, Plus, Edit2, Trash2, AlertTriangle, AlertCircle, Info, X } from 'lucide-react';
+import { Bell, Plus, Edit2, Trash2, AlertTriangle, AlertCircle, Info, X, ChevronDown } from 'lucide-react';
 import type { NotificationItem, NotificationType } from '../../types/schedule';
 
 interface NotificationsSectionProps {
@@ -185,15 +185,18 @@ export function NotificationsSection({
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium text-[var(--text-secondary)]">Type</label>
-                <select
-                  value={formData.type}
-                  onChange={e => setFormData({ ...formData, type: e.target.value as NotificationType })}
-                  className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-indigo-500"
-                >
-                  <option value="info">Info</option>
-                  <option value="warning">Warning</option>
-                  <option value="alert">Alert</option>
-                </select>
+                <div className="relative">
+                  <select
+                    value={formData.type}
+                    onChange={e => setFormData({ ...formData, type: e.target.value as NotificationType })}
+                    className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 pr-9 text-[var(--text-primary)] focus:outline-none focus:border-indigo-500 appearance-none cursor-pointer"
+                  >
+                    <option value="info">Info</option>
+                    <option value="warning">Warning</option>
+                    <option value="alert">Alert</option>
+                  </select>
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)] pointer-events-none" />
+                </div>
               </div>
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-medium text-[var(--text-secondary)]">Badge Text</label>
