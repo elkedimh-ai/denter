@@ -42,18 +42,30 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
   const [sortField, setSortField] = useState<SortField>('startTime');
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
 
+  const getProfessorName = (session: Session) => {
+    return professors.find(p => p.id === session.professorId)?.name || session.professor || 'TBD';
+  };
+
+  const getLocationName = (session: Session) => {
+    return locations.find(l => l.id === session.locationId)?.name || session.location || 'TBD';
+  };
+
   const filteredAndSortedSessions = useMemo(() => {
-    let result = sessions;
+    let result = [...sessions];
 
     // Filter
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      result = result.filter(s => 
-        s.title.toLowerCase().includes(q) ||
-        (s.professor?.toLowerCase().includes(q) ?? false) ||
-        (s.location?.toLowerCase().includes(q) ?? false) ||
-        s.code.toLowerCase().includes(q)
-      );
+      result = result.filter(s => {
+        const profName = professors.find(p => p.id === s.professorId)?.name || s.professor || 'TBD';
+        const locName = locations.find(l => l.id === s.locationId)?.name || s.location || 'TBD';
+        return (
+          s.title.toLowerCase().includes(q) ||
+          profName.toLowerCase().includes(q) ||
+          locName.toLowerCase().includes(q) ||
+          s.code.toLowerCase().includes(q)
+        );
+      });
     }
 
     if (typeFilter !== 'all') {
@@ -81,7 +93,7 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
     });
 
     return result;
-  }, [sessions, searchQuery, typeFilter, statusFilter, sortField, sortOrder]);
+  }, [sessions, searchQuery, typeFilter, statusFilter, sortField, sortOrder, professors, locations]);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -247,11 +259,11 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
                     <td className="px-6 py-3 align-middle max-w-[150px]">
                       <div className="flex items-center gap-1.5 text-sm text-[var(--text-secondary)] truncate">
                         <MapPin size={14} className="shrink-0 text-[var(--text-muted)]" />
-                        <span className="truncate">{session.location}</span>
+                        <span className="truncate">{getLocationName(session)}</span>
                       </div>
                       <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] mt-1 truncate">
                         <User size={14} className="shrink-0" />
-                        <span className="truncate">{session.professor}</span>
+                        <span className="truncate">{getProfessorName(session)}</span>
                       </div>
                     </td>
                     <td className="px-6 py-3 align-middle">
@@ -345,11 +357,11 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
                     </div>
                     <div className="flex items-center gap-1.5">
                       <MapPin size={12} className="text-[var(--text-muted)]" />
-                      <span className="truncate">{session.location}</span>
+                      <span className="truncate">{getLocationName(session)}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <User size={12} className="text-[var(--text-muted)]" />
-                      <span className="truncate">{session.professor}</span>
+                      <span className="truncate">{getProfessorName(session)}</span>
                     </div>
                   </div>
                 </div>
