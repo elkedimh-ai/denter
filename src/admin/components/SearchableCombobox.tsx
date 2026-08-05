@@ -50,11 +50,12 @@ export function SearchableCombobox({
 
   // Focus search input when dropdown opens
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => searchInputRef.current?.focus(), 50);
-    } else {
+    if (!isOpen) {
       setSearchQuery('');
+      return;
     }
+    const timer = setTimeout(() => searchInputRef.current?.focus(), 50);
+    return () => clearTimeout(timer);
   }, [isOpen]);
 
   const filteredOptions = options.filter((opt) => {

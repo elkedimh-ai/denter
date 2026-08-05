@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Session, NotificationItem, Group, Professor, LocationItem } from '../../types/schedule';
 import { InMemoryDataService, DataService } from '../services/dataService';
 
@@ -9,13 +9,7 @@ export interface Toast {
 }
 
 export const useDataService = () => {
-  const serviceRef = useRef<DataService | null>(null);
-  
-  if (!serviceRef.current) {
-    serviceRef.current = new InMemoryDataService();
-  }
-  
-  const service = serviceRef.current;
+  const [service] = useState<DataService>(() => new InMemoryDataService());
 
   const [sessions, setSessions] = useState<Session[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);

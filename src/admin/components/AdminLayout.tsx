@@ -9,6 +9,14 @@ interface AdminLayoutProps {
   children: React.ReactNode;
 }
 
+const NAV_ITEMS: { id: AdminSection; label: string; icon: React.ReactNode }[] = [
+  { id: 'sessions', label: 'Sessions', icon: <Calendar className="w-5 h-5" /> },
+  { id: 'notifications', label: 'Notifications', icon: <Bell className="w-5 h-5" /> },
+  { id: 'groups', label: 'Groups', icon: <Users className="w-5 h-5" /> },
+  { id: 'professors', label: 'Professors', icon: <GraduationCap className="w-5 h-5" /> },
+  { id: 'locations', label: 'Locations', icon: <MapPin className="w-5 h-5" /> },
+];
+
 export const AdminLayout: React.FC<AdminLayoutProps> = ({
   activeSection,
   onChangeSection,
@@ -32,13 +40,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     document.documentElement.setAttribute('data-theme', newTheme);
   };
 
-  const navItems: { id: AdminSection; label: string; icon: React.ReactNode }[] = [
-    { id: 'sessions', label: 'Sessions', icon: <Calendar className="w-5 h-5" /> },
-    { id: 'notifications', label: 'Notifications', icon: <Bell className="w-5 h-5" /> },
-    { id: 'groups', label: 'Groups', icon: <Users className="w-5 h-5" /> },
-    { id: 'professors', label: 'Professors', icon: <GraduationCap className="w-5 h-5" /> },
-    { id: 'locations', label: 'Locations', icon: <MapPin className="w-5 h-5" /> },
-  ];
+  const navItems = NAV_ITEMS;
 
   const handleNavClick = (section: AdminSection) => {
     onChangeSection(section);
