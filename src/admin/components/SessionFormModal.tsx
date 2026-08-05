@@ -116,8 +116,21 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
           name: newProfName.trim(),
           department: newProfDept.trim() || 'Dental Medicine',
         });
-        const nameToUse = created ? created.name : newProfName.trim();
-        handleChange('professor', nameToUse);
+        const profId = created?.id || '';
+        const profName = created ? created.name : newProfName.trim();
+        setFormData((prev) => ({
+          ...prev,
+          professorId: profId,
+          professor: profName,
+        }));
+        if (errors.professorId || errors.professor) {
+          setErrors((prev) => {
+            const next = { ...prev };
+            delete next.professorId;
+            delete next.professor;
+            return next;
+          });
+        }
         setShowNewProfInput(false);
         setNewProfName('');
         setNewProfDept('');
@@ -138,8 +151,21 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
           name: newLocName.trim(),
           building: newLocBuilding.trim() || 'Main Building',
         });
-        const nameToUse = created ? created.name : newLocName.trim();
-        handleChange('location', nameToUse);
+        const locId = created?.id || '';
+        const locName = created ? created.name : newLocName.trim();
+        setFormData((prev) => ({
+          ...prev,
+          locationId: locId,
+          location: locName,
+        }));
+        if (errors.locationId || errors.location) {
+          setErrors((prev) => {
+            const next = { ...prev };
+            delete next.locationId;
+            delete next.location;
+            return next;
+          });
+        }
         setShowNewLocInput(false);
         setNewLocName('');
         setNewLocBuilding('');
@@ -156,6 +182,9 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
       setShowNewProfInput(false);
       setNewProfName('');
       setNewProfDept('');
+      setShowNewLocInput(false);
+      setNewLocName('');
+      setNewLocBuilding('');
       if (editingSession) {
         const { id, ...rest } = editingSession;
         const initialDate = rest.date || (rest.startDateObj ? new Date(rest.startDateObj).toISOString().split('T')[0] : getTodayIso());
@@ -163,9 +192,15 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
           ...rest,
           date: initialDate,
           dayLabel: getAutoDayLabel(initialDate),
+          professorId: rest.professorId || professors.find((p) => p.name === rest.professor)?.id || '',
+          locationId: rest.locationId || locations.find((l) => l.name === rest.location)?.id || '',
+          professor: rest.professor || professors.find((p) => p.id === rest.professorId)?.name || '',
+          location: rest.location || locations.find((l) => l.id === rest.locationId)?.name || '',
         });
       } else {
         const initialDate = getTodayIso();
+        const defaultProf = professors[0];
+        const defaultLoc = locations[0];
         setFormData({
           title: '',
           type: 'lecture',
@@ -175,10 +210,10 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
           endTime: '',
           date: initialDate,
           dayLabel: getAutoDayLabel(initialDate),
-          locationId: '',
-          professorId: professors[0]?.id || '',
-          location: '',
-          professor: professors[0]?.name || '',
+          locationId: defaultLoc?.id || '',
+          professorId: defaultProf?.id || '',
+          location: defaultLoc?.name || '',
+          professor: defaultProf?.name || '',
           code: generateSessionCode(),
           description: '',
           materialsNeeded: '',
@@ -194,7 +229,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
       dialogRef.current?.close();
       document.body.style.overflow = '';
     }
-  }, [isOpen, editingSession, professors]);
+  }, [isOpen, editingSession, professors, locations]);
 
   const handleChange = (field: keyof Omit<Session, 'id'>, value: any) => {
     setFormData((prev) => {
@@ -253,10 +288,13 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
     if (!formData.title.trim()) newErrors.title = 'Title is required';
     if (!formData.startTime.trim()) newErrors.startTime = 'Start time is required';
     if (!formData.endTime.trim()) newErrors.endTime = 'End time is required';
+    if (formData.startTime && formData.endTime && formData.startTime >= formData.endTime) {
+      newErrors.endTime = 'End time must be after start time';
+    }
     if (!formData.date?.trim()) newErrors.date = 'Date is required';
     if (!formData.dayLabel?.trim()) newErrors.dayLabel = 'Day label is required';
-    if (!formData.location?.trim() && !formData.locationId?.trim()) newErrors.location = 'Location is required';
-    if (!formData.professor?.trim() && !formData.professorId?.trim()) newErrors.professor = 'Professor is required';
+    if (!formData.locationId?.trim() && !formData.location?.trim()) newErrors.locationId = 'Location is required';
+    if (!formData.professorId?.trim() && !formData.professor?.trim()) newErrors.professorId = 'Professor is required';
     if (formData.groups.length === 0) newErrors.groups = 'At least one group is required';
     
     setErrors(newErrors);
@@ -482,8 +520,23 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                 </div>
               ) : (
                 <SearchableCombobox
-                  value={formData.location || ''}
-                  onChange={(val) => handleChange('location', val)}
+                  value={formData.locationId || formData.location || ''}
+                  onChange={(val) => {
+                    const matched = locations.find((l) => l.id === val || l.name === val);
+                    setFormData((prev) => ({
+                      ...prev,
+                      locationId: matched ? matched.id : val,
+                      location: matched ? matched.name : val,
+                    }));
+                    if (errors.locationId || errors.location) {
+                      setErrors((prev) => {
+                        const next = { ...prev };
+                        delete next.locationId;
+                        delete next.location;
+                        return next;
+                      });
+                    }
+                  }}
                   options={locations.map((l) => ({
                     id: l.id,
                     label: l.name,
@@ -493,10 +546,12 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                   searchPlaceholder="Search locations..."
                   onQuickAdd={onCreateLocation ? () => setShowNewLocInput(true) : undefined}
                   quickAddLabel="+ Add New Location"
-                  hasError={Boolean(errors.location)}
+                  hasError={Boolean(errors.locationId || errors.location)}
                 />
               )}
-              {errors.location && <p className="text-red-500 text-xs mt-1">{errors.location}</p>}
+              {(errors.locationId || errors.location) && (
+                <p className="text-red-500 text-xs mt-1">{errors.locationId || errors.location}</p>
+              )}
             </div>
 
             {/* Professor Field */}
@@ -552,8 +607,23 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                 </div>
               ) : (
                 <SearchableCombobox
-                  value={formData.professor || ''}
-                  onChange={(val) => handleChange('professor', val)}
+                  value={formData.professorId || formData.professor || ''}
+                  onChange={(val) => {
+                    const matched = professors.find((p) => p.id === val || p.name === val);
+                    setFormData((prev) => ({
+                      ...prev,
+                      professorId: matched ? matched.id : val,
+                      professor: matched ? matched.name : val,
+                    }));
+                    if (errors.professorId || errors.professor) {
+                      setErrors((prev) => {
+                        const next = { ...prev };
+                        delete next.professorId;
+                        delete next.professor;
+                        return next;
+                      });
+                    }
+                  }}
                   options={professors.map((p) => ({
                     id: p.id,
                     label: p.name,
@@ -563,10 +633,12 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                   searchPlaceholder="Search professors..."
                   onQuickAdd={onCreateProfessor ? () => setShowNewProfInput(true) : undefined}
                   quickAddLabel="+ Add New Professor"
-                  hasError={Boolean(errors.professor)}
+                  hasError={Boolean(errors.professorId || errors.professor)}
                 />
               )}
-              {errors.professor && <p className="text-red-500 text-xs mt-1">{errors.professor}</p>}
+              {(errors.professorId || errors.professor) && (
+                <p className="text-red-500 text-xs mt-1">{errors.professorId || errors.professor}</p>
+              )}
             </div>
 
             <div className="space-y-2 md:col-span-2">

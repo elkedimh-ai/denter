@@ -142,7 +142,7 @@ export function SearchableCombobox({
                   <button
                     key={opt.id}
                     type="button"
-                    onClick={() => handleSelect(opt.label)}
+                    onClick={() => handleSelect(opt.id)}
                     className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center justify-between transition-colors ${
                       isSelected
                         ? 'bg-amber-500/10 text-amber-500 font-semibold'
