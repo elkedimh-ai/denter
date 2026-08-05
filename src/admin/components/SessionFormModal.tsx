@@ -30,7 +30,7 @@ const getIsoOffset = (days: number) => {
   return d.toISOString().split('T')[0];
 };
 
-export function getAutoDayLabel(dateStr: string): string {
+function getAutoDayLabel(dateStr: string): string {
   if (!dateStr) return '';
   const parts = dateStr.split('-').map(Number);
   if (parts.length !== 3) return dateStr;
@@ -55,11 +55,13 @@ export function getAutoDayLabel(dateStr: string): string {
   return `${dayName} (${monthName} ${day})`;
 }
 
-export function generateSessionCode(prefix = 'DENT'): string {
+function generateSessionCode(prefix = 'DENT'): string {
   const uuid = crypto.randomUUID();
   const shortSegment = uuid.split('-')[0].toUpperCase();
   return `${prefix}-${shortSegment}`;
 }
+
+const EMPTY_LOCATIONS: LocationItem[] = [];
 
 export const SessionFormModal: React.FC<SessionFormModalProps> = ({
   isOpen,
@@ -68,7 +70,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
   editingSession,
   groups,
   professors,
-  locations = [],
+  locations = EMPTY_LOCATIONS,
   onCreateProfessor,
   onCreateLocation,
 }) => {
@@ -323,6 +325,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
   return (
     <dialog 
       ref={dialogRef}
+      aria-labelledby="session-modal-title"
       className="backdrop:bg-black/60 backdrop:backdrop-blur-sm bg-transparent w-full max-w-2xl m-auto p-4 rounded-2xl"
       onCancel={onClose}
     >
@@ -332,13 +335,14 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             <div className="p-2 bg-amber-500/10 text-amber-500 rounded-lg">
               <Calendar size={20} />
             </div>
-            <h2 className="text-xl font-semibold text-[var(--text-primary)] font-sans">
+            <h2 id="session-modal-title" className="text-xl font-semibold text-[var(--text-primary)] font-sans">
               {editingSession ? 'Edit Session' : 'Create Session'}
             </h2>
           </div>
           <button 
             type="button"
             onClick={onClose}
+            aria-label="Close session modal"
             className="p-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card)] rounded-lg transition-colors"
           >
             <X size={20} />
@@ -348,8 +352,10 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
         <form id="session-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Title *</label>
+              <label htmlFor="session-title-input" className="text-sm font-medium text-[var(--text-secondary)] font-sans">Title *</label>
               <input
+                id="session-title-input"
+                aria-label="Session Title"
                 type="text"
                 value={formData.title}
                 onChange={(e) => handleChange('title', e.target.value)}
@@ -360,8 +366,10 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Session Code</label>
+              <label htmlFor="session-code-input" className="text-sm font-medium text-[var(--text-secondary)] font-sans">Session Code</label>
               <input
+                id="session-code-input"
+                aria-label="Session Code"
                 type="text"
                 readOnly
                 value={formData.code || generateSessionCode()}
@@ -371,9 +379,11 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Date *</label>
+              <label htmlFor="session-date-input" className="text-sm font-medium text-[var(--text-secondary)] font-sans">Date *</label>
 
               <input
+                id="session-date-input"
+                aria-label="Session Date"
                 type="date"
                 value={formData.date || ''}
                 onChange={(e) => handleDateSelect(e.target.value)}
@@ -426,7 +436,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Type *</label>
+              <span className="text-sm font-medium text-[var(--text-secondary)] font-sans block">Type *</span>
               <div className="flex flex-wrap gap-2">
                 {(['lecture', 'td', 'tp', 'exam'] as SessionType[]).map((type) => (
                   <button
@@ -446,8 +456,10 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Start Time *</label>
+              <label htmlFor="session-start-time-input" className="text-sm font-medium text-[var(--text-secondary)] font-sans">Start Time *</label>
               <input
+                id="session-start-time-input"
+                aria-label="Start Time"
                 type="time"
                 value={formData.startTime}
                 onChange={(e) => handleChange('startTime', e.target.value)}
@@ -457,8 +469,10 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">End Time *</label>
+              <label htmlFor="session-end-time-input" className="text-sm font-medium text-[var(--text-secondary)] font-sans">End Time *</label>
               <input
+                id="session-end-time-input"
+                aria-label="End Time"
                 type="time"
                 value={formData.endTime}
                 onChange={(e) => handleChange('endTime', e.target.value)}
@@ -470,7 +484,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             {/* Location Field */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Location *</label>
+                <span className="text-sm font-medium text-[var(--text-secondary)] font-sans">Location *</span>
                 {onCreateLocation && !showNewLocInput && (
                   <button
                     type="button"
@@ -488,6 +502,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                   <div className="text-xs font-semibold text-amber-500">Add New Location</div>
                   <input
                     type="text"
+                    aria-label="New Location Name"
                     value={newLocName}
                     onChange={(e) => setNewLocName(e.target.value)}
                     placeholder="Location Name (e.g. Amphi A)"
@@ -495,6 +510,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                   />
                   <input
                     type="text"
+                    aria-label="New Location Building or Pavilion"
                     value={newLocBuilding}
                     onChange={(e) => setNewLocBuilding(e.target.value)}
                     placeholder="Building / Pavilion (e.g. Main Building)"
@@ -557,7 +573,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             {/* Professor Field */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Professor *</label>
+                <span className="text-sm font-medium text-[var(--text-secondary)] font-sans">Professor *</span>
                 {onCreateProfessor && !showNewProfInput && (
                   <button
                     type="button"
@@ -575,6 +591,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                   <div className="text-xs font-semibold text-amber-500">Add New Professor</div>
                   <input
                     type="text"
+                    aria-label="New Professor Full Name"
                     value={newProfName}
                     onChange={(e) => setNewProfName(e.target.value)}
                     placeholder="Full Name (e.g. Dr. Jane Doe)"
@@ -582,6 +599,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                   />
                   <input
                     type="text"
+                    aria-label="New Professor Department"
                     value={newProfDept}
                     onChange={(e) => setNewProfDept(e.target.value)}
                     placeholder="Department (e.g. Endodontics)"
@@ -642,29 +660,37 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Groups *</label>
+              <span className="text-sm font-medium text-[var(--text-secondary)] font-sans block">Groups *</span>
               <div className="flex flex-wrap gap-2">
-                {groups.map((group) => (
-                  <button
-                    key={group.id}
-                    type="button"
-                    onClick={() => toggleGroup(group.id)}
-                    className={`px-3 py-1.5 rounded-lg text-sm transition-all border
-                      ${formData.groups.includes(group.id)
-                        ? 'pill-group border-transparent'
-                        : 'bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--bg-glass-border)] hover:bg-[var(--bg-card-hover)]'
-                      }`}
-                  >
-                    {group.name}
-                  </button>
-                ))}
+                {(() => {
+                  const groupSet = new Set(formData.groups);
+                  return groups.map((group) => {
+                    const isSelected = groupSet.has(group.id);
+                    return (
+                      <button
+                        key={group.id}
+                        type="button"
+                        onClick={() => toggleGroup(group.id)}
+                        className={`px-3 py-1.5 rounded-lg text-sm transition-all border
+                          ${isSelected
+                            ? 'pill-group border-transparent'
+                            : 'bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--bg-glass-border)] hover:bg-[var(--bg-card-hover)]'
+                          }`}
+                      >
+                        {group.name}
+                      </button>
+                    );
+                  });
+                })()}
               </div>
               {errors.groups && <p className="text-red-500 text-xs mt-1">{errors.groups}</p>}
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Description</label>
+              <label htmlFor="session-desc-textarea" className="text-sm font-medium text-[var(--text-secondary)] font-sans">Description</label>
               <textarea
+                id="session-desc-textarea"
+                aria-label="Description"
                 value={formData.description}
                 onChange={(e) => handleChange('description', e.target.value)}
                 className={`${inputClass('description')} min-h-[80px] resize-y`}
@@ -673,8 +699,10 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             </div>
 
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Materials Needed (Optional)</label>
+              <label htmlFor="session-materials-textarea" className="text-sm font-medium text-[var(--text-secondary)] font-sans">Materials Needed (Optional)</label>
               <textarea
+                id="session-materials-textarea"
+                aria-label="Materials Needed"
                 value={formData.materialsNeeded || ''}
                 onChange={(e) => handleChange('materialsNeeded', e.target.value)}
                 className={`${inputClass('materialsNeeded')} min-h-[60px] resize-y`}
@@ -683,8 +711,10 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Status</label>
+              <label htmlFor="session-status-select" className="text-sm font-medium text-[var(--text-secondary)] font-sans">Status</label>
               <select
+                id="session-status-select"
+                aria-label="Status"
                 value={formData.status}
                 onChange={(e) => handleChange('status', e.target.value)}
                 className={inputClass('status')}
@@ -697,6 +727,13 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
 
             <div className="space-y-2 flex flex-col justify-center pt-6 gap-3 md:col-span-1">
               <label className="flex items-center gap-3 cursor-pointer group">
+                <input
+                  type="checkbox"
+                  aria-label="Hero Session"
+                  checked={formData.isHero || false}
+                  onChange={(e) => handleChange('isHero', e.target.checked)}
+                  className="sr-only"
+                />
                 <div className={`w-10 h-5 rounded-full transition-colors flex items-center px-1 ${formData.isHero ? 'bg-amber-500' : 'bg-[var(--bg-card)] border border-[var(--bg-glass-border)]'}`}>
                   <div className={`w-3 h-3 rounded-full bg-white transition-transform ${formData.isHero ? 'translate-x-5' : 'translate-x-0'}`} />
                 </div>
@@ -704,6 +741,13 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
               </label>
 
               <label className="flex items-center gap-3 cursor-pointer group">
+                <input
+                  type="checkbox"
+                  aria-label="Crucial Session"
+                  checked={formData.isCrucial || false}
+                  onChange={(e) => handleChange('isCrucial', e.target.checked)}
+                  className="sr-only"
+                />
                 <div className={`w-10 h-5 rounded-full transition-colors flex items-center px-1 ${formData.isCrucial ? 'bg-red-500' : 'bg-[var(--bg-card)] border border-[var(--bg-glass-border)]'}`}>
                   <div className={`w-3 h-3 rounded-full bg-white transition-transform ${formData.isCrucial ? 'translate-x-5' : 'translate-x-0'}`} />
                 </div>

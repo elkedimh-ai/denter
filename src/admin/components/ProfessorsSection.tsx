@@ -191,22 +191,25 @@ export function ProfessorsSection({
 
       <dialog
         ref={dialogRef}
+        aria-labelledby="prof-modal-title"
         className="bg-transparent p-0 m-auto rounded-2xl w-full max-w-md backdrop:bg-black/60 backdrop:backdrop-blur-sm open:flex"
       >
         <div className="glass-card w-full flex flex-col relative">
           <div className="flex items-center justify-between p-6 border-b border-[var(--bg-glass-border)]">
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">
+            <h2 id="prof-modal-title" className="text-xl font-bold text-[var(--text-primary)]">
               {editingId ? 'Edit Professor' : 'Create Professor'}
             </h2>
-            <button onClick={closeDialog} className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] transition-colors">
+            <button type="button" onClick={closeDialog} aria-label="Close modal" className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] transition-colors">
               <X className="w-5 h-5" />
             </button>
           </div>
           
           <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-[var(--text-secondary)]">Full Name *</label>
+              <label htmlFor="prof-name-input" className="text-sm font-medium text-[var(--text-secondary)]">Full Name *</label>
               <input
+                id="prof-name-input"
+                aria-label="Full Name"
                 type="text"
                 required
                 value={formData.name}
@@ -217,8 +220,10 @@ export function ProfessorsSection({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-[var(--text-secondary)]">Department *</label>
+              <label htmlFor="prof-dept-input" className="text-sm font-medium text-[var(--text-secondary)]">Department *</label>
               <input
+                id="prof-dept-input"
+                aria-label="Department"
                 type="text"
                 required
                 value={formData.department}
@@ -229,8 +234,10 @@ export function ProfessorsSection({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-[var(--text-secondary)]">Email Address</label>
+              <label htmlFor="prof-email-input" className="text-sm font-medium text-[var(--text-secondary)]">Email Address</label>
               <input
+                id="prof-email-input"
+                aria-label="Email Address"
                 type="email"
                 value={formData.email}
                 onChange={e => setFormData({ ...formData, email: e.target.value })}
@@ -240,8 +247,10 @@ export function ProfessorsSection({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-[var(--text-secondary)]">Phone Number</label>
+              <label htmlFor="prof-phone-input" className="text-sm font-medium text-[var(--text-secondary)]">Phone Number</label>
               <input
+                id="prof-phone-input"
+                aria-label="Phone Number"
                 type="tel"
                 value={formData.phone}
                 onChange={e => setFormData({ ...formData, phone: e.target.value })}

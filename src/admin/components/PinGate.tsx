@@ -6,6 +6,7 @@ interface PinGateProps {
 }
 
 const CORRECT_PIN = '1234';
+const PIN_SLOT_IDS = ['slot-1', 'slot-2', 'slot-3', 'slot-4'];
 
 export const PinGate: React.FC<PinGateProps> = ({ onAuthenticated }) => {
   const [pin, setPin] = useState(['', '', '', '']);
@@ -37,15 +38,12 @@ export const PinGate: React.FC<PinGateProps> = ({ onAuthenticated }) => {
   const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Backspace' && !pin[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
-    } else if (e.key === 'Enter') {
-      handleSubmit(e);
     }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const enteredPin = pin.join('');
-    
     if (enteredPin === CORRECT_PIN) {
       sessionStorage.setItem('denter_admin_auth', 'true');
       onAuthenticated();
@@ -83,15 +81,15 @@ export const PinGate: React.FC<PinGateProps> = ({ onAuthenticated }) => {
 
         <form onSubmit={handleSubmit} className="flex flex-col items-center w-full">
           <div className="flex gap-4 justify-center mb-8">
-            {pin.map((digit, index) => (
+            {PIN_SLOT_IDS.map((slotId, index) => (
               <input
-                key={index}
+                key={slotId}
                 ref={(el) => { inputRefs.current[index] = el; }}
                 type="password"
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 maxLength={2}
-                value={digit}
+                value={pin[index]}
                 onChange={(e) => handleChange(index, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(index, e)}
                 className={`w-14 h-16 text-center text-2xl font-mono bg-[var(--bg-card)] border-2 rounded-xl text-[var(--text-primary)] focus:outline-none focus:ring-0 transition-colors ${error ? 'border-red-500/50 focus:border-red-500' : 'border-[var(--bg-glass-border)] focus:border-amber-500'}`}

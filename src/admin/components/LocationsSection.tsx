@@ -98,6 +98,7 @@ export function LocationsSection({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
             <input
               type="text"
+              aria-label="Search locations"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search locations..."
@@ -204,15 +205,18 @@ export function LocationsSection({
       {/* Location Modal Form */}
       <dialog
         ref={dialogRef}
+        aria-labelledby="loc-modal-title"
         className="bg-transparent p-0 m-auto rounded-2xl w-full max-w-md backdrop:bg-black/60 backdrop:backdrop-blur-sm open:flex"
       >
         <div className="glass-card w-full flex flex-col relative">
           <div className="flex items-center justify-between p-6 border-b border-[var(--bg-glass-border)]">
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">
+            <h2 id="loc-modal-title" className="text-xl font-bold text-[var(--text-primary)]">
               {editingId ? 'Edit Location' : 'Create Location'}
             </h2>
             <button
+              type="button"
               onClick={closeDialog}
+              aria-label="Close modal"
               className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] transition-colors"
             >
               <X className="w-5 h-5" />
@@ -221,8 +225,10 @@ export function LocationsSection({
 
           <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-[var(--text-secondary)]">Location Name *</label>
+              <label htmlFor="loc-name-input" className="text-sm font-medium text-[var(--text-secondary)]">Location Name *</label>
               <input
+                id="loc-name-input"
+                aria-label="Location Name"
                 type="text"
                 required
                 value={formData.name}
@@ -233,8 +239,10 @@ export function LocationsSection({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-[var(--text-secondary)]">Building / Wing</label>
+              <label htmlFor="loc-building-input" className="text-sm font-medium text-[var(--text-secondary)]">Building / Wing</label>
               <input
+                id="loc-building-input"
+                aria-label="Building or Wing"
                 type="text"
                 value={formData.building}
                 onChange={(e) => setFormData({ ...formData, building: e.target.value })}

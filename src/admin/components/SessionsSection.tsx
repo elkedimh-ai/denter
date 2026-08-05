@@ -21,11 +21,13 @@ interface SessionsSectionProps {
 type SortField = 'title' | 'startTime' | 'type';
 type SortOrder = 'asc' | 'desc';
 
+const EMPTY_LOCATIONS: LocationItem[] = [];
+
 export const SessionsSection: React.FC<SessionsSectionProps> = ({
   sessions,
   groups,
   professors,
-  locations = [],
+  locations = EMPTY_LOCATIONS,
   onCreateSession,
   onUpdateSession,
   onDeleteSession,
@@ -124,7 +126,11 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
   };
 
   const groupMap = useMemo(() => {
-    return groups.reduce((acc, g) => ({ ...acc, [g.id]: g.name }), {} as Record<string, string>);
+    const map: Record<string, string> = {};
+    for (const g of groups) {
+      map[g.id] = g.name;
+    }
+    return map;
   }, [groups]);
 
   return (
@@ -141,6 +147,7 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
           </div>
         </div>
         <button
+          type="button"
           onClick={handleCreate}
           className="flex items-center justify-center gap-2 px-5 py-2.5 bg-amber-500 text-black font-semibold rounded-xl hover:bg-amber-400 transition-colors active:scale-95 shadow-lg shadow-amber-500/20"
         >
@@ -155,16 +162,18 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
           <input
             type="text"
+            aria-label="Search sessions"
             placeholder="Search title, professor, location..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all"
+            className="w-full bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-amber-500 transition-colors"
           />
         </div>
         
         <div className="flex flex-wrap gap-2 lg:gap-4 items-center">
           <div className="flex bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] rounded-xl p-1">
             <select 
+              aria-label="Filter by status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as any)}
               className="bg-transparent text-sm text-[var(--text-primary)] px-3 py-1.5 focus:outline-none appearance-none cursor-pointer pr-8 relative"

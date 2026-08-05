@@ -1,22 +1,35 @@
-import { StrictMode, useState, useEffect, lazy, Suspense } from 'react';
+import { StrictMode, useSyncExternalStore, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App';
 
+function subscribeToHash(callback: () => void) {
+  window.addEventListener('hashchange', callback);
+  return () => window.removeEventListener('hashchange', callback);
+}
+
+function getHashSnapshot() {
+  return window.location.hash.startsWith('#/admin');
+}
+
+function getHashServerSnapshot() {
+  return false;
+}
+
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
-function Router() {
-  const [isAdmin, setIsAdmin] = useState(() =>
-    window.location.hash.startsWith('#/admin')
-  );
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <MainApp />
+  </StrictMode>,
+);
 
-  useEffect(() => {
-    const onHashChange = () => {
-      setIsAdmin(window.location.hash.startsWith('#/admin'));
-    };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+function MainApp() {
+  const isAdmin = useSyncExternalStore(
+    subscribeToHash,
+    getHashSnapshot,
+    getHashServerSnapshot
+  );
 
   if (isAdmin) {
     return (
@@ -37,9 +50,3 @@ function Router() {
 
   return <App />;
 }
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Router />
-  </StrictMode>,
-);

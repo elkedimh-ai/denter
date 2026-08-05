@@ -33,25 +33,11 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
     }
   }, [isOpen]);
 
-  const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
-    if (e.target === dialogRef.current) {
-      onClose();
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDialogElement>) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      onClose();
-    }
-  };
-
   return (
     <dialog
       ref={dialogRef}
-      aria-label="Confirm deletion dialog"
-      onClick={handleBackdropClick}
-      onKeyDown={handleKeyDown}
+      aria-labelledby="delete-confirm-title"
+      onCancel={onClose}
       className="glass-card bg-[var(--bg-primary)] p-0 w-full max-w-md mx-auto rounded-2xl shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm transition-colors text-[var(--text-primary)]"
     >
       <div className="p-6">
@@ -60,15 +46,16 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
             <AlertTriangle className="w-5 h-5 text-red-500" />
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="p-2 -mr-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-card-hover)] rounded-lg transition-colors"
-            aria-label="Close"
+            aria-label="Close confirmation modal"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <h3 className="text-lg font-semibold mb-2 text-[var(--text-primary)]">
+        <h3 id="delete-confirm-title" className="text-xl font-bold text-[var(--text-primary)] mb-2 capitalize">
           Delete {entityType}
         </h3>
         
