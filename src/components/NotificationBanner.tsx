@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle, Info, X, ChevronRight } from 'lucide-react';
 import { NotificationItem } from '../types/schedule';
+import { getRelativeTimeString } from '../data/mockSchedule';
 
 export interface NotificationBannerProps {
   notifications: NotificationItem[];
@@ -82,7 +83,7 @@ export default function NotificationBanner({ notifications, onDismiss }: Notific
                       }`}>
                         {notif.badge}
                       </span>
-                      <span className="text-[10px] text-[var(--text-muted)]">{notif.time}</span>
+                      <span className="text-[10px] text-[var(--text-muted)]">{getRelativeTimeString(notif.createdAt, notif.time)}</span>
                     </div>
 
                     <h4 className="text-xs font-semibold text-[var(--text-primary)] mt-0.5 line-clamp-1">

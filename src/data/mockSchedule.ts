@@ -33,6 +33,8 @@ export const MOCK_PROFESSORS: Professor[] = [
   { id: 'prof-board', name: 'Departmental Board', department: 'General Dentistry' },
 ];
 
+const nowTime = Date.now();
+
 export const MOCK_NOTIFICATIONS: NotificationItem[] = [
   {
     id: 'notif-1',
@@ -42,6 +44,7 @@ export const MOCK_NOTIFICATIONS: NotificationItem[] = [
     time: '10 mins ago',
     details: 'The 16:00 TD session for Group B has been relocated to Salle 4B due to maintenance.',
     isImportant: true,
+    createdAt: new Date(nowTime - 10 * 60 * 1000).toISOString(),
   },
   {
     id: 'notif-2',
@@ -51,6 +54,7 @@ export const MOCK_NOTIFICATIONS: NotificationItem[] = [
     time: '1 hour ago',
     details: 'Dr. Khelil has rescheduled the session to Friday 09:00 AM.',
     isImportant: false,
+    createdAt: new Date(nowTime - 60 * 60 * 1000).toISOString(),
   },
   {
     id: 'notif-3',
@@ -60,8 +64,29 @@ export const MOCK_NOTIFICATIONS: NotificationItem[] = [
     time: '3 hours ago',
     details: 'Grand Amphi - Seating arrangements available on the administrative board.',
     isImportant: false,
+    createdAt: new Date(nowTime - 3 * 3600 * 1000).toISOString(),
   }
 ];
+
+export function getRelativeTimeString(createdAt?: string, fallbackTime?: string): string {
+  if (!createdAt) return fallbackTime || 'Just now';
+
+  const created = new Date(createdAt).getTime();
+  if (isNaN(created)) return fallbackTime || 'Just now';
+
+  const diffMs = Math.max(0, Date.now() - created);
+  const diffSecs = Math.floor(diffMs / 1000);
+  const diffMins = Math.floor(diffSecs / 60);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffSecs < 45) return 'Just now';
+  if (diffMins < 60) return `${diffMins} min${diffMins > 1 ? 's' : ''} ago`;
+  if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+  if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+
+  return new Date(createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
 
 // Helper to format group array into human-readable label
 export function getGroupBadgeLabel(groups?: string[]): string {

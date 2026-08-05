@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Plus, Edit2, Trash2, AlertTriangle, AlertCircle, Info, X, ChevronDown, Flame, Clock } from 'lucide-react';
 import type { NotificationItem, NotificationType } from '../../types/schedule';
+import { getRelativeTimeString } from '../../data/mockSchedule';
 
 const getNotificationIcon = (type: NotificationType) => {
   switch (type) {
@@ -37,9 +38,10 @@ export function NotificationsSection({
     type: 'info',
     badge: '',
     title: '',
-    time: '',
+    time: 'Just now',
     details: '',
-    isImportant: false
+    isImportant: false,
+    createdAt: undefined
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -52,7 +54,8 @@ export function NotificationsSection({
         title: notification.title,
         time: notification.time,
         details: notification.details,
-        isImportant: notification.isImportant
+        isImportant: notification.isImportant,
+        createdAt: notification.createdAt
       });
     } else {
       setEditingId(null);
@@ -62,7 +65,8 @@ export function NotificationsSection({
         title: '',
         time: 'Just now',
         details: '',
-        isImportant: false
+        isImportant: false,
+        createdAt: undefined
       });
     }
     dialogRef.current?.showModal();
@@ -78,9 +82,20 @@ export function NotificationsSection({
     setIsSubmitting(true);
     try {
       if (editingId) {
-        await onUpdateNotification(editingId, formData);
+        const createdAtToUse = formData.createdAt || new Date().toISOString();
+        const computedTime = getRelativeTimeString(createdAtToUse, formData.time);
+        await onUpdateNotification(editingId, {
+          ...formData,
+          createdAt: createdAtToUse,
+          time: computedTime
+        });
       } else {
-        await onCreateNotification(formData);
+        const newCreatedAt = new Date().toISOString();
+        await onCreateNotification({
+          ...formData,
+          createdAt: newCreatedAt,
+          time: 'Just now'
+        });
       }
       closeDialog();
     } catch (err) {
@@ -142,7 +157,7 @@ export function NotificationsSection({
                   )}
                   <span className="text-xs text-[var(--text-muted)] flex items-center gap-1 ml-auto">
                     <Clock className="w-3.5 h-3.5" />
-                    {item.time}
+                    {getRelativeTimeString(item.createdAt, item.time)}
                   </span>
                 </div>
 
@@ -237,18 +252,18 @@ export function NotificationsSection({
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="notif-time-input" className="text-sm font-medium text-[var(--text-secondary)]">Time *</label>
-              <input
-                id="notif-time-input"
-                aria-label="Time"
-                type="text"
-                required
-                value={formData.time}
-                onChange={e => setFormData({ ...formData, time: e.target.value })}
-                placeholder="e.g. 10 mins ago"
-                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-indigo-500 font-mono text-sm"
-              />
+            <div className="flex flex-col gap-1.5 p-3.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] text-xs">
+              <div className="flex items-center gap-2.5 text-[var(--text-secondary)]">
+                <Clock className="w-4 h-4 text-amber-500 flex-shrink-0" />
+                <div>
+                  <span className="font-bold text-[var(--text-primary)] block text-xs">Timestamp (Automatic)</span>
+                  <span className="text-[11px] text-[var(--text-muted)] font-mono">
+                    {editingId
+                      ? `Created ${getRelativeTimeString(formData.createdAt, formData.time)} (${formData.createdAt ? new Date(formData.createdAt).toLocaleString() : 'Legacy'})`
+                      : 'Will be automatically stamped with current date and time upon creation'}
+                  </span>
+                </div>
+              </div>
             </div>
 
             <div className="flex flex-col gap-1.5">

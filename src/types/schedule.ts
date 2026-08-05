@@ -15,6 +15,7 @@ export interface NotificationItem {
   details: string;
   isImportant: boolean;
   isActive?: boolean;
+  createdAt?: string;
 }
 
 export type SessionType = 'tp' | 'td' | 'lecture' | 'exam';
