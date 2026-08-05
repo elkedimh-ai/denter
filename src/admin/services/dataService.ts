@@ -50,7 +50,7 @@ export class InMemoryDataService implements DataService {
     this.locationsData = structuredClone(MOCK_LOCATIONS);
     
     // Extract unique professors from MOCK_SESSIONS to seed professors data
-    const profNames = Array.from(new Set(this.sessionsData.map((s) => s.professor).filter(Boolean)));
+    const profNames = Array.from(new Set(this.sessionsData.map((s) => s.professor).filter((name): name is string => Boolean(name))));
     this.professorsData = profNames.map((name) => ({
       id: crypto.randomUUID(),
       name,

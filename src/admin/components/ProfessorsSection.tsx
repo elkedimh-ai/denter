@@ -4,7 +4,7 @@ import type { Professor } from '../../types/schedule';
 
 interface ProfessorsSectionProps {
   professors: Professor[];
-  sessions: Array<{ id: string; title: string; professor: string; dayLabel: string; startTime: string }>;
+  sessions: Array<{ id: string; title: string; professor?: string; dayLabel?: string; startTime: string }>;
   onCreateProfessor: (data: Omit<Professor, 'id'>) => Promise<Professor | void>;
   onUpdateProfessor: (id: string, data: Partial<Professor>) => Promise<Professor | void>;
   onDeleteProfessor: (id: string) => Promise<void>;

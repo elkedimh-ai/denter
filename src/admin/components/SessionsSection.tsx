@@ -50,8 +50,8 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
       const q = searchQuery.toLowerCase();
       result = result.filter(s => 
         s.title.toLowerCase().includes(q) ||
-        s.professor.toLowerCase().includes(q) ||
-        s.location.toLowerCase().includes(q) ||
+        (s.professor?.toLowerCase().includes(q) ?? false) ||
+        (s.location?.toLowerCase().includes(q) ?? false) ||
         s.code.toLowerCase().includes(q)
       );
     }

@@ -4,7 +4,7 @@ import type { Group } from '../../types/schedule';
 
 interface GroupsSectionProps {
   groups: Group[];
-  sessions: Array<{ id: string; title: string; groups: string[]; dayLabel: string; startTime: string }>;
+  sessions: Array<{ id: string; title: string; groups: string[]; dayLabel?: string; startTime: string }>;
   onCreateGroup: (data: Omit<Group, 'id'> & { id?: string }) => Promise<void>;
   onUpdateGroup: (id: string, data: Partial<Group>) => Promise<void>;
   onDeleteGroup: (id: string) => Promise<void>;

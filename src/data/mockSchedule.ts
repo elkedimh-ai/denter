@@ -1,5 +1,5 @@
 // Mock Dental School Schedule Data for Denter
-import { Group, NotificationItem, Session } from '../types/schedule';
+import { Group, LocationItem, NotificationItem, Professor, Session } from '../types/schedule';
 
 export const MOCK_GROUPS: Group[] = [
   { id: 'group-a', name: 'Group A', year: '2nd Year Dental' },
@@ -9,7 +9,7 @@ export const MOCK_GROUPS: Group[] = [
   { id: 'group-promo', name: 'Whole Promotion (All Groups)', year: '2nd Year Dental' },
 ];
 
-export const MOCK_LOCATIONS = [
+export const MOCK_LOCATIONS: LocationItem[] = [
   { id: 'loc-1', name: 'Amphi A', building: 'Main Building' },
   { id: 'loc-2', name: 'Amphi B', building: 'Main Building' },
   { id: 'loc-3', name: 'Labo Prothèse 1', building: 'Clinical Pavilion' },
@@ -17,6 +17,20 @@ export const MOCK_LOCATIONS = [
   { id: 'loc-5', name: 'Salle TD 3', building: 'Annex B' },
   { id: 'loc-6', name: 'Salle TD 4B', building: 'Annex B' },
   { id: 'loc-7', name: 'Labo Histologie', building: 'Science Wing' },
+  { id: 'loc-8', name: 'Lab Room TP 3 (Phantom Lab)', building: 'Clinical Pavilion' },
+  { id: 'loc-9', name: 'Clinic Bay 1', building: 'Clinical Pavilion' },
+  { id: 'loc-10', name: 'Pediatric Clinic Bay 2', building: 'Clinical Pavilion' },
+  { id: 'loc-11', name: 'Grand Amphi Central', building: 'Main Building' },
+];
+
+export const MOCK_PROFESSORS: Professor[] = [
+  { id: 'prof-touati', name: 'Prof. R. Touati', department: 'Dental Medicine' },
+  { id: 'prof-khelil', name: 'Dr. M. Khelil', department: 'Prosthodontics' },
+  { id: 'prof-amrani', name: 'Dr. S. Amrani', department: 'Pediatric Dentistry' },
+  { id: 'prof-benali', name: 'Prof. A. Benali', department: 'Oral Pathology' },
+  { id: 'prof-mansouri', name: 'Mme. Dr. Mansouri', department: 'Endodontics' },
+  { id: 'prof-brahimi', name: 'Dr. Z. Brahimi', department: 'Periodontology' },
+  { id: 'prof-board', name: 'Departmental Board', department: 'General Dentistry' },
 ];
 
 export const MOCK_NOTIFICATIONS: NotificationItem[] = [
@@ -116,6 +130,8 @@ export const MOCK_SESSIONS: Session[] = [
     endTime: formatTimeStr(session1End),
     startDateObj: session1Start,
     dayLabel: 'Today',
+    locationId: 'loc-8',
+    professorId: 'prof-khelil',
     location: 'Lab Room TP 3 (Phantom Lab)',
     professor: 'Dr. M. Khelil',
     code: 'PROTH-204',
@@ -134,6 +150,8 @@ export const MOCK_SESSIONS: Session[] = [
     endTime: formatTimeStr(session2End),
     startDateObj: session2Start,
     dayLabel: 'Today',
+    locationId: 'loc-1',
+    professorId: 'prof-benali',
     location: 'Amphi A (Main Hall)',
     professor: 'Prof. A. Benali',
     code: 'DENT-201',
@@ -151,6 +169,8 @@ export const MOCK_SESSIONS: Session[] = [
     endTime: '17:30',
     startDateObj: session2Start,
     dayLabel: 'Today',
+    locationId: 'loc-6',
+    professorId: 'prof-mansouri',
     location: 'Salle TD 4B',
     professor: 'Mme. Dr. Mansouri',
     code: 'ENDO-202',
@@ -168,6 +188,8 @@ export const MOCK_SESSIONS: Session[] = [
     endTime: '16:00',
     startDateObj: session2Start,
     dayLabel: 'Today',
+    locationId: 'loc-9',
+    professorId: 'prof-brahimi',
     location: 'Clinic Bay 1',
     professor: 'Dr. Z. Brahimi',
     code: 'PERIO-203',
@@ -185,6 +207,8 @@ export const MOCK_SESSIONS: Session[] = [
     endTime: '10:30',
     startDateObj: session3Start,
     dayLabel: 'Tomorrow',
+    locationId: 'loc-2',
+    professorId: 'prof-touati',
     location: 'Amphi B',
     professor: 'Prof. R. Touati',
     code: 'ANAT-102',
@@ -202,6 +226,8 @@ export const MOCK_SESSIONS: Session[] = [
     endTime: '12:45',
     startDateObj: session4Start,
     dayLabel: 'Thursday',
+    locationId: 'loc-10',
+    professorId: 'prof-amrani',
     location: 'Pediatric Clinic Bay 2',
     professor: 'Dr. S. Amrani',
     code: 'PEDO-301',
@@ -219,6 +245,8 @@ export const MOCK_SESSIONS: Session[] = [
     endTime: '11:00',
     startDateObj: examStart,
     dayLabel: 'Friday (Aug 7)',
+    locationId: 'loc-11',
+    professorId: 'prof-board',
     location: 'Grand Amphi Central',
     professor: 'Departmental Board',
     code: 'EXAM-ANAT',

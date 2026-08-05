@@ -85,6 +85,8 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
     endTime: '',
     date: getTodayIso(),
     dayLabel: 'Today',
+    locationId: '',
+    professorId: '',
     location: '',
     professor: '',
     code: '',
@@ -173,6 +175,8 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
           endTime: '',
           date: initialDate,
           dayLabel: getAutoDayLabel(initialDate),
+          locationId: '',
+          professorId: professors[0]?.id || '',
           location: '',
           professor: professors[0]?.name || '',
           code: generateSessionCode(),
@@ -250,9 +254,9 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
     if (!formData.startTime.trim()) newErrors.startTime = 'Start time is required';
     if (!formData.endTime.trim()) newErrors.endTime = 'End time is required';
     if (!formData.date?.trim()) newErrors.date = 'Date is required';
-    if (!formData.dayLabel.trim()) newErrors.dayLabel = 'Day label is required';
-    if (!formData.location.trim()) newErrors.location = 'Location is required';
-    if (!formData.professor.trim()) newErrors.professor = 'Professor is required';
+    if (!formData.dayLabel?.trim()) newErrors.dayLabel = 'Day label is required';
+    if (!formData.location?.trim() && !formData.locationId?.trim()) newErrors.location = 'Location is required';
+    if (!formData.professor?.trim() && !formData.professorId?.trim()) newErrors.professor = 'Professor is required';
     if (formData.groups.length === 0) newErrors.groups = 'At least one group is required';
     
     setErrors(newErrors);
@@ -478,7 +482,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                 </div>
               ) : (
                 <SearchableCombobox
-                  value={formData.location}
+                  value={formData.location || ''}
                   onChange={(val) => handleChange('location', val)}
                   options={locations.map((l) => ({
                     id: l.id,
@@ -548,7 +552,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                 </div>
               ) : (
                 <SearchableCombobox
-                  value={formData.professor}
+                  value={formData.professor || ''}
                   onChange={(val) => handleChange('professor', val)}
                   options={professors.map((p) => ({
                     id: p.id,

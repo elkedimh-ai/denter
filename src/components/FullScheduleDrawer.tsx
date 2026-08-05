@@ -40,8 +40,8 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
 
   const filteredSessions = sessions.filter((s) => {
     const matchesSearch = s.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          s.professor.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          s.location.toLowerCase().includes(searchTerm.toLowerCase());
+                          (s.professor?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false) ||
+                          (s.location?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false);
     const matchesType = selectedType === 'all' || s.type === selectedType;
     return matchesSearch && matchesType;
   });
