@@ -49,9 +49,10 @@ export const DeleteConfirmModal: React.FC<DeleteConfirmModalProps> = ({
   return (
     <dialog
       ref={dialogRef}
+      aria-label="Confirm deletion dialog"
       onClick={handleBackdropClick}
       onKeyDown={handleKeyDown}
-      className="glass-card bg-[var(--bg-primary)] p-0 w-full max-w-md mx-auto rounded-2xl shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm transition-all text-[var(--text-primary)]"
+      className="glass-card bg-[var(--bg-primary)] p-0 w-full max-w-md mx-auto rounded-2xl shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm transition-colors text-[var(--text-primary)]"
     >
       <div className="p-6">
         <div className="flex items-start justify-between mb-4">

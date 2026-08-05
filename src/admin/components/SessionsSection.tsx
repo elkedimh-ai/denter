@@ -214,20 +214,32 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
             <thead>
               <tr className="border-b border-[var(--bg-glass-border)] bg-[var(--bg-card)]">
                 <th 
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Sort by Type"
                   className="px-6 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider cursor-pointer hover:text-[var(--text-primary)] transition-colors group"
                   onClick={() => handleSort('type')}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSort('type'); } }}
                 >
                   <div className="flex items-center gap-1">Type {getSortIcon('type')}</div>
                 </th>
                 <th 
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Sort by Session Title"
                   className="px-6 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider cursor-pointer hover:text-[var(--text-primary)] transition-colors group"
                   onClick={() => handleSort('title')}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSort('title'); } }}
                 >
                   <div className="flex items-center gap-1">Session {getSortIcon('title')}</div>
                 </th>
                 <th 
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Sort by Start Time"
                   className="px-6 py-4 text-xs font-semibold text-[var(--text-muted)] uppercase tracking-wider cursor-pointer hover:text-[var(--text-primary)] transition-colors group"
                   onClick={() => handleSort('startTime')}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSort('startTime'); } }}
                 >
                   <div className="flex items-center gap-1">Day & Time {getSortIcon('startTime')}</div>
                 </th>

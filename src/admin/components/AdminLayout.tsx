@@ -52,8 +52,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       
       {/* Mobile Drawer Overlay */}
       {isMobileMenuOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden"
+        <button 
+          type="button"
+          aria-label="Close mobile menu overlay"
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden w-full h-full border-none p-0 cursor-default"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
@@ -79,6 +81,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           )}
           
           <button 
+            aria-label="Close mobile menu"
             className="md:hidden p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors rounded-lg hover:bg-[var(--bg-card-hover)]"
             onClick={() => setIsMobileMenuOpen(false)}
           >
@@ -125,6 +128,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           )}
           
           <button
+            aria-label="Toggle sidebar collapse"
             onClick={() => setIsDesktopCollapsed(!isDesktopCollapsed)}
             className="hidden md:flex w-full items-center justify-center py-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors rounded-lg hover:bg-[var(--bg-card-hover)]"
           >
@@ -140,6 +144,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         <header className="h-16 flex items-center justify-between px-4 md:px-6 border-b border-[var(--bg-glass-border)] bg-[var(--bg-primary)] shrink-0 z-30 sticky top-0">
           <div className="flex items-center gap-3">
             <button
+              aria-label="Open mobile menu"
               className="md:hidden p-2 -ml-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors rounded-lg hover:bg-[var(--bg-card-hover)]"
               onClick={() => setIsMobileMenuOpen(true)}
             >
@@ -160,6 +165,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             </button>
             <button
               onClick={onLogout}
+              aria-label="Log out"
               className="glass-pill p-2 sm:px-3 sm:py-2 flex items-center gap-2 text-[var(--text-secondary)] hover:text-red-400 hover:bg-red-400/10 transition-colors border-[var(--bg-glass-border)] hover:border-red-400/20"
             >
               <LogOut className="w-4 h-4" />

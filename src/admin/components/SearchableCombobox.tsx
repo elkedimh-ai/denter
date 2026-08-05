@@ -84,6 +84,11 @@ export function SearchableCombobox({
     <div ref={containerRef} className={`relative w-full ${className}`}>
       {/* Trigger Control */}
       <div
+        role="combobox"
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-controls="combobox-dropdown-panel"
+        aria-label={placeholder}
         onClick={() => setIsOpen(!isOpen)}
         tabIndex={0}
         onKeyDown={(e) => {
@@ -118,7 +123,7 @@ export function SearchableCombobox({
 
       {/* Floating Dropdown Panel */}
       {isOpen && (
-        <div className="absolute z-50 left-0 right-0 mt-2 glass-card rounded-xl border border-[var(--bg-glass-border)] shadow-2xl overflow-hidden animate-fadeIn">
+        <div id="combobox-dropdown-panel" className="absolute z-50 left-0 right-0 mt-2 glass-card rounded-xl border border-[var(--bg-glass-border)] shadow-2xl overflow-hidden animate-fadeIn">
           {/* Search Bar Header */}
           <div className="p-2 border-b border-[var(--bg-glass-border)] bg-[var(--bg-primary)]">
             <div className="relative">
