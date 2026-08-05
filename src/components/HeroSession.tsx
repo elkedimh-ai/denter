@@ -46,7 +46,6 @@ const TYPE_STYLES: Record<SessionType, TypeStyle> = {
 
 function HeroSession({ session, onSelectSession }: HeroSessionProps) {
   const [timeLeftStr, setTimeLeftStr] = useState<string>('');
-  const [progressPercent, setProgressPercent] = useState<number>(0);
 
   useEffect(() => {
     if (!session) return;
@@ -59,7 +58,6 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
 
       if (diffMs <= 0) {
         setTimeLeftStr('IN SESSION NOW');
-        setProgressPercent(65);
       } else {
         const totalSec = Math.floor(diffMs / 1000);
         const hours = Math.floor(totalSec / 3600);
@@ -71,10 +69,6 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
         } else {
           setTimeLeftStr(`Starts in ${mins}m ${secs}s`);
         }
-
-        const maxWindowMs = 4 * 3600 * 1000;
-        const progress = Math.max(0, Math.min(100, (1 - diffMs / maxWindowMs) * 100));
-        setProgressPercent(progress);
       }
     };
 
@@ -206,14 +200,6 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
                 <Clock className="w-3.5 h-3.5 flex-shrink-0" />
                 <span>{timeLeftStr}</span>
                 <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </div>
-
-              {/* Progress bar */}
-              <div className="w-full h-1 bg-slate-800/30 rounded-full mt-1.5 overflow-hidden">
-                <div 
-                  className="h-full bg-gradient-to-r from-amber-500 to-teal-500 transition-[width] duration-1000"
-                  style={{ width: `${Math.max(10, progressPercent)}%` }}
-                ></div>
               </div>
             </div>
 
