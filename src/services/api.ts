@@ -1,0 +1,319 @@
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { MOCK_SESSIONS, MOCK_NOTIFICATIONS, MOCK_GROUPS, MOCK_PROFESSORS, MOCK_LOCATIONS } from '../data/mockSchedule';
+import type { SessionType, SessionStatus, NotificationType, RpcScheduleStreamItem } from '../types/supabase';
+
+// Parameter types for Auth actions
+export interface LoginParams {
+  email: string;
+  password: string;
+}
+
+export interface RegisterParams {
+  email: string;
+  password: string;
+  full_name?: string;
+}
+
+// Parameter types for Session actions
+export interface CreateSessionParams {
+  title: string;
+  type: SessionType;
+  start_time: string;
+  end_time: string;
+  location_id?: string | null;
+  professor_id?: string | null;
+  description?: string | null;
+  materials_needed?: string | null;
+  status?: SessionStatus;
+  group_ids?: string[];
+}
+
+export type UpdateSessionParams = Partial<CreateSessionParams>;
+
+// Parameter types for Notification actions
+export interface CreateNotificationParams {
+  type?: NotificationType;
+  badge: string;
+  title: string;
+  details: string;
+  is_important?: boolean;
+  is_active?: boolean;
+}
+
+export type UpdateNotificationParams = Partial<CreateNotificationParams>;
+
+// Parameter types for Entities actions
+export interface CreateGroupParams {
+  code: string;
+  name: string;
+}
+
+export interface CreateProfessorParams {
+  name: string;
+  department?: string;
+}
+
+export interface CreateLocationParams {
+  name: string;
+}
+
+// Helper to invoke Supabase Edge Functions with consistent error handling
+async function invokeFunction<T = any>(
+  functionName: string,
+  options?: {
+    method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+    body?: any;
+    headers?: Record<string, string>;
+  }
+): Promise<{ data: T | null; error: string | null }> {
+  try {
+    const res = await supabase.functions.invoke(functionName, options);
+    if (res.error) {
+      let msg = res.error.message;
+      if (res.data && typeof res.data === 'object' && 'error' in res.data) {
+        msg = (res.data as { error: string }).error;
+      }
+      return { data: null, error: msg };
+    }
+    if (res.data && typeof res.data === 'object' && 'error' in res.data) {
+      return { data: null, error: (res.data as { error: string }).error };
+    }
+    return { data: res.data as T, error: null };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Unknown error calling Edge Function';
+    return { data: null, error: msg };
+  }
+}
+
+// Helper to convert mock sessions into RpcScheduleStreamItem format
+function getMockScheduleStream(groupCode?: string): RpcScheduleStreamItem[] {
+  let filtered = MOCK_SESSIONS;
+  if (groupCode && groupCode !== 'all') {
+    filtered = MOCK_SESSIONS.filter(
+      (s) => s.groups.includes(groupCode) || s.groups.includes('group-promo')
+    );
+  }
+
+  return filtered.map((s) => ({
+    id: s.id,
+    code: s.code || `SES-${s.id}`,
+    title: s.title,
+    type: s.type,
+    start_time: s.startDateObj ? s.startDateObj.toISOString() : new Date().toISOString(),
+    end_time: s.startDateObj ? new Date(s.startDateObj.getTime() + 2 * 3600 * 1000).toISOString() : new Date().toISOString(),
+    description: s.description || null,
+    materials_needed: s.materialsNeeded || null,
+    status: s.status,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    location_id: s.locationId || null,
+    location_name: s.location || null,
+    professor_id: s.professorId || null,
+    professor_name: s.professor || null,
+    professor_department: 'Dental Medicine',
+    groups: s.groups,
+  }));
+}
+
+// ----------------------------------------------------------------------
+// Public / Reader API Methods
+// ----------------------------------------------------------------------
+
+/**
+ * Fetch schedule stream calling get_schedule_stream RPC with automatic mock fallback.
+ */
+export async function fetchScheduleStream(groupCode?: string): Promise<{ data: RpcScheduleStreamItem[]; error: string | null }> {
+  if (!isSupabaseConfigured) {
+    return { data: getMockScheduleStream(groupCode), error: null };
+  }
+  try {
+    const { data, error } = await supabase.rpc('get_schedule_stream', { p_group_code: groupCode || null });
+    if (error) {
+      console.warn('[API Service] get_schedule_stream RPC failed, falling back to mock:', error.message);
+      return { data: getMockScheduleStream(groupCode), error: null };
+    }
+    return { data: (data as unknown as RpcScheduleStreamItem[]) || [], error: null };
+  } catch (err) {
+    console.warn('[API Service] Exception in fetchScheduleStream, falling back to mock:', err);
+    return { data: getMockScheduleStream(groupCode), error: null };
+  }
+}
+
+/**
+ * Fetch active notifications with automatic mock fallback.
+ */
+export async function fetchNotifications() {
+  if (!isSupabaseConfigured) {
+    return { data: MOCK_NOTIFICATIONS, error: null };
+  }
+  try {
+    const { data, error } = await supabase
+      .from('notifications')
+      .select('*')
+      .eq('is_active', true)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.warn('[API Service] fetchNotifications failed, falling back to mock:', error.message);
+      return { data: MOCK_NOTIFICATIONS, error: null };
+    }
+    return { data: data || [], error: null };
+  } catch (err) {
+    console.warn('[API Service] Exception in fetchNotifications, falling back to mock:', err);
+    return { data: MOCK_NOTIFICATIONS, error: null };
+  }
+}
+
+// ----------------------------------------------------------------------
+// Auth Edge Function Invocations (auth-admin)
+// ----------------------------------------------------------------------
+
+export async function loginAdmin(params: LoginParams) {
+  return invokeFunction('auth-admin/login', { method: 'POST', body: params });
+}
+
+export async function registerDelegate(params: RegisterParams) {
+  return invokeFunction('auth-admin/register', { method: 'POST', body: params });
+}
+
+export async function fetchPendingDelegates() {
+  return invokeFunction('auth-admin/delegates', { method: 'GET' });
+}
+
+export async function approveDelegate(id: string) {
+  return invokeFunction(`auth-admin/delegates/${id}/approve`, { method: 'PATCH' });
+}
+
+export async function rejectDelegate(id: string) {
+  return invokeFunction(`auth-admin/delegates/${id}/reject`, { method: 'PATCH' });
+}
+
+// ----------------------------------------------------------------------
+// Admin Sessions Edge Function Invocations (admin-sessions)
+// ----------------------------------------------------------------------
+
+export async function createSession(params: CreateSessionParams) {
+  return invokeFunction('admin-sessions', { method: 'POST', body: params });
+}
+
+export async function updateSession(id: string, params: UpdateSessionParams) {
+  return invokeFunction(`admin-sessions/${id}`, { method: 'PUT', body: params });
+}
+
+export async function deleteSession(id: string) {
+  return invokeFunction(`admin-sessions/${id}`, { method: 'DELETE' });
+}
+
+// ----------------------------------------------------------------------
+// Admin Notifications Edge Function Invocations (admin-notifications)
+// ----------------------------------------------------------------------
+
+export async function createNotification(params: CreateNotificationParams) {
+  return invokeFunction('admin-notifications', { method: 'POST', body: params });
+}
+
+export async function updateNotification(id: string, params: UpdateNotificationParams) {
+  return invokeFunction(`admin-notifications/${id}`, { method: 'PUT', body: params });
+}
+
+export async function toggleNotification(id: string) {
+  return invokeFunction(`admin-notifications/${id}/toggle`, { method: 'PATCH' });
+}
+
+export async function deleteNotification(id: string) {
+  return invokeFunction(`admin-notifications/${id}`, { method: 'DELETE' });
+}
+
+// ----------------------------------------------------------------------
+// Admin Entities Edge Function Invocations (admin-entities)
+// ----------------------------------------------------------------------
+
+export async function fetchGroups() {
+  if (!isSupabaseConfigured) {
+    return { data: MOCK_GROUPS, error: null };
+  }
+  return invokeFunction('admin-entities/groups', { method: 'GET' });
+}
+
+export async function createGroup(params: CreateGroupParams) {
+  return invokeFunction('admin-entities/groups', { method: 'POST', body: params });
+}
+
+export async function updateGroup(id: string, params: Partial<CreateGroupParams>) {
+  return invokeFunction(`admin-entities/groups/${id}`, { method: 'PUT', body: params });
+}
+
+export async function deleteGroup(id: string) {
+  return invokeFunction(`admin-entities/groups/${id}`, { method: 'DELETE' });
+}
+
+export async function fetchProfessors() {
+  if (!isSupabaseConfigured) {
+    return { data: MOCK_PROFESSORS, error: null };
+  }
+  return invokeFunction('admin-entities/professors', { method: 'GET' });
+}
+
+export async function createProfessor(params: CreateProfessorParams) {
+  return invokeFunction('admin-entities/professors', { method: 'POST', body: params });
+}
+
+export async function updateProfessor(id: string, params: Partial<CreateProfessorParams>) {
+  return invokeFunction(`admin-entities/professors/${id}`, { method: 'PUT', body: params });
+}
+
+export async function deleteProfessor(id: string) {
+  return invokeFunction(`admin-entities/professors/${id}`, { method: 'DELETE' });
+}
+
+export async function fetchLocations() {
+  if (!isSupabaseConfigured) {
+    return { data: MOCK_LOCATIONS, error: null };
+  }
+  return invokeFunction('admin-entities/locations', { method: 'GET' });
+}
+
+export async function createLocation(params: CreateLocationParams) {
+  return invokeFunction('admin-entities/locations', { method: 'POST', body: params });
+}
+
+export async function updateLocation(id: string, params: Partial<CreateLocationParams>) {
+  return invokeFunction(`admin-entities/locations/${id}`, { method: 'PUT', body: params });
+}
+
+export async function deleteLocation(id: string) {
+  return invokeFunction(`admin-entities/locations/${id}`, { method: 'DELETE' });
+}
+
+// ----------------------------------------------------------------------
+// Export Default API Service Object
+// ----------------------------------------------------------------------
+
+export const api = {
+  fetchScheduleStream,
+  fetchNotifications,
+  loginAdmin,
+  registerDelegate,
+  fetchPendingDelegates,
+  approveDelegate,
+  rejectDelegate,
+  createSession,
+  updateSession,
+  deleteSession,
+  createNotification,
+  updateNotification,
+  toggleNotification,
+  deleteNotification,
+  fetchGroups,
+  createGroup,
+  updateGroup,
+  deleteGroup,
+  fetchProfessors,
+  createProfessor,
+  updateProfessor,
+  deleteProfessor,
+  fetchLocations,
+  createLocation,
+  updateLocation,
+  deleteLocation,
+};
