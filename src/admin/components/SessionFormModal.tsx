@@ -55,6 +55,35 @@ export function getAutoDayLabel(dateStr: string): string {
   return `${dayName} (${monthName} ${day})`;
 }
 
+export function generateSessionCode(title: string, type?: SessionType): string {
+  if (!title || !title.trim()) return 'DENT-101';
+  
+  const words = title
+    .replace(/[^a-zA-Z0-9\s]/g, '')
+    .trim()
+    .split(/\s+/)
+    .filter((w) => !['and', 'or', 'of', 'in', 'the', 'for', '&', 'l', 'd', 'et', 'lab', 'workshop'].includes(w.toLowerCase()));
+
+  let prefix = 'DENT';
+  if (words.length === 1) {
+    prefix = words[0].substring(0, 4).toUpperCase();
+  } else if (words.length > 1) {
+    prefix = words.slice(0, 3).map((w) => w[0]).join('').toUpperCase();
+    if (prefix.length < 3) {
+      prefix = (words[0].substring(0, 3)).toUpperCase();
+    }
+  }
+
+  let hash = 0;
+  const strToHash = title + (type || '');
+  for (let i = 0; i < strToHash.length; i++) {
+    hash = (hash * 31 + strToHash.charCodeAt(i)) & 0xffff;
+  }
+  const num = 100 + (hash % 899);
+
+  return `${prefix}-${num}`;
+}
+
 export const SessionFormModal: React.FC<SessionFormModalProps> = ({
   isOpen,
   onClose,
@@ -191,6 +220,11 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
       const next = { ...prev, [field]: value };
       if (field === 'type') {
         next.typeLabel = DEFAULT_TYPE_LABELS[value as SessionType];
+        if (!editingSession) {
+          next.code = generateSessionCode(next.title, value as SessionType);
+        }
+      } else if (field === 'title' && !editingSession) {
+        next.code = generateSessionCode(value, next.type);
       }
       return next;
     });
@@ -247,7 +281,6 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
     if (!formData.dayLabel.trim()) newErrors.dayLabel = 'Day label is required';
     if (!formData.location.trim()) newErrors.location = 'Location is required';
     if (!formData.professor.trim()) newErrors.professor = 'Professor is required';
-    if (!formData.code.trim()) newErrors.code = 'Code is required';
     if (formData.groups.length === 0) newErrors.groups = 'At least one group is required';
     
     setErrors(newErrors);
@@ -260,7 +293,8 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      await onSubmit(formData);
+      const autoCode = formData.code.trim() || generateSessionCode(formData.title, formData.type);
+      await onSubmit({ ...formData, code: autoCode });
       onClose();
     } catch (error) {
       console.error('Failed to submit session:', error);
@@ -312,15 +346,14 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Code *</label>
+              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Session Code</label>
               <input
                 type="text"
-                value={formData.code}
-                onChange={(e) => handleChange('code', e.target.value)}
-                className={`${inputClass('code')} font-mono`}
-                placeholder="e.g., DENT-201"
+                readOnly
+                value={formData.code || generateSessionCode(formData.title, formData.type)}
+                className="w-full bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl px-3.5 py-2.5 text-[var(--text-muted)] cursor-not-allowed font-mono text-sm"
               />
-              {errors.code && <p className="text-red-500 text-xs mt-1">{errors.code}</p>}
+              <span className="text-xs text-[var(--text-muted)] block">Auto-generated from title & type.</span>
             </div>
 
             <div className="space-y-2">
