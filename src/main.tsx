@@ -2,29 +2,11 @@ import { StrictMode, useSyncExternalStore, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App';
-
-function subscribeToHash(callback: () => void) {
-  window.addEventListener('hashchange', callback);
-  return () => window.removeEventListener('hashchange', callback);
-}
-
-function getHashSnapshot() {
-  return window.location.hash.startsWith('#/admin');
-}
-
-function getHashServerSnapshot() {
-  return false;
-}
+import { subscribeToHash, getHashSnapshot, getHashServerSnapshot } from './utils/routerStore';
 
 const AdminApp = lazy(() => import('./admin/AdminApp'));
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <MainApp />
-  </StrictMode>,
-);
-
-function MainApp() {
+export function MainApp() {
   const isAdmin = useSyncExternalStore(
     subscribeToHash,
     getHashSnapshot,
@@ -50,3 +32,9 @@ function MainApp() {
 
   return <App />;
 }
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <MainApp />
+  </StrictMode>,
+);

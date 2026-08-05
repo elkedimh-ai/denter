@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { 
-  Calendar, Plus, Search, Edit2, Trash2, 
-  Clock, MapPin, User, ChevronDown, ChevronUp
+  Calendar, Plus, Search, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { Session, SessionType, Professor, LocationItem } from '../../types/schedule';
 import { SessionFormModal } from './SessionFormModal';
+import { SessionTableRow, SessionMobileCard } from './SessionTableCards';
 
 interface SessionsSectionProps {
   sessions: Session[];
@@ -134,7 +134,7 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
   }, [groups]);
 
   return (
-    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -260,68 +260,15 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
             <tbody className="divide-y divide-[var(--bg-glass-border)]">
               {filteredAndSortedSessions.length > 0 ? (
                 filteredAndSortedSessions.map((session) => (
-                  <tr key={session.id} className="hover:bg-[var(--bg-card-hover)] transition-colors group">
-                    <td className="px-6 py-3 align-middle">
-                      <span className={`inline-block px-2.5 py-1 text-xs font-medium rounded-md pill-${session.type} capitalize`}>
-                        {session.type}
-                      </span>
-                    </td>
-                    <td className="px-6 py-3 align-middle max-w-[200px]">
-                      <div className="font-medium text-[var(--text-primary)] truncate">{session.title}</div>
-                      <div className="text-xs text-[var(--text-muted)] font-mono mt-0.5">{session.code}</div>
-                    </td>
-                    <td className="px-6 py-3 align-middle whitespace-nowrap">
-                      <div className="text-sm text-[var(--text-primary)]">{session.dayLabel}</div>
-                      <div className="flex items-center gap-1 text-xs text-[var(--text-muted)] font-mono mt-0.5">
-                        <Clock size={12} />
-                        {session.startTime} - {session.endTime}
-                      </div>
-                    </td>
-                    <td className="px-6 py-3 align-middle max-w-[150px]">
-                      <div className="flex items-center gap-1.5 text-sm text-[var(--text-secondary)] truncate">
-                        <MapPin size={14} className="shrink-0 text-[var(--text-muted)]" />
-                        <span className="truncate">{getLocationName(session)}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] mt-1 truncate">
-                        <User size={14} className="shrink-0" />
-                        <span className="truncate">{getProfessorName(session)}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-3 align-middle">
-                      <div className="flex flex-wrap gap-1">
-                        {session.groups.slice(0, 2).map((groupId) => (
-                          <span key={groupId} className="px-2 py-0.5 text-[10px] font-medium rounded bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] text-[var(--text-secondary)]">
-                            {groupMap[groupId] || groupId}
-                          </span>
-                        ))}
-                        {session.groups.length > 2 && (
-                          <span className="px-2 py-0.5 text-[10px] font-medium rounded bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] text-[var(--text-muted)]">
-                            +{session.groups.length - 2}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-6 py-3 align-middle text-right">
-                      <div className="flex items-center justify-end gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                        <button
-                          onClick={() => handleEdit(session)}
-                          className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 text-[var(--text-muted)] hover:text-amber-500 hover:bg-amber-500/10 rounded-lg transition-colors"
-                          title="Edit Session"
-                          aria-label="Edit session"
-                        >
-                          <Edit2 size={16} />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(session.id)}
-                          className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
-                          title="Delete Session"
-                          aria-label="Delete session"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
+                  <SessionTableRow
+                    key={session.id}
+                    session={session}
+                    groupMap={groupMap}
+                    getLocationName={getLocationName}
+                    getProfessorName={getProfessorName}
+                    onEdit={handleEdit}
+                    onDelete={handleDelete}
+                  />
                 ))
               ) : (
                 <tr>
@@ -340,52 +287,14 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
           <div className="md:hidden divide-y divide-[var(--bg-glass-border)]">
             {filteredAndSortedSessions.length > 0 ? (
               filteredAndSortedSessions.map((session) => (
-                <div key={session.id} className="p-4 space-y-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <span className={`inline-block px-2 py-0.5 text-[10px] font-medium rounded pill-${session.type} capitalize mb-2`}>
-                        {session.type}
-                      </span>
-                      <h3 className="font-semibold text-[var(--text-primary)] text-sm">{session.title}</h3>
-                      <p className="text-xs text-[var(--text-muted)] font-mono">{session.code}</p>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        onClick={() => handleEdit(session)}
-                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 text-[var(--text-muted)] hover:text-amber-500 bg-[var(--bg-primary)] rounded-lg transition-colors"
-                        aria-label="Edit session"
-                      >
-                        <Edit2 size={16} />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(session.id)}
-                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 text-[var(--text-muted)] hover:text-red-500 bg-[var(--bg-primary)] rounded-lg transition-colors"
-                        aria-label="Delete session"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <div className="grid grid-cols-2 gap-2 text-xs text-[var(--text-secondary)] bg-[var(--bg-primary)] p-3 rounded-xl border border-[var(--bg-glass-border)]">
-                    <div className="flex items-center gap-1.5">
-                      <Calendar size={12} className="text-[var(--text-muted)]" />
-                      <span>{session.dayLabel}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 font-mono">
-                      <Clock size={12} className="text-[var(--text-muted)]" />
-                      <span>{session.startTime} - {session.endTime}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <MapPin size={12} className="text-[var(--text-muted)]" />
-                      <span className="truncate">{getLocationName(session)}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <User size={12} className="text-[var(--text-muted)]" />
-                      <span className="truncate">{getProfessorName(session)}</span>
-                    </div>
-                  </div>
-                </div>
+                <SessionMobileCard
+                  key={session.id}
+                  session={session}
+                  getLocationName={getLocationName}
+                  getProfessorName={getProfessorName}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                />
               ))
             ) : (
               <div className="px-4 py-12 text-center text-[var(--text-muted)] text-sm">
@@ -397,6 +306,7 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
       </div>
 
       <SessionFormModal
+        key={isModalOpen ? (editingSession?.id || 'new') : 'closed'}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSubmit={editingSession 
