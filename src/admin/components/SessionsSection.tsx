@@ -265,18 +265,20 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
                       </div>
                     </td>
                     <td className="px-6 py-3 align-middle text-right">
-                      <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center justify-end gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                         <button
                           onClick={() => handleEdit(session)}
-                          className="p-1.5 text-[var(--text-muted)] hover:text-amber-500 hover:bg-amber-500/10 rounded-lg transition-colors"
+                          className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 text-[var(--text-muted)] hover:text-amber-500 hover:bg-amber-500/10 rounded-lg transition-colors"
                           title="Edit Session"
+                          aria-label="Edit session"
                         >
                           <Edit2 size={16} />
                         </button>
                         <button
                           onClick={() => handleDelete(session.id)}
-                          className="p-1.5 text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
+                          className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 text-[var(--text-muted)] hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
                           title="Delete Session"
+                          aria-label="Delete session"
                         >
                           <Trash2 size={16} />
                         </button>
@@ -313,15 +315,17 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => handleEdit(session)}
-                        className="p-2 text-[var(--text-muted)] hover:text-amber-500 bg-[var(--bg-primary)] rounded-lg transition-colors"
+                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 text-[var(--text-muted)] hover:text-amber-500 bg-[var(--bg-primary)] rounded-lg transition-colors"
+                        aria-label="Edit session"
                       >
-                        <Edit2 size={14} />
+                        <Edit2 size={16} />
                       </button>
                       <button
                         onClick={() => handleDelete(session.id)}
-                        className="p-2 text-[var(--text-muted)] hover:text-red-500 bg-[var(--bg-primary)] rounded-lg transition-colors"
+                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 text-[var(--text-muted)] hover:text-red-500 bg-[var(--bg-primary)] rounded-lg transition-colors"
+                        aria-label="Delete session"
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={16} />
                       </button>
                     </div>
                   </div>

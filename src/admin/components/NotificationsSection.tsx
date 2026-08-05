@@ -146,17 +146,17 @@ export function NotificationsSection({
                   <p className="text-sm text-[var(--text-secondary)] mt-1 line-clamp-2">{notif.details}</p>
                 )}
               </div>
-              <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                 <button
                   onClick={() => openDialog(notif)}
-                  className="p-2 rounded-lg hover:bg-[var(--bg-card-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 rounded-lg hover:bg-[var(--bg-card-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                   aria-label="Edit notification"
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleDelete(notif.id)}
-                  className="p-2 rounded-lg hover:bg-red-500/10 text-[var(--text-secondary)] hover:text-red-400 transition-colors"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 rounded-lg hover:bg-red-500/10 text-[var(--text-secondary)] hover:text-red-400 transition-colors"
                   aria-label="Delete notification"
                 >
                   <Trash2 className="w-4 h-4" />

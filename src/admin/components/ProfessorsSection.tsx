@@ -119,17 +119,17 @@ export function ProfessorsSection({
               <div key={prof.id} className="glass-card p-5 flex flex-col hover:border-indigo-500/30 transition-colors group relative">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-bold text-lg text-[var(--text-primary)]">{prof.name}</h3>
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                     <button
                       onClick={() => openDialog(prof)}
-                      className="p-1.5 rounded-md hover:bg-[var(--bg-card-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+                      className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 rounded-md hover:bg-[var(--bg-card-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                       aria-label="Edit professor"
                     >
                       <Edit2 className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleDelete(prof.id)}
-                      className="p-1.5 rounded-md hover:bg-red-500/10 text-[var(--text-secondary)] hover:text-red-400 transition-colors"
+                      className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2.5 rounded-md hover:bg-red-500/10 text-[var(--text-secondary)] hover:text-red-400 transition-colors"
                       aria-label="Delete professor"
                     >
                       <Trash2 className="w-4 h-4" />
