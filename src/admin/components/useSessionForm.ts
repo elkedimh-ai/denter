@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Session, SessionType, Professor, LocationItem } from '../../types/schedule';
-import { DEFAULT_TYPE_LABELS, getAutoDayLabel, generateSessionCode, getInitialFormData } from './sessionFormHelpers';
+import { DEFAULT_TYPE_LABELS, getAutoDayLabel, generateSessionCode, getInitialFormData, parseSessionStartDate } from './sessionFormHelpers';
 
 interface UseSessionFormParams {
   onClose: () => void;
@@ -192,7 +192,8 @@ export function useSessionForm({
     setIsSubmitting(true);
     try {
       const autoCode = formData.code.trim() || generateSessionCode();
-      await onSubmit({ ...formData, code: autoCode });
+      const startDateObj = parseSessionStartDate(formData.date, formData.startTime, formData.startDateObj);
+      await onSubmit({ ...formData, code: autoCode, startDateObj });
       onClose();
     } catch (error) {
       console.error('Failed to submit session:', error);

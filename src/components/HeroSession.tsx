@@ -1,6 +1,7 @@
 import { useState, useEffect, memo } from 'react';
 import { Clock, MapPin, User, Sparkles, BookOpen, ArrowUpRight, Users } from 'lucide-react';
 import { getGroupBadgeLabel, getProfessorName, getLocationName } from '../data/mockSchedule';
+import { parseSessionStartDate } from '../admin/components/sessionFormHelpers';
 import { Session, SessionType } from '../types/schedule';
 
 
@@ -48,11 +49,13 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
   const [progressPercent, setProgressPercent] = useState<number>(0);
 
   useEffect(() => {
-    if (!session || !session.startDateObj) return;
+    if (!session) return;
+    const startDate = parseSessionStartDate(session.date, session.startTime, session.startDateObj);
+    if (!startDate) return;
 
     const updateTimer = () => {
       const now = new Date();
-      const diffMs = session.startDateObj!.getTime() - now.getTime();
+      const diffMs = startDate.getTime() - now.getTime();
 
       if (diffMs <= 0) {
         setTimeLeftStr('IN SESSION NOW');

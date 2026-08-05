@@ -141,8 +141,10 @@ export function sortSessionsByGroupPriority(sessions: Session[], activeGroupId?:
     if (rankA !== rankB) return rankA - rankB;
 
     // Secondary sort: start time
-    if (a.startDateObj && b.startDateObj) {
-      return a.startDateObj.getTime() - b.startDateObj.getTime();
+    const timeA = a.startDateObj ? new Date(a.startDateObj).getTime() : 0;
+    const timeB = b.startDateObj ? new Date(b.startDateObj).getTime() : 0;
+    if (timeA && timeB) {
+      return timeA - timeB;
     }
     return 0;
   });

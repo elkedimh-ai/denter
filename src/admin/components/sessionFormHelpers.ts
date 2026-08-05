@@ -40,6 +40,31 @@ export function getAutoDayLabel(dateStr: string): string {
   return `${dayName} (${monthName} ${day})`;
 }
 
+export function parseSessionStartDate(dateStr?: string, timeStr?: string, existingStartDateObj?: any): Date | undefined {
+  if (existingStartDateObj) {
+    const d = new Date(existingStartDateObj);
+    if (!isNaN(d.getTime())) return d;
+  }
+  if (!dateStr) return undefined;
+
+  const dateParts = dateStr.split('-').map(Number);
+  if (dateParts.length !== 3) return undefined;
+  const [year, month, day] = dateParts;
+
+  let hours = 0;
+  let mins = 0;
+  if (timeStr) {
+    const timeParts = timeStr.split(':').map(Number);
+    if (timeParts.length >= 2) {
+      hours = timeParts[0] || 0;
+      mins = timeParts[1] || 0;
+    }
+  }
+
+  const d = new Date(year, month - 1, day, hours, mins, 0);
+  return isNaN(d.getTime()) ? undefined : d;
+}
+
 export function generateSessionCode(prefix = 'DENT'): string {
   const uuid = crypto.randomUUID();
   const shortSegment = uuid.split('-')[0].toUpperCase();

@@ -1,5 +1,6 @@
 import { Session, NotificationItem, Group, Professor, LocationItem } from '../../types/schedule';
 import { MOCK_SESSIONS, MOCK_NOTIFICATIONS, MOCK_GROUPS, MOCK_LOCATIONS, MOCK_PROFESSORS } from '../../data/mockSchedule';
+import { parseSessionStartDate } from '../components/sessionFormHelpers';
 
 export interface DataService {
   sessions: {
@@ -82,11 +83,11 @@ function saveStorage<T>(key: string, data: T[]) {
     }
   }
 }
-
+ 
 function reviveSessions(rawSessions: any[]): Session[] {
   return rawSessions.map((s) => ({
     ...s,
-    startDateObj: s.startDateObj ? new Date(s.startDateObj) : undefined,
+    startDateObj: parseSessionStartDate(s.date, s.startTime, s.startDateObj),
   }));
 }
 
