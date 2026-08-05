@@ -61,7 +61,11 @@ export class InMemoryDataService implements DataService {
   sessions = {
     getAll: async () => simulateNetwork(this.sessionsData),
     create: async (data: Omit<Session, 'id'>) => {
-      const newSession = { ...data, id: crypto.randomUUID() } as Session;
+      const newSession = {
+        ...data,
+        id: crypto.randomUUID(),
+        code: data.code || `DENT-${crypto.randomUUID().split('-')[0].toUpperCase()}`,
+      } as Session;
       this.sessionsData.push(newSession);
       return simulateNetwork(newSession);
     },

@@ -55,33 +55,10 @@ export function getAutoDayLabel(dateStr: string): string {
   return `${dayName} (${monthName} ${day})`;
 }
 
-export function generateSessionCode(title: string, type?: SessionType): string {
-  if (!title || !title.trim()) return 'DENT-101';
-  
-  const words = title
-    .replace(/[^a-zA-Z0-9\s]/g, '')
-    .trim()
-    .split(/\s+/)
-    .filter((w) => !['and', 'or', 'of', 'in', 'the', 'for', '&', 'l', 'd', 'et', 'lab', 'workshop'].includes(w.toLowerCase()));
-
-  let prefix = 'DENT';
-  if (words.length === 1) {
-    prefix = words[0].substring(0, 4).toUpperCase();
-  } else if (words.length > 1) {
-    prefix = words.slice(0, 3).map((w) => w[0]).join('').toUpperCase();
-    if (prefix.length < 3) {
-      prefix = (words[0].substring(0, 3)).toUpperCase();
-    }
-  }
-
-  let hash = 0;
-  const strToHash = title + (type || '');
-  for (let i = 0; i < strToHash.length; i++) {
-    hash = (hash * 31 + strToHash.charCodeAt(i)) & 0xffff;
-  }
-  const num = 100 + (hash % 899);
-
-  return `${prefix}-${num}`;
+export function generateSessionCode(prefix = 'DENT'): string {
+  const uuid = crypto.randomUUID();
+  const shortSegment = uuid.split('-')[0].toUpperCase();
+  return `${prefix}-${shortSegment}`;
 }
 
 export const SessionFormModal: React.FC<SessionFormModalProps> = ({
@@ -198,7 +175,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
           dayLabel: getAutoDayLabel(initialDate),
           location: '',
           professor: professors[0]?.name || '',
-          code: '',
+          code: generateSessionCode(),
           description: '',
           materialsNeeded: '',
           status: 'upcoming',
@@ -220,11 +197,6 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
       const next = { ...prev, [field]: value };
       if (field === 'type') {
         next.typeLabel = DEFAULT_TYPE_LABELS[value as SessionType];
-        if (!editingSession) {
-          next.code = generateSessionCode(next.title, value as SessionType);
-        }
-      } else if (field === 'title' && !editingSession) {
-        next.code = generateSessionCode(value, next.type);
       }
       return next;
     });
@@ -293,7 +265,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const autoCode = formData.code.trim() || generateSessionCode(formData.title, formData.type);
+      const autoCode = formData.code.trim() || generateSessionCode();
       await onSubmit({ ...formData, code: autoCode });
       onClose();
     } catch (error) {
@@ -350,10 +322,10 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
               <input
                 type="text"
                 readOnly
-                value={formData.code || generateSessionCode(formData.title, formData.type)}
+                value={formData.code || generateSessionCode()}
                 className="w-full bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl px-3.5 py-2.5 text-[var(--text-muted)] cursor-not-allowed font-mono text-sm"
               />
-              <span className="text-xs text-[var(--text-muted)] block">Auto-generated from title & type.</span>
+              <span className="text-xs text-[var(--text-muted)] block">Collision-free SQL UUID generated automatically.</span>
             </div>
 
             <div className="space-y-2">
