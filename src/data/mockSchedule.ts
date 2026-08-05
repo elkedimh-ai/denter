@@ -10,13 +10,13 @@ export const MOCK_GROUPS: Group[] = [
 ];
 
 export const MOCK_LOCATIONS = [
-  { id: 'loc-1', name: 'Amphi A', building: 'Main Building', capacity: 150 },
-  { id: 'loc-2', name: 'Amphi B', building: 'Main Building', capacity: 120 },
-  { id: 'loc-3', name: 'Labo Prothèse 1', building: 'Clinical Pavilion', capacity: 35 },
-  { id: 'loc-4', name: 'Labo Prothèse 2', building: 'Clinical Pavilion', capacity: 35 },
-  { id: 'loc-5', name: 'Salle TD 3', building: 'Annex B', capacity: 40 },
-  { id: 'loc-6', name: 'Salle TD 4B', building: 'Annex B', capacity: 40 },
-  { id: 'loc-7', name: 'Labo Histologie', building: 'Science Wing', capacity: 30 },
+  { id: 'loc-1', name: 'Amphi A', building: 'Main Building' },
+  { id: 'loc-2', name: 'Amphi B', building: 'Main Building' },
+  { id: 'loc-3', name: 'Labo Prothèse 1', building: 'Clinical Pavilion' },
+  { id: 'loc-4', name: 'Labo Prothèse 2', building: 'Clinical Pavilion' },
+  { id: 'loc-5', name: 'Salle TD 3', building: 'Annex B' },
+  { id: 'loc-6', name: 'Salle TD 4B', building: 'Annex B' },
+  { id: 'loc-7', name: 'Labo Histologie', building: 'Science Wing' },
 ];
 
 export const MOCK_NOTIFICATIONS: NotificationItem[] = [

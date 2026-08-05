@@ -129,7 +129,6 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
         const created = await onCreateLocation({
           name: newLocName.trim(),
           building: newLocBuilding.trim() || 'Main Building',
-          capacity: 30,
         });
         const nameToUse = created ? created.name : newLocName.trim();
         handleChange('location', nameToUse);
@@ -479,7 +478,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                   options={locations.map((l) => ({
                     id: l.id,
                     label: l.name,
-                    sublabel: l.building ? `${l.building} (Cap: ${l.capacity || 'N/A'})` : undefined,
+                    sublabel: l.building || undefined,
                   }))}
                   placeholder="Select or search location..."
                   searchPlaceholder="Search locations..."

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { MapPin, Plus, Edit2, Trash2, X, Search, Building, Users } from 'lucide-react';
+import { MapPin, Plus, Edit2, Trash2, X, Search, Building } from 'lucide-react';
 import { LocationItem, Session } from '../../types/schedule';
 
 interface LocationsSectionProps {
@@ -23,7 +23,6 @@ export function LocationsSection({
   const [formData, setFormData] = useState<Omit<LocationItem, 'id'>>({
     name: '',
     building: '',
-    capacity: 30,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -33,14 +32,12 @@ export function LocationsSection({
       setFormData({
         name: loc.name,
         building: loc.building || '',
-        capacity: loc.capacity || 30,
       });
     } else {
       setEditingId(null);
       setFormData({
         name: '',
         building: '',
-        capacity: 30,
       });
     }
     dialogRef.current?.showModal();
@@ -172,12 +169,6 @@ export function LocationsSection({
 
                 <div className="flex flex-col gap-2 mt-3 pt-3 border-t border-[var(--bg-glass-border)]">
                   <div className="flex items-center justify-between">
-                    {loc.capacity && (
-                      <span className="text-xs text-[var(--text-secondary)] flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5 text-[var(--text-muted)]" />
-                        Capacity: <strong className="text-[var(--text-primary)] font-mono">{loc.capacity} seats</strong>
-                      </span>
-                    )}
                     <span className="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase bg-amber-500/10 text-amber-500 border border-amber-500/20">
                       {count} {count === 1 ? 'Session' : 'Sessions'}
                     </span>
@@ -249,18 +240,6 @@ export function LocationsSection({
                 onChange={(e) => setFormData({ ...formData, building: e.target.value })}
                 placeholder="e.g. Main Building, Clinical Pavilion"
                 className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-amber-500"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label className="text-sm font-medium text-[var(--text-secondary)]">Seating Capacity</label>
-              <input
-                type="number"
-                min={1}
-                value={formData.capacity}
-                onChange={(e) => setFormData({ ...formData, capacity: parseInt(e.target.value) || 0 })}
-                placeholder="e.g. 50"
-                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-amber-500 font-mono"
               />
             </div>
 

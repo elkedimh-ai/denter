@@ -55,5 +55,4 @@ export interface LocationItem {
   id: string;
   name: string;
   building?: string;
-  capacity?: number;
 }
