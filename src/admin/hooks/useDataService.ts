@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Session, NotificationItem, Group, Professor } from '../../types/schedule';
+import { Session, NotificationItem, Group, Professor, LocationItem } from '../../types/schedule';
 import { InMemoryDataService, DataService } from '../services/dataService';
 
 export interface Toast {
@@ -21,6 +21,7 @@ export const useDataService = () => {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   const [professors, setProfessors] = useState<Professor[]>([]);
+  const [locations, setLocations] = useState<LocationItem[]>([]);
   
   const [loading, setLoading] = useState(true);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -44,11 +45,12 @@ export const useDataService = () => {
     const loadInitialData = async () => {
       try {
         setLoading(true);
-        const [loadedSessions, loadedNotifications, loadedGroups, loadedProfessors] = await Promise.all([
+        const [loadedSessions, loadedNotifications, loadedGroups, loadedProfessors, loadedLocations] = await Promise.all([
           service.sessions.getAll(),
           service.notifications.getAll(),
           service.groups.getAll(),
           service.professors.getAll(),
+          service.locations.getAll(),
         ]);
 
         if (mounted) {
@@ -56,6 +58,7 @@ export const useDataService = () => {
           setNotifications(loadedNotifications);
           setGroups(loadedGroups);
           setProfessors(loadedProfessors);
+          setLocations(loadedLocations);
         }
       } catch (error) {
         if (mounted) showToast('Failed to load initial data', 'error');
@@ -250,11 +253,65 @@ export const useDataService = () => {
     }
   };
 
+  // Location CRUD
+  const createLocation = async (data: Omit<LocationItem, 'id'>) => {
+    try {
+      const newLocation = await service.locations.create(data);
+      setLocations((prev) => [...prev, newLocation]);
+      showToast('Location created successfully', 'success');
+      return newLocation;
+    } catch (error) {
+      showToast('Failed to create location', 'error');
+      throw error;
+    }
+  };
+
+  const updateLocation = async (id: string, data: Partial<LocationItem>) => {
+    try {
+      const oldLoc = locations.find((l) => l.id === id);
+      const updatedLocation = await service.locations.update(id, data);
+      setLocations((prev) => prev.map((l) => (l.id === id ? updatedLocation : l)));
+
+      // If location name was updated, cascade to sessions referencing old location name
+      if (oldLoc && data.name && oldLoc.name !== data.name) {
+        const oldName = oldLoc.name;
+        const newName = data.name;
+        const affectedSessions = sessions.filter((s) => s.location === oldName);
+        if (affectedSessions.length > 0) {
+          await Promise.all(
+            affectedSessions.map((s) => service.sessions.update(s.id, { location: newName }))
+          );
+          setSessions((prev) =>
+            prev.map((s) => (s.location === oldName ? { ...s, location: newName } : s))
+          );
+        }
+      }
+
+      showToast('Location updated successfully', 'success');
+      return updatedLocation;
+    } catch (error) {
+      showToast('Failed to update location', 'error');
+      throw error;
+    }
+  };
+
+  const deleteLocation = async (id: string) => {
+    try {
+      await service.locations.delete(id);
+      setLocations((prev) => prev.filter((l) => l.id !== id));
+      showToast('Location deleted successfully', 'success');
+    } catch (error) {
+      showToast('Failed to delete location', 'error');
+      throw error;
+    }
+  };
+
   return {
     sessions,
     notifications,
     groups,
     professors,
+    locations,
     loading,
     createSession,
     updateSession,
@@ -268,6 +325,9 @@ export const useDataService = () => {
     createProfessor,
     updateProfessor,
     deleteProfessor,
+    createLocation,
+    updateLocation,
+    deleteLocation,
     toasts,
     dismissToast,
   };

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, Bell, Users, GraduationCap, Sun, Moon, LogOut, Menu, X, ArrowLeft } from 'lucide-react';
+import { Calendar, Bell, Users, GraduationCap, MapPin, Sun, Moon, LogOut, Menu, X, ArrowLeft } from 'lucide-react';
 import { AdminSection, Theme } from '../../types/schedule';
 
 interface AdminLayoutProps {
@@ -37,6 +37,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     { id: 'notifications', label: 'Notifications', icon: <Bell className="w-5 h-5" /> },
     { id: 'groups', label: 'Groups', icon: <Users className="w-5 h-5" /> },
     { id: 'professors', label: 'Professors', icon: <GraduationCap className="w-5 h-5" /> },
+    { id: 'locations', label: 'Locations', icon: <MapPin className="w-5 h-5" /> },
   ];
 
   const handleNavClick = (section: AdminSection) => {

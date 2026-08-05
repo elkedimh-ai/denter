@@ -7,6 +7,7 @@ import { SessionsSection } from './components/SessionsSection';
 import { NotificationsSection } from './components/NotificationsSection';
 import { GroupsSection } from './components/GroupsSection';
 import { ProfessorsSection } from './components/ProfessorsSection';
+import { LocationsSection } from './components/LocationsSection';
 import { ToastContainer } from './components/ToastContainer';
 import { DeleteConfirmModal } from './components/DeleteConfirmModal';
 
@@ -30,6 +31,7 @@ export default function AdminApp() {
     notifications,
     groups,
     professors,
+    locations,
     loading,
     createSession,
     updateSession,
@@ -43,6 +45,9 @@ export default function AdminApp() {
     createProfessor,
     updateProfessor,
     deleteProfessor,
+    createLocation,
+    updateLocation,
+    deleteLocation,
     toasts,
     dismissToast,
   } = useDataService();
@@ -102,10 +107,12 @@ export default function AdminApp() {
             sessions={sessions}
             groups={groups}
             professors={professors}
+            locations={locations}
             onCreateSession={createSession}
             onUpdateSession={updateSession}
             onDeleteSession={async (id) => requestDelete(id, 'session', sessions.find((s) => s.id === id)?.title || 'this session', () => deleteSession(id))}
             onCreateProfessor={createProfessor}
+            onCreateLocation={createLocation}
           />
         )}
 
@@ -135,6 +142,16 @@ export default function AdminApp() {
             onCreateProfessor={createProfessor}
             onUpdateProfessor={updateProfessor}
             onDeleteProfessor={async (id) => requestDelete(id, 'professor', professors.find((p) => p.id === id)?.name || 'this professor', () => deleteProfessor(id))}
+          />
+        )}
+
+        {activeSection === 'locations' && (
+          <LocationsSection
+            locations={locations}
+            sessions={sessions}
+            onCreateLocation={createLocation}
+            onUpdateLocation={updateLocation}
+            onDeleteLocation={async (id) => requestDelete(id, 'location', locations.find((l) => l.id === id)?.name || 'this location', () => deleteLocation(id))}
           />
         )}
       </AdminLayout>

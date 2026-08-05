@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Calendar, UserPlus, ChevronDown } from 'lucide-react';
-import { Session, SessionType, Professor } from '../../types/schedule';
+import { X, Calendar, UserPlus, MapPin } from 'lucide-react';
+import { Session, SessionType, Professor, LocationItem } from '../../types/schedule';
+import { SearchableCombobox } from './SearchableCombobox';
 
 interface SessionFormModalProps {
   isOpen: boolean;
@@ -9,7 +10,9 @@ interface SessionFormModalProps {
   editingSession?: Session | null;
   groups: { id: string; name: string }[];
   professors: Professor[];
+  locations?: LocationItem[];
   onCreateProfessor?: (data: Omit<Professor, 'id'>) => Promise<Professor | void>;
+  onCreateLocation?: (data: Omit<LocationItem, 'id'>) => Promise<LocationItem | void>;
 }
 
 const DEFAULT_TYPE_LABELS: Record<SessionType, string> = {
@@ -59,7 +62,9 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
   editingSession,
   groups,
   professors,
+  locations = [],
   onCreateProfessor,
+  onCreateLocation,
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,6 +94,11 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
   const [newProfDept, setNewProfDept] = useState('');
   const [isCreatingProf, setIsCreatingProf] = useState(false);
 
+  const [showNewLocInput, setShowNewLocInput] = useState(false);
+  const [newLocName, setNewLocName] = useState('');
+  const [newLocBuilding, setNewLocBuilding] = useState('');
+  const [isCreatingLoc, setIsCreatingLoc] = useState(false);
+
   const handleQuickCreateProf = async () => {
     if (!newProfName.trim()) return;
     if (onCreateProfessor) {
@@ -107,6 +117,29 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
         console.error('Failed to create professor', err);
       } finally {
         setIsCreatingProf(false);
+      }
+    }
+  };
+
+  const handleQuickCreateLoc = async () => {
+    if (!newLocName.trim()) return;
+    if (onCreateLocation) {
+      setIsCreatingLoc(true);
+      try {
+        const created = await onCreateLocation({
+          name: newLocName.trim(),
+          building: newLocBuilding.trim() || 'Main Building',
+          capacity: 30,
+        });
+        const nameToUse = created ? created.name : newLocName.trim();
+        handleChange('location', nameToUse);
+        setShowNewLocInput(false);
+        setNewLocName('');
+        setNewLocBuilding('');
+      } catch (err) {
+        console.error('Failed to create location', err);
+      } finally {
+        setIsCreatingLoc(false);
       }
     }
   };
@@ -388,18 +421,77 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
               {errors.endTime && <p className="text-red-500 text-xs mt-1">{errors.endTime}</p>}
             </div>
 
+            {/* Location Field */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Location *</label>
-              <input
-                type="text"
-                value={formData.location}
-                onChange={(e) => handleChange('location', e.target.value)}
-                className={inputClass('location')}
-                placeholder="e.g., Amphi A"
-              />
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Location *</label>
+                {onCreateLocation && !showNewLocInput && (
+                  <button
+                    type="button"
+                    onClick={() => setShowNewLocInput(true)}
+                    className="text-xs text-amber-500 hover:text-amber-400 font-medium flex items-center gap-1 transition-colors"
+                  >
+                    <MapPin size={13} />
+                    <span>+ Quick Add</span>
+                  </button>
+                )}
+              </div>
+
+              {showNewLocInput ? (
+                <div className="bg-[var(--bg-card)] border border-amber-500/30 rounded-xl p-3 space-y-2">
+                  <div className="text-xs font-semibold text-amber-500">Add New Location</div>
+                  <input
+                    type="text"
+                    value={newLocName}
+                    onChange={(e) => setNewLocName(e.target.value)}
+                    placeholder="Location Name (e.g. Amphi A)"
+                    className="w-full bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-1.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  />
+                  <input
+                    type="text"
+                    value={newLocBuilding}
+                    onChange={(e) => setNewLocBuilding(e.target.value)}
+                    placeholder="Building / Pavilion (e.g. Main Building)"
+                    className="w-full bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-1.5 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  />
+                  <div className="flex justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setShowNewLocInput(false)}
+                      className="px-2.5 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleQuickCreateLoc}
+                      disabled={isCreatingLoc || !newLocName.trim()}
+                      className="px-3 py-1 bg-amber-500 text-black font-semibold text-xs rounded-lg hover:bg-amber-400 transition-colors disabled:opacity-50"
+                    >
+                      {isCreatingLoc ? 'Saving...' : 'Add & Select'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <SearchableCombobox
+                  value={formData.location}
+                  onChange={(val) => handleChange('location', val)}
+                  options={locations.map((l) => ({
+                    id: l.id,
+                    label: l.name,
+                    sublabel: l.building ? `${l.building} (Cap: ${l.capacity || 'N/A'})` : undefined,
+                  }))}
+                  placeholder="Select or search location..."
+                  searchPlaceholder="Search locations..."
+                  onQuickAdd={onCreateLocation ? () => setShowNewLocInput(true) : undefined}
+                  quickAddLabel="+ Add New Location"
+                  hasError={Boolean(errors.location)}
+                />
+              )}
               {errors.location && <p className="text-red-500 text-xs mt-1">{errors.location}</p>}
             </div>
 
+            {/* Professor Field */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Professor *</label>
@@ -409,7 +501,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                     onClick={() => setShowNewProfInput(true)}
                     className="text-xs text-amber-500 hover:text-amber-400 font-medium flex items-center gap-1 transition-colors"
                   >
-                    <UserPlus size={14} />
+                    <UserPlus size={13} />
                     <span>+ Quick Add</span>
                   </button>
                 )}
@@ -451,25 +543,20 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="relative">
-                  <select
-                    value={formData.professor}
-                    onChange={(e) => handleChange('professor', e.target.value)}
-                    className={`${inputClass('professor')} appearance-none pr-10 cursor-pointer`}
-                  >
-                    <option value="" disabled className="bg-[var(--bg-card)] text-[var(--text-muted)]">Select a professor...</option>
-                    {professors.map((p) => (
-                      <option key={p.id} value={p.name} className="bg-[var(--bg-card)] text-[var(--text-primary)]">
-                        {p.name} ({p.department})
-                      </option>
-                    ))}
-                    {/* If editing an existing session with a custom prof name not in list */}
-                    {formData.professor && !professors.some(p => p.name === formData.professor) && (
-                      <option value={formData.professor} className="bg-[var(--bg-card)] text-[var(--text-primary)]">{formData.professor}</option>
-                    )}
-                  </select>
-                  <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)] pointer-events-none" />
-                </div>
+                <SearchableCombobox
+                  value={formData.professor}
+                  onChange={(val) => handleChange('professor', val)}
+                  options={professors.map((p) => ({
+                    id: p.id,
+                    label: p.name,
+                    sublabel: p.department,
+                  }))}
+                  placeholder="Select or search professor..."
+                  searchPlaceholder="Search professors..."
+                  onQuickAdd={onCreateProfessor ? () => setShowNewProfInput(true) : undefined}
+                  quickAddLabel="+ Add New Professor"
+                  hasError={Boolean(errors.professor)}
+                />
               )}
               {errors.professor && <p className="text-red-500 text-xs mt-1">{errors.professor}</p>}
             </div>

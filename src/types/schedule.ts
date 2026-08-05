@@ -41,7 +41,7 @@ export interface Session {
 
 export type Theme = 'dark' | 'light';
 export type NavTab = 'overview' | 'schedule' | 'groups';
-export type AdminSection = 'sessions' | 'notifications' | 'groups' | 'professors';
+export type AdminSection = 'sessions' | 'notifications' | 'groups' | 'professors' | 'locations';
 
 export interface Professor {
   id: string;
@@ -49,4 +49,11 @@ export interface Professor {
   department: string;
   email?: string;
   phone?: string;
+}
+
+export interface LocationItem {
+  id: string;
+  name: string;
+  building?: string;
+  capacity?: number;
 }

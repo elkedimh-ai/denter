@@ -3,17 +3,19 @@ import {
   Calendar, Plus, Search, Edit2, Trash2, 
   Clock, MapPin, User, ChevronDown, ChevronUp
 } from 'lucide-react';
-import { Session, SessionType, Professor } from '../../types/schedule';
+import { Session, SessionType, Professor, LocationItem } from '../../types/schedule';
 import { SessionFormModal } from './SessionFormModal';
 
 interface SessionsSectionProps {
   sessions: Session[];
   groups: { id: string; name: string; year: string }[];
   professors: Professor[];
+  locations?: LocationItem[];
   onCreateSession: (data: Omit<Session, 'id'>) => Promise<void>;
   onUpdateSession: (id: string, data: Partial<Session>) => Promise<void>;
   onDeleteSession: (id: string) => Promise<void>;
   onCreateProfessor?: (data: Omit<Professor, 'id'>) => Promise<Professor | void>;
+  onCreateLocation?: (data: Omit<LocationItem, 'id'>) => Promise<LocationItem | void>;
 }
 
 type SortField = 'title' | 'startTime' | 'type';
@@ -23,10 +25,12 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
   sessions,
   groups,
   professors,
+  locations = [],
   onCreateSession,
   onUpdateSession,
   onDeleteSession,
   onCreateProfessor,
+  onCreateLocation,
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSession, setEditingSession] = useState<Session | null>(null);
@@ -369,7 +373,9 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
         editingSession={editingSession}
         groups={groups}
         professors={professors}
+        locations={locations}
         onCreateProfessor={onCreateProfessor}
+        onCreateLocation={onCreateLocation}
       />
     </div>
   );

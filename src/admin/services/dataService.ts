@@ -1,5 +1,5 @@
-import { Session, NotificationItem, Group, Professor } from '../../types/schedule';
-import { MOCK_SESSIONS, MOCK_NOTIFICATIONS, MOCK_GROUPS } from '../../data/mockSchedule';
+import { Session, NotificationItem, Group, Professor, LocationItem } from '../../types/schedule';
+import { MOCK_SESSIONS, MOCK_NOTIFICATIONS, MOCK_GROUPS, MOCK_LOCATIONS } from '../../data/mockSchedule';
 
 export interface DataService {
   sessions: {
@@ -26,6 +26,12 @@ export interface DataService {
     update: (id: string, data: Partial<Professor>) => Promise<Professor>;
     delete: (id: string) => Promise<void>;
   };
+  locations: {
+    getAll: () => Promise<LocationItem[]>;
+    create: (data: Omit<LocationItem, 'id'>) => Promise<LocationItem>;
+    update: (id: string, data: Partial<LocationItem>) => Promise<LocationItem>;
+    delete: (id: string) => Promise<void>;
+  };
 }
 
 const simulateNetwork = <T>(data: T): Promise<T> => Promise.resolve(structuredClone(data));
@@ -35,11 +41,13 @@ export class InMemoryDataService implements DataService {
   private notificationsData: NotificationItem[];
   private groupsData: Group[];
   private professorsData: Professor[];
+  private locationsData: LocationItem[];
 
   constructor() {
     this.sessionsData = structuredClone(MOCK_SESSIONS);
     this.notificationsData = structuredClone(MOCK_NOTIFICATIONS);
     this.groupsData = structuredClone(MOCK_GROUPS);
+    this.locationsData = structuredClone(MOCK_LOCATIONS);
     
     // Extract unique professors from MOCK_SESSIONS to seed professors data
     const profNames = Array.from(new Set(this.sessionsData.map((s) => s.professor).filter(Boolean)));
@@ -131,6 +139,27 @@ export class InMemoryDataService implements DataService {
       const index = this.professorsData.findIndex((p) => p.id === id);
       if (index === -1) throw new Error('Professor not found');
       this.professorsData.splice(index, 1);
+      await simulateNetwork(null);
+    },
+  };
+
+  locations = {
+    getAll: async () => simulateNetwork(this.locationsData),
+    create: async (data: Omit<LocationItem, 'id'>) => {
+      const newLocation = { ...data, id: crypto.randomUUID() } as LocationItem;
+      this.locationsData.push(newLocation);
+      return simulateNetwork(newLocation);
+    },
+    update: async (id: string, data: Partial<LocationItem>) => {
+      const index = this.locationsData.findIndex((l) => l.id === id);
+      if (index === -1) throw new Error('Location not found');
+      this.locationsData[index] = { ...this.locationsData[index], ...data };
+      return simulateNetwork(this.locationsData[index]);
+    },
+    delete: async (id: string) => {
+      const index = this.locationsData.findIndex((l) => l.id === id);
+      if (index === -1) throw new Error('Location not found');
+      this.locationsData.splice(index, 1);
       await simulateNetwork(null);
     },
   };
