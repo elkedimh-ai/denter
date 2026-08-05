@@ -208,32 +208,8 @@ export const useDataService = () => {
 
   const updateProfessor = async (id: string, data: Partial<Professor>) => {
     try {
-      const oldProf = professors.find((p) => p.id === id);
       const updatedProfessor = await service.professors.update(id, data);
       setProfessors((prev) => prev.map((p) => (p.id === id ? updatedProfessor : p)));
-
-      // If professor name was updated, cascade update to all sessions referencing the old name
-      if (oldProf && data.name && oldProf.name !== data.name) {
-        const oldName = oldProf.name;
-        const newName = data.name;
-        const affectedSessions = sessions.filter(
-          (s) => s.professor === oldName || s.professor === id
-        );
-
-        if (affectedSessions.length > 0) {
-          await Promise.all(
-            affectedSessions.map((s) =>
-              service.sessions.update(s.id, { professor: newName })
-            )
-          );
-          setSessions((prevSessions) =>
-            prevSessions.map((s) =>
-              s.professor === oldName || s.professor === id ? { ...s, professor: newName } : s
-            )
-          );
-        }
-      }
-
       showToast('Professor updated successfully', 'success');
       return updatedProfessor;
     } catch (error) {
@@ -268,25 +244,8 @@ export const useDataService = () => {
 
   const updateLocation = async (id: string, data: Partial<LocationItem>) => {
     try {
-      const oldLoc = locations.find((l) => l.id === id);
       const updatedLocation = await service.locations.update(id, data);
       setLocations((prev) => prev.map((l) => (l.id === id ? updatedLocation : l)));
-
-      // If location name was updated, cascade to sessions referencing old location name
-      if (oldLoc && data.name && oldLoc.name !== data.name) {
-        const oldName = oldLoc.name;
-        const newName = data.name;
-        const affectedSessions = sessions.filter((s) => s.location === oldName);
-        if (affectedSessions.length > 0) {
-          await Promise.all(
-            affectedSessions.map((s) => service.sessions.update(s.id, { location: newName }))
-          );
-          setSessions((prev) =>
-            prev.map((s) => (s.location === oldName ? { ...s, location: newName } : s))
-          );
-        }
-      }
-
       showToast('Location updated successfully', 'success');
       return updatedLocation;
     } catch (error) {

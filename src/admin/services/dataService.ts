@@ -1,5 +1,5 @@
 import { Session, NotificationItem, Group, Professor, LocationItem } from '../../types/schedule';
-import { MOCK_SESSIONS, MOCK_NOTIFICATIONS, MOCK_GROUPS, MOCK_LOCATIONS } from '../../data/mockSchedule';
+import { MOCK_SESSIONS, MOCK_NOTIFICATIONS, MOCK_GROUPS, MOCK_LOCATIONS, MOCK_PROFESSORS } from '../../data/mockSchedule';
 
 export interface DataService {
   sessions: {
@@ -47,15 +47,8 @@ export class InMemoryDataService implements DataService {
     this.sessionsData = structuredClone(MOCK_SESSIONS);
     this.notificationsData = structuredClone(MOCK_NOTIFICATIONS);
     this.groupsData = structuredClone(MOCK_GROUPS);
+    this.professorsData = structuredClone(MOCK_PROFESSORS);
     this.locationsData = structuredClone(MOCK_LOCATIONS);
-    
-    // Extract unique professors from MOCK_SESSIONS to seed professors data
-    const profNames = Array.from(new Set(this.sessionsData.map((s) => s.professor).filter((name): name is string => Boolean(name))));
-    this.professorsData = profNames.map((name) => ({
-      id: crypto.randomUUID(),
-      name,
-      department: 'Dental Medicine', // Default department
-    }));
   }
 
   sessions = {
