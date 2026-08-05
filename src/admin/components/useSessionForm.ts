@@ -131,7 +131,8 @@ export function useSessionForm({
       const current = prev.groups;
       if (groupId === 'all') {
         const allIds = allGroupIds || [];
-        const isAllSelected = allIds.length > 0 && allIds.every((id) => current.includes(id));
+        const currentSet = new Set(current);
+        const isAllSelected = allIds.length > 0 && allIds.every((id) => currentSet.has(id));
         const next = isAllSelected ? [] : [...allIds];
         return { ...prev, groups: next };
       }

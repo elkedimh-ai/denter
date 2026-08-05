@@ -8,14 +8,73 @@ import SessionDetailModal from './components/SessionDetailModal';
 import FullScheduleDrawer from './components/FullScheduleDrawer';
 import FloatingNav from './components/FloatingNav';
 
-import { useDataService } from './admin/hooks/useDataService';
-import { MOCK_GROUPS, sortSessionsByGroupPriority } from './data/mockSchedule';
-import { Group, Session, Theme, NavTab } from './types/schedule';
+import { api } from './services/api';
+import { useRealtimeNotifications } from './hooks/useRealtimeNotifications';
+import { MOCK_GROUPS, sortSessionsByGroupPriority, getRelativeTimeString } from './data/mockSchedule';
+import { Group, Session, NotificationItem, Theme, NavTab } from './types/schedule';
+import type { RpcScheduleStreamItem } from './types/supabase';
+
+function rpcItemToSession(item: RpcScheduleStreamItem): Session {
+  const startDate = item.start_time ? new Date(item.start_time) : undefined;
+  const endDate = item.end_time ? new Date(item.end_time) : undefined;
+
+  const formatTimeStr = (d?: Date) => {
+    if (!d || isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  };
+
+  const typeLabels: Record<string, string> = {
+    tp: 'TP (Travaux Pratiques)',
+    td: 'TD (Travaux Dirigés)',
+    lecture: 'Cours / Amphi',
+    exam: 'Contrôle / Partiel',
+  };
+
+  let dayLabel = 'Today';
+  if (startDate && !isNaN(startDate.getTime())) {
+    const today = new Date();
+    if (startDate.toDateString() !== today.toDateString()) {
+      dayLabel = startDate.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+  }
+
+  return {
+    id: item.id,
+    code: item.code || `SES-${item.id}`,
+    title: item.title,
+    type: item.type,
+    typeLabel: typeLabels[item.type] || item.type,
+    groups: item.groups || [],
+    startTime: formatTimeStr(startDate),
+    endTime: formatTimeStr(endDate),
+    startDateObj: startDate,
+    dayLabel,
+    locationId: item.location_id || '',
+    professorId: item.professor_id || '',
+    location: item.location_name || undefined,
+    professor: item.professor_name || undefined,
+    description: item.description || '',
+    materialsNeeded: item.materials_needed || undefined,
+    status: item.status,
+  };
+}
+
+function rawToNotificationItem(item: any): NotificationItem {
+  return {
+    id: item.id,
+    type: item.type || 'info',
+    badge: item.badge || 'ANNOUNCEMENT',
+    title: item.title || '',
+    time: getRelativeTimeString(item.created_at || item.createdAt, item.time),
+    details: item.details || '',
+    isImportant: item.is_important ?? item.isImportant ?? false,
+    isActive: item.is_active ?? item.isActive ?? true,
+    createdAt: item.created_at || item.createdAt,
+  };
+}
 
 export default function App() {
-  const { sessions, notifications: dataNotifications, groups } = useDataService();
-
-  // 1. Group Persistence
+  // 1. Group Persistence & Entities
   const [activeGroup, setActiveGroup] = useState<Group>(() => {
     const saved = localStorage.getItem('denter_active_group:v1') || localStorage.getItem('denter_active_group');
     if (saved) {
@@ -32,7 +91,50 @@ export default function App() {
     return MOCK_GROUPS[0] || { id: 'group-a', name: 'Group A' };
   });
 
-  // 2. Theme State
+  const [groups, setGroups] = useState<Group[]>(MOCK_GROUPS);
+
+  useEffect(() => {
+    api.fetchGroups().then(({ data }) => {
+      if (data && data.length > 0) {
+        setGroups(data.map((g: any) => ({ id: g.id || g.code, name: g.name || g.code })));
+      }
+    });
+  }, []);
+
+  // 2. Schedule Stream
+  const [sessions, setSessions] = useState<Session[]>([]);
+
+  const loadSchedule = useCallback(async (groupCode?: string) => {
+    const { data } = await api.fetchScheduleStream(groupCode);
+    if (data) {
+      setSessions(data.map(rpcItemToSession));
+    }
+  }, []);
+
+  useEffect(() => {
+    const code = activeGroup.id === 'all-groups' ? undefined : activeGroup.id;
+    loadSchedule(code);
+  }, [activeGroup, loadSchedule]);
+
+  // 3. Notifications Stream & Realtime Hook Integration
+  const [dataNotifications, setDataNotifications] = useState<NotificationItem[]>([]);
+  const [dismissedNotifIds, setDismissedNotifIds] = useState<string[]>([]);
+  const [showNotifications, setShowNotifications] = useState<boolean>(true);
+
+  const loadNotifications = useCallback(async () => {
+    const { data } = await api.fetchNotifications();
+    if (data) {
+      setDataNotifications(data.map(rawToNotificationItem));
+    }
+  }, []);
+
+  useEffect(() => {
+    loadNotifications();
+  }, [loadNotifications]);
+
+  useRealtimeNotifications(loadNotifications);
+
+  // 4. Theme State
   const [theme, setTheme] = useState<Theme>(() => {
     return (localStorage.getItem('denter_theme') as Theme) || 'dark';
   });
@@ -46,14 +148,11 @@ export default function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   }, []);
 
-  // 3. Notifications State
-  const [dismissedNotifIds, setDismissedNotifIds] = useState<string[]>([]);
-  const [showNotifications, setShowNotifications] = useState<boolean>(true);
-
   const activeNotifications = useMemo(() => {
-    return dataNotifications
-      .filter((n) => n.isActive !== false)
-      .filter((n) => !dismissedNotifIds.includes(n.id));
+    const dismissedSet = new Set(dismissedNotifIds);
+    return dataNotifications.filter(
+      (n) => n.isActive !== false && !dismissedSet.has(n.id)
+    );
   }, [dataNotifications, dismissedNotifIds]);
 
   const handleDismissNotification = useCallback((id: string) => {
@@ -64,7 +163,7 @@ export default function App() {
     setShowNotifications((prev) => !prev);
   }, []);
 
-  // 4. Group Selector Modal State
+  // 5. Group Selector Modal State
   const [isGroupModalOpen, setIsGroupModalOpen] = useState<boolean>(false);
 
   const handleOpenGroupSelector = useCallback(() => {
@@ -80,7 +179,7 @@ export default function App() {
     localStorage.setItem('denter_active_group:v1', JSON.stringify(group));
   }, []);
 
-  // 5. Session Detail Modal State
+  // 6. Session Detail Modal State
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
 
   const handleSelectSession = useCallback((sess: Session) => {
@@ -91,7 +190,7 @@ export default function App() {
     setSelectedSession(null);
   }, []);
 
-  // 6. Schedule Drawer State
+  // 7. Schedule Drawer State
   const [isScheduleDrawerOpen, setIsScheduleDrawerOpen] = useState<boolean>(false);
   const [activeNavTab, setActiveNavTab] = useState<NavTab>('overview');
 
@@ -126,7 +225,6 @@ export default function App() {
   const heroSession = useMemo(() => {
     return prioritizedSessions[0] || null;
   }, [prioritizedSessions]);
-
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] pb-24 font-sans selection:bg-amber-500 selection:text-black transition-colors duration-300">

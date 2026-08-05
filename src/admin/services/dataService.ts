@@ -274,5 +274,4 @@ export class LocalStorageDataService implements DataService {
   };
 }
 
-export class InMemoryDataService extends LocalStorageDataService {}
 

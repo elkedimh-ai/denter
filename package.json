@@ -9,7 +9,7 @@
     "type-check": "tsc --noEmit",
     "lint": "oxlint",
     "preview": "vite preview",
-    "doctor": "npx react-doctor@latest"
+    "doctor": "npx react-doctor@latest src/"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.1",
