@@ -60,7 +60,7 @@ export const PinGate: React.FC<PinGateProps> = ({ onAuthenticated }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--bg-primary)] px-4">
-      <div className={`glass-card p-8 max-w-sm w-full flex flex-col items-center transition-transform ${error ? 'animate-[shake_0.5s_ease-in-out]' : ''}`}>
+      <div className={`glass-card p-8 max-w-sm w-full flex flex-col items-center transition-all ${error ? 'border-red-500/50 shadow-lg shadow-red-500/10' : ''}`}>
         <div className="flex items-center gap-3 mb-8">
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             Denter
@@ -109,14 +109,6 @@ export const PinGate: React.FC<PinGateProps> = ({ onAuthenticated }) => {
           </button>
         </form>
       </div>
-
-      <style>{`
-        @keyframes shake {
-          0%, 100% { transform: translateX(0); }
-          20%, 60% { transform: translateX(-5px); }
-          40%, 80% { transform: translateX(5px); }
-        }
-      `}</style>
     </div>
   );
 };

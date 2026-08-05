@@ -52,46 +52,10 @@ export default function AdminApp() {
     setIsAuthenticated(false);
   }, []);
 
-  // Wrapped delete handlers that go through confirmation modal
-  const handleDeleteSession = useCallback(async (id: string) => {
-    const session = sessions.find((s) => s.id === id);
-    setDeleteTarget({
-      id,
-      entityType: 'session',
-      entityName: session?.title || 'this session',
-      onConfirm: () => deleteSession(id),
-    });
-  }, [sessions, deleteSession]);
-
-  const handleDeleteNotification = useCallback(async (id: string) => {
-    const notification = notifications.find((n) => n.id === id);
-    setDeleteTarget({
-      id,
-      entityType: 'notification',
-      entityName: notification?.title || 'this notification',
-      onConfirm: () => deleteNotification(id),
-    });
-  }, [notifications, deleteNotification]);
-
-  const handleDeleteGroup = useCallback(async (id: string) => {
-    const group = groups.find((g) => g.id === id);
-    setDeleteTarget({
-      id,
-      entityType: 'group',
-      entityName: group?.name || 'this group',
-      onConfirm: () => deleteGroup(id),
-    });
-  }, [groups, deleteGroup]);
-
-  const handleDeleteProfessor = useCallback(async (id: string) => {
-    const professor = professors.find((p) => p.id === id);
-    setDeleteTarget({
-      id,
-      entityType: 'professor',
-      entityName: professor?.name || 'this professor',
-      onConfirm: () => deleteProfessor(id),
-    });
-  }, [professors, deleteProfessor]);
+  // Wrapped delete helper that opens confirmation modal
+  const requestDelete = useCallback((id: string, entityType: string, entityName: string, onConfirm: () => Promise<void>) => {
+    setDeleteTarget({ id, entityType, entityName, onConfirm });
+  }, []);
 
   const handleConfirmDelete = useCallback(async () => {
     if (deleteTarget) {
@@ -140,7 +104,7 @@ export default function AdminApp() {
             professors={professors}
             onCreateSession={createSession}
             onUpdateSession={updateSession}
-            onDeleteSession={handleDeleteSession}
+            onDeleteSession={async (id) => requestDelete(id, 'session', sessions.find((s) => s.id === id)?.title || 'this session', () => deleteSession(id))}
             onCreateProfessor={createProfessor}
           />
         )}
@@ -150,7 +114,7 @@ export default function AdminApp() {
             notifications={notifications}
             onCreateNotification={createNotification}
             onUpdateNotification={updateNotification}
-            onDeleteNotification={handleDeleteNotification}
+            onDeleteNotification={async (id) => requestDelete(id, 'notification', notifications.find((n) => n.id === id)?.title || 'this notification', () => deleteNotification(id))}
           />
         )}
 
@@ -160,7 +124,7 @@ export default function AdminApp() {
             sessions={sessions}
             onCreateGroup={createGroup}
             onUpdateGroup={updateGroup}
-            onDeleteGroup={handleDeleteGroup}
+            onDeleteGroup={async (id) => requestDelete(id, 'group', groups.find((g) => g.id === id)?.name || 'this group', () => deleteGroup(id))}
           />
         )}
 
@@ -170,7 +134,7 @@ export default function AdminApp() {
             sessions={sessions}
             onCreateProfessor={createProfessor}
             onUpdateProfessor={updateProfessor}
-            onDeleteProfessor={handleDeleteProfessor}
+            onDeleteProfessor={async (id) => requestDelete(id, 'professor', professors.find((p) => p.id === id)?.name || 'this professor', () => deleteProfessor(id))}
           />
         )}
       </AdminLayout>

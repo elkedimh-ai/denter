@@ -28,13 +28,7 @@ export interface DataService {
   };
 }
 
-const simulateNetwork = <T>(data: T): Promise<T> => {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(structuredClone(data));
-    }, 50);
-  });
-};
+const simulateNetwork = <T>(data: T): Promise<T> => Promise.resolve(structuredClone(data));
 
 export class InMemoryDataService implements DataService {
   private sessionsData: Session[];
