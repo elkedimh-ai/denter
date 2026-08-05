@@ -8,10 +8,13 @@ import SessionDetailModal from './components/SessionDetailModal';
 import FullScheduleDrawer from './components/FullScheduleDrawer';
 import FloatingNav from './components/FloatingNav';
 
-import { MOCK_GROUPS, MOCK_NOTIFICATIONS, MOCK_SESSIONS, sortSessionsByGroupPriority } from './data/mockSchedule';
-import { Group, NotificationItem, Session, Theme, NavTab } from './types/schedule';
+import { useDataService } from './admin/hooks/useDataService';
+import { MOCK_GROUPS, sortSessionsByGroupPriority } from './data/mockSchedule';
+import { Group, Session, Theme, NavTab } from './types/schedule';
 
 export default function App() {
+  const { sessions, notifications: dataNotifications } = useDataService();
+
   // 1. Group Persistence
   const [activeGroup, setActiveGroup] = useState<Group>(() => {
     const saved = localStorage.getItem('denter_active_group:v1') || localStorage.getItem('denter_active_group');
@@ -40,11 +43,17 @@ export default function App() {
   }, []);
 
   // 3. Notifications State
-  const [notifications, setNotifications] = useState<NotificationItem[]>(MOCK_NOTIFICATIONS);
+  const [dismissedNotifIds, setDismissedNotifIds] = useState<string[]>([]);
   const [showNotifications, setShowNotifications] = useState<boolean>(true);
 
+  const activeNotifications = useMemo(() => {
+    return dataNotifications
+      .filter((n) => n.isActive !== false)
+      .filter((n) => !dismissedNotifIds.includes(n.id));
+  }, [dataNotifications, dismissedNotifIds]);
+
   const handleDismissNotification = useCallback((id: string) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
+    setDismissedNotifIds((prev) => [...prev, id]);
   }, []);
 
   const handleToggleNotifications = useCallback(() => {
@@ -97,7 +106,7 @@ export default function App() {
 
   // Memoize group filter & priority sorting to avoid re-computations on every tick
   const prioritizedSessions = useMemo(() => {
-    const relevant = MOCK_SESSIONS.filter((sess) => {
+    const relevant = sessions.filter((sess) => {
       return (
         sess.groups.includes(activeGroup.id) ||
         sess.groups.includes('group-promo') ||
@@ -105,12 +114,13 @@ export default function App() {
       );
     });
     return sortSessionsByGroupPriority(relevant, activeGroup.id);
-  }, [activeGroup]);
+  }, [sessions, activeGroup]);
 
   // Memoize hero session reference
   const heroSession = useMemo(() => {
     return prioritizedSessions[0] || null;
   }, [prioritizedSessions]);
+
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] pb-24 font-sans selection:bg-amber-500 selection:text-black transition-colors duration-300">
@@ -121,7 +131,7 @@ export default function App() {
         onOpenGroupSelector={handleOpenGroupSelector}
         theme={theme}
         onToggleTheme={toggleTheme}
-        notificationCount={notifications.length}
+        notificationCount={activeNotifications.length}
         showNotifications={showNotifications}
         onToggleNotifications={handleToggleNotifications}
       />
@@ -132,7 +142,7 @@ export default function App() {
         {/* Notification Banner */}
         {showNotifications && (
           <NotificationBanner
-            notifications={notifications}
+            notifications={activeNotifications}
             onDismiss={handleDismissNotification}
           />
         )}

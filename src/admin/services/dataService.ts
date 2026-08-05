@@ -36,128 +36,236 @@ export interface DataService {
 
 const simulateNetwork = <T>(data: T): Promise<T> => Promise.resolve(structuredClone(data));
 
-export class InMemoryDataService implements DataService {
-  private sessionsData: Session[];
-  private notificationsData: NotificationItem[];
-  private groupsData: Group[];
-  private professorsData: Professor[];
-  private locationsData: LocationItem[];
+const KEYS = {
+  SESSIONS: 'denter_sessions_v1',
+  NOTIFICATIONS: 'denter_notifications_v1',
+  GROUPS: 'denter_groups_v1',
+  PROFESSORS: 'denter_professors_v1',
+  LOCATIONS: 'denter_locations_v1',
+};
 
-  constructor() {
-    this.sessionsData = structuredClone(MOCK_SESSIONS);
-    this.notificationsData = structuredClone(MOCK_NOTIFICATIONS);
-    this.groupsData = structuredClone(MOCK_GROUPS);
-    this.professorsData = structuredClone(MOCK_PROFESSORS);
-    this.locationsData = structuredClone(MOCK_LOCATIONS);
+function dispatchDataChange() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('denter_data_changed'));
+  }
+}
+
+function loadStorage<T>(key: string, fallback: T[]): T[] {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const item = localStorage.getItem(key);
+    if (!item) {
+      localStorage.setItem(key, JSON.stringify(fallback));
+      return structuredClone(fallback);
+    }
+    const parsed = JSON.parse(item);
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch (e) {
+    console.error(`Failed to load ${key} from localStorage`, e);
+    return fallback;
+  }
+}
+
+function saveStorage<T>(key: string, data: T[]) {
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.setItem(key, JSON.stringify(data));
+      dispatchDataChange();
+    } catch (e) {
+      console.error(`Failed to save ${key} to localStorage`, e);
+    }
+  }
+}
+
+function reviveSessions(rawSessions: any[]): Session[] {
+  return rawSessions.map((s) => ({
+    ...s,
+    startDateObj: s.startDateObj ? new Date(s.startDateObj) : undefined,
+  }));
+}
+
+export class LocalStorageDataService implements DataService {
+  private getSessions(): Session[] {
+    const raw = loadStorage<Session>(KEYS.SESSIONS, MOCK_SESSIONS);
+    return reviveSessions(raw);
+  }
+
+  private saveSessions(sessions: Session[]) {
+    saveStorage(KEYS.SESSIONS, sessions);
   }
 
   sessions = {
-    getAll: async () => simulateNetwork(this.sessionsData),
+    getAll: async () => simulateNetwork(this.getSessions()),
     create: async (data: Omit<Session, 'id'>) => {
+      const current = this.getSessions();
       const newSession = {
         ...data,
         id: crypto.randomUUID(),
         code: data.code || `DENT-${crypto.randomUUID().split('-')[0].toUpperCase()}`,
       } as Session;
-      this.sessionsData.push(newSession);
+      current.push(newSession);
+      this.saveSessions(current);
       return simulateNetwork(newSession);
     },
     update: async (id: string, data: Partial<Session>) => {
-      const index = this.sessionsData.findIndex((s) => s.id === id);
+      const current = this.getSessions();
+      const index = current.findIndex((s) => s.id === id);
       if (index === -1) throw new Error('Session not found');
-      this.sessionsData[index] = { ...this.sessionsData[index], ...data };
-      return simulateNetwork(this.sessionsData[index]);
+      current[index] = { ...current[index], ...data };
+      this.saveSessions(current);
+      return simulateNetwork(current[index]);
     },
     delete: async (id: string) => {
-      const index = this.sessionsData.findIndex((s) => s.id === id);
+      const current = this.getSessions();
+      const index = current.findIndex((s) => s.id === id);
       if (index === -1) throw new Error('Session not found');
-      this.sessionsData.splice(index, 1);
+      current.splice(index, 1);
+      this.saveSessions(current);
       await simulateNetwork(null);
     },
   };
 
+  private getNotifications(): NotificationItem[] {
+    return loadStorage<NotificationItem>(KEYS.NOTIFICATIONS, MOCK_NOTIFICATIONS);
+  }
+
+  private saveNotifications(notifications: NotificationItem[]) {
+    saveStorage(KEYS.NOTIFICATIONS, notifications);
+  }
+
   notifications = {
-    getAll: async () => simulateNetwork(this.notificationsData),
+    getAll: async () => simulateNetwork(this.getNotifications()),
     create: async (data: Omit<NotificationItem, 'id'>) => {
+      const current = this.getNotifications();
       const newNotification = { ...data, id: crypto.randomUUID() } as NotificationItem;
-      this.notificationsData.push(newNotification);
+      current.push(newNotification);
+      this.saveNotifications(current);
       return simulateNetwork(newNotification);
     },
     update: async (id: string, data: Partial<NotificationItem>) => {
-      const index = this.notificationsData.findIndex((n) => n.id === id);
+      const current = this.getNotifications();
+      const index = current.findIndex((n) => n.id === id);
       if (index === -1) throw new Error('Notification not found');
-      this.notificationsData[index] = { ...this.notificationsData[index], ...data };
-      return simulateNetwork(this.notificationsData[index]);
+      current[index] = { ...current[index], ...data };
+      this.saveNotifications(current);
+      return simulateNetwork(current[index]);
     },
     delete: async (id: string) => {
-      const index = this.notificationsData.findIndex((n) => n.id === id);
+      const current = this.getNotifications();
+      const index = current.findIndex((n) => n.id === id);
       if (index === -1) throw new Error('Notification not found');
-      this.notificationsData.splice(index, 1);
+      current.splice(index, 1);
+      this.saveNotifications(current);
       await simulateNetwork(null);
     },
   };
 
+  private getGroups(): Group[] {
+    return loadStorage<Group>(KEYS.GROUPS, MOCK_GROUPS);
+  }
+
+  private saveGroups(groups: Group[]) {
+    saveStorage(KEYS.GROUPS, groups);
+  }
+
   groups = {
-    getAll: async () => simulateNetwork(this.groupsData),
+    getAll: async () => simulateNetwork(this.getGroups()),
     create: async (data: Omit<Group, 'id'> & { id?: string }) => {
+      const current = this.getGroups();
       const id = data.id && data.id.trim() ? data.id.trim() : crypto.randomUUID();
       const newGroup = { ...data, id } as Group;
-      this.groupsData.push(newGroup);
+      current.push(newGroup);
+      this.saveGroups(current);
       return simulateNetwork(newGroup);
     },
     update: async (id: string, data: Partial<Group>) => {
-      const index = this.groupsData.findIndex((g) => g.id === id);
+      const current = this.getGroups();
+      const index = current.findIndex((g) => g.id === id);
       if (index === -1) throw new Error('Group not found');
-      this.groupsData[index] = { ...this.groupsData[index], ...data };
-      return simulateNetwork(this.groupsData[index]);
+      current[index] = { ...current[index], ...data };
+      this.saveGroups(current);
+      return simulateNetwork(current[index]);
     },
     delete: async (id: string) => {
-      const index = this.groupsData.findIndex((g) => g.id === id);
+      const current = this.getGroups();
+      const index = current.findIndex((g) => g.id === id);
       if (index === -1) throw new Error('Group not found');
-      this.groupsData.splice(index, 1);
+      current.splice(index, 1);
+      this.saveGroups(current);
       await simulateNetwork(null);
     },
   };
 
+  private getProfessors(): Professor[] {
+    return loadStorage<Professor>(KEYS.PROFESSORS, MOCK_PROFESSORS);
+  }
+
+  private saveProfessors(professors: Professor[]) {
+    saveStorage(KEYS.PROFESSORS, professors);
+  }
+
   professors = {
-    getAll: async () => simulateNetwork(this.professorsData),
+    getAll: async () => simulateNetwork(this.getProfessors()),
     create: async (data: Omit<Professor, 'id'>) => {
+      const current = this.getProfessors();
       const newProfessor = { ...data, id: crypto.randomUUID() } as Professor;
-      this.professorsData.push(newProfessor);
+      current.push(newProfessor);
+      this.saveProfessors(current);
       return simulateNetwork(newProfessor);
     },
     update: async (id: string, data: Partial<Professor>) => {
-      const index = this.professorsData.findIndex((p) => p.id === id);
+      const current = this.getProfessors();
+      const index = current.findIndex((p) => p.id === id);
       if (index === -1) throw new Error('Professor not found');
-      this.professorsData[index] = { ...this.professorsData[index], ...data };
-      return simulateNetwork(this.professorsData[index]);
+      current[index] = { ...current[index], ...data };
+      this.saveProfessors(current);
+      return simulateNetwork(current[index]);
     },
     delete: async (id: string) => {
-      const index = this.professorsData.findIndex((p) => p.id === id);
+      const current = this.getProfessors();
+      const index = current.findIndex((p) => p.id === id);
       if (index === -1) throw new Error('Professor not found');
-      this.professorsData.splice(index, 1);
+      current.splice(index, 1);
+      this.saveProfessors(current);
       await simulateNetwork(null);
     },
   };
 
+  private getLocations(): LocationItem[] {
+    return loadStorage<LocationItem>(KEYS.LOCATIONS, MOCK_LOCATIONS);
+  }
+
+  private saveLocations(locations: LocationItem[]) {
+    saveStorage(KEYS.LOCATIONS, locations);
+  }
+
   locations = {
-    getAll: async () => simulateNetwork(this.locationsData),
+    getAll: async () => simulateNetwork(this.getLocations()),
     create: async (data: Omit<LocationItem, 'id'>) => {
+      const current = this.getLocations();
       const newLocation = { ...data, id: crypto.randomUUID() } as LocationItem;
-      this.locationsData.push(newLocation);
+      current.push(newLocation);
+      this.saveLocations(current);
       return simulateNetwork(newLocation);
     },
     update: async (id: string, data: Partial<LocationItem>) => {
-      const index = this.locationsData.findIndex((l) => l.id === id);
+      const current = this.getLocations();
+      const index = current.findIndex((l) => l.id === id);
       if (index === -1) throw new Error('Location not found');
-      this.locationsData[index] = { ...this.locationsData[index], ...data };
-      return simulateNetwork(this.locationsData[index]);
+      current[index] = { ...current[index], ...data };
+      this.saveLocations(current);
+      return simulateNetwork(current[index]);
     },
     delete: async (id: string) => {
-      const index = this.locationsData.findIndex((l) => l.id === id);
+      const current = this.getLocations();
+      const index = current.findIndex((l) => l.id === id);
       if (index === -1) throw new Error('Location not found');
-      this.locationsData.splice(index, 1);
+      current.splice(index, 1);
+      this.saveLocations(current);
       await simulateNetwork(null);
     },
   };
 }
+
+export class InMemoryDataService extends LocalStorageDataService {}
+

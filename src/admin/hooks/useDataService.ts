@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Session, NotificationItem, Group, Professor, LocationItem } from '../../types/schedule';
-import { InMemoryDataService, DataService } from '../services/dataService';
+import { LocalStorageDataService, DataService } from '../services/dataService';
 
 export interface Toast {
   id: string;
@@ -9,7 +9,7 @@ export interface Toast {
 }
 
 export const useDataService = () => {
-  const [service] = useState<DataService>(() => new InMemoryDataService());
+  const [service] = useState<DataService>(() => new LocalStorageDataService());
 
   const [sessions, setSessions] = useState<Session[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
@@ -63,10 +63,20 @@ export const useDataService = () => {
 
     loadInitialData();
 
+    const handleDataChanged = () => {
+      loadInitialData();
+    };
+
+    window.addEventListener('denter_data_changed', handleDataChanged);
+    window.addEventListener('storage', handleDataChanged);
+
     return () => {
       mounted = false;
+      window.removeEventListener('denter_data_changed', handleDataChanged);
+      window.removeEventListener('storage', handleDataChanged);
     };
   }, [service, showToast]);
+
 
   // Session CRUD
   const createSession = async (data: Omit<Session, 'id'>) => {
