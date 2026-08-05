@@ -19,6 +19,39 @@ const DEFAULT_TYPE_LABELS: Record<SessionType, string> = {
   exam: 'Contrôle / Partiel',
 };
 
+const getTodayIso = () => new Date().toISOString().split('T')[0];
+
+const getIsoOffset = (days: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split('T')[0];
+};
+
+export function getAutoDayLabel(dateStr: string): string {
+  if (!dateStr) return '';
+  const parts = dateStr.split('-').map(Number);
+  if (parts.length !== 3) return dateStr;
+  const [year, month, day] = parts;
+  if (!year || !month || !day) return dateStr;
+
+  const selectedDate = new Date(year, month - 1, day);
+  const now = new Date();
+
+  const selectedZero = new Date(year, month - 1, day);
+  const todayZero = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  const diffTime = selectedZero.getTime() - todayZero.getTime();
+  const diffDays = Math.round(diffTime / (1000 * 3600 * 24));
+
+  if (diffDays === 0) return 'Today';
+  if (diffDays === 1) return 'Tomorrow';
+  if (diffDays === -1) return 'Yesterday';
+
+  const dayName = selectedDate.toLocaleDateString('en-US', { weekday: 'short' });
+  const monthName = selectedDate.toLocaleDateString('en-US', { month: 'short' });
+  return `${dayName} (${monthName} ${day})`;
+}
+
 export const SessionFormModal: React.FC<SessionFormModalProps> = ({
   isOpen,
   onClose,
@@ -31,6 +64,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showCustomDayLabel, setShowCustomDayLabel] = useState(false);
 
   const [formData, setFormData] = useState<Omit<Session, 'id'>>({
     title: '',
@@ -39,7 +73,8 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
     groups: [],
     startTime: '',
     endTime: '',
-    dayLabel: '',
+    date: getTodayIso(),
+    dayLabel: 'Today',
     location: '',
     professor: '',
     code: '',
@@ -82,10 +117,17 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
       setShowNewProfInput(false);
       setNewProfName('');
       setNewProfDept('');
+      setShowCustomDayLabel(false);
       if (editingSession) {
         const { id, ...rest } = editingSession;
-        setFormData(rest);
+        const initialDate = rest.date || (rest.startDateObj ? new Date(rest.startDateObj).toISOString().split('T')[0] : getTodayIso());
+        setFormData({
+          ...rest,
+          date: initialDate,
+          dayLabel: rest.dayLabel || getAutoDayLabel(initialDate),
+        });
       } else {
+        const initialDate = getTodayIso();
         setFormData({
           title: '',
           type: 'lecture',
@@ -93,7 +135,8 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
           groups: [],
           startTime: '',
           endTime: '',
-          dayLabel: '',
+          date: initialDate,
+          dayLabel: getAutoDayLabel(initialDate),
           location: '',
           professor: professors[0]?.name || '',
           code: '',
@@ -148,11 +191,29 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
     }
   };
 
+  const handleDateSelect = (dateStr: string) => {
+    const autoLabel = getAutoDayLabel(dateStr);
+    setFormData((prev) => ({
+      ...prev,
+      date: dateStr,
+      dayLabel: showCustomDayLabel ? prev.dayLabel : autoLabel,
+    }));
+    if (errors.date || errors.dayLabel) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        delete next.date;
+        delete next.dayLabel;
+        return next;
+      });
+    }
+  };
+
   const validate = () => {
     const newErrors: Record<string, string> = {};
     if (!formData.title.trim()) newErrors.title = 'Title is required';
     if (!formData.startTime.trim()) newErrors.startTime = 'Start time is required';
     if (!formData.endTime.trim()) newErrors.endTime = 'End time is required';
+    if (!formData.date?.trim()) newErrors.date = 'Date is required';
     if (!formData.dayLabel.trim()) newErrors.dayLabel = 'Day label is required';
     if (!formData.location.trim()) newErrors.location = 'Location is required';
     if (!formData.professor.trim()) newErrors.professor = 'Professor is required';
@@ -233,14 +294,81 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Day Label *</label>
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium text-[var(--text-secondary)] font-sans">Date *</label>
+                <button
+                  type="button"
+                  onClick={() => setShowCustomDayLabel(!showCustomDayLabel)}
+                  className="text-xs text-amber-500 hover:text-amber-400 font-medium transition-colors"
+                >
+                  {showCustomDayLabel ? 'Use Auto Label' : 'Set Custom Label'}
+                </button>
+              </div>
+
               <input
-                type="text"
-                value={formData.dayLabel}
-                onChange={(e) => handleChange('dayLabel', e.target.value)}
-                className={inputClass('dayLabel')}
-                placeholder="e.g., Today, Tomorrow, Friday (Aug 7)"
+                type="date"
+                value={formData.date || ''}
+                onChange={(e) => handleDateSelect(e.target.value)}
+                className={`${inputClass('date')} font-mono`}
               />
+
+              {/* Quick Presets */}
+              <div className="flex items-center gap-1.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => handleDateSelect(getTodayIso())}
+                  className={`px-2.5 py-1 text-xs rounded-lg border transition-colors ${
+                    formData.date === getTodayIso()
+                      ? 'bg-amber-500/20 text-amber-400 border-amber-500/40 font-semibold'
+                      : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--bg-glass-border)] hover:bg-[var(--bg-card-hover)]'
+                  }`}
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDateSelect(getIsoOffset(1))}
+                  className={`px-2.5 py-1 text-xs rounded-lg border transition-colors ${
+                    formData.date === getIsoOffset(1)
+                      ? 'bg-amber-500/20 text-amber-400 border-amber-500/40 font-semibold'
+                      : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--bg-glass-border)] hover:bg-[var(--bg-card-hover)]'
+                  }`}
+                >
+                  Tomorrow
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDateSelect(getIsoOffset(2))}
+                  className={`px-2.5 py-1 text-xs rounded-lg border transition-colors ${
+                    formData.date === getIsoOffset(2)
+                      ? 'bg-amber-500/20 text-amber-400 border-amber-500/40 font-semibold'
+                      : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border-[var(--bg-glass-border)] hover:bg-[var(--bg-card-hover)]'
+                  }`}
+                >
+                  +2 Days
+                </button>
+              </div>
+
+              {/* Display generated day label or allow custom input */}
+              {showCustomDayLabel ? (
+                <div className="mt-2 space-y-1">
+                  <label className="text-xs text-[var(--text-muted)] font-sans">Custom Day Label</label>
+                  <input
+                    type="text"
+                    value={formData.dayLabel}
+                    onChange={(e) => handleChange('dayLabel', e.target.value)}
+                    className={inputClass('dayLabel')}
+                    placeholder="e.g., Exam Day 1, Holiday Session"
+                  />
+                </div>
+              ) : (
+                <div className="text-xs text-[var(--text-muted)] flex items-center justify-between pt-1 px-1">
+                  <span>Display Label:</span>
+                  <span className="font-semibold text-amber-500">{formData.dayLabel || 'None'}</span>
+                </div>
+              )}
+
+              {errors.date && <p className="text-red-500 text-xs mt-1">{errors.date}</p>}
               {errors.dayLabel && <p className="text-red-500 text-xs mt-1">{errors.dayLabel}</p>}
             </div>
 

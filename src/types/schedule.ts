@@ -27,6 +27,7 @@ export interface Session {
   startTime: string;
   endTime: string;
   startDateObj?: Date;
+  date?: string;
   dayLabel: string;
   location: string;
   professor: string;
