@@ -16,7 +16,7 @@ export interface DataService {
   };
   groups: {
     getAll: () => Promise<Group[]>;
-    create: (data: Omit<Group, 'id'>) => Promise<Group>;
+    create: (data: Omit<Group, 'id'> & { id?: string }) => Promise<Group>;
     update: (id: string, data: Partial<Group>) => Promise<Group>;
     delete: (id: string) => Promise<void>;
   };
@@ -100,8 +100,9 @@ export class InMemoryDataService implements DataService {
 
   groups = {
     getAll: async () => simulateNetwork(this.groupsData),
-    create: async (data: Omit<Group, 'id'>) => {
-      const newGroup = { ...data, id: crypto.randomUUID() } as Group;
+    create: async (data: Omit<Group, 'id'> & { id?: string }) => {
+      const id = data.id && data.id.trim() ? data.id.trim() : crypto.randomUUID();
+      const newGroup = { ...data, id } as Group;
       this.groupsData.push(newGroup);
       return simulateNetwork(newGroup);
     },

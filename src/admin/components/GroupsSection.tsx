@@ -5,7 +5,7 @@ import type { Group } from '../../types/schedule';
 interface GroupsSectionProps {
   groups: Group[];
   sessions: Array<{ id: string; title: string; groups: string[]; dayLabel: string; startTime: string }>;
-  onCreateGroup: (data: Omit<Group, 'id'>) => Promise<void>;
+  onCreateGroup: (data: Omit<Group, 'id'> & { id?: string }) => Promise<void>;
   onUpdateGroup: (id: string, data: Partial<Group>) => Promise<void>;
   onDeleteGroup: (id: string) => Promise<void>;
 }
@@ -68,7 +68,7 @@ export function GroupsSection({
       if (editingId) {
         await onUpdateGroup(editingId, { name: formData.name, year: formData.year });
       } else {
-        await onCreateGroup({ name: formData.name, year: formData.year });
+        await onCreateGroup({ id: formData.id, name: formData.name, year: formData.year });
       }
       closeDialog();
     } catch (err) {
@@ -78,14 +78,7 @@ export function GroupsSection({
     }
   };
 
-  const handleDelete = async (groupId: string, sessionCount: number) => {
-    if (sessionCount > 0) {
-      const confirmed = window.confirm(`WARNING: This group is assigned to ${sessionCount} session(s). Deleting it may break those sessions. Are you sure you want to delete?`);
-      if (!confirmed) return;
-    } else {
-      const confirmed = window.confirm('Are you sure you want to delete this group?');
-      if (!confirmed) return;
-    }
+  const handleDelete = async (groupId: string) => {
     await onDeleteGroup(groupId);
   };
 
@@ -136,7 +129,7 @@ export function GroupsSection({
                       <Edit2 className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => handleDelete(group.id, count)}
+                      onClick={() => handleDelete(group.id)}
                       className="p-1.5 rounded-md hover:bg-red-500/10 text-[var(--text-secondary)] hover:text-red-400 transition-colors"
                       aria-label="Delete group"
                     >

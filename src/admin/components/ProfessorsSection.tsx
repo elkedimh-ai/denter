@@ -76,14 +76,7 @@ export function ProfessorsSection({
     }
   };
 
-  const handleDelete = async (profId: string, count: number) => {
-    if (count > 0) {
-      const confirmed = window.confirm(`WARNING: This professor is assigned to ${count} session(s). Are you sure you want to delete?`);
-      if (!confirmed) return;
-    } else {
-      const confirmed = window.confirm('Are you sure you want to delete this professor?');
-      if (!confirmed) return;
-    }
+  const handleDelete = async (profId: string) => {
     await onDeleteProfessor(profId);
   };
 
@@ -135,7 +128,7 @@ export function ProfessorsSection({
                       <Edit2 className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => handleDelete(prof.id, count)}
+                      onClick={() => handleDelete(prof.id)}
                       className="p-1.5 rounded-md hover:bg-red-500/10 text-[var(--text-secondary)] hover:text-red-400 transition-colors"
                       aria-label="Delete professor"
                     >

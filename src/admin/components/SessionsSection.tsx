@@ -99,9 +99,7 @@ export const SessionsSection: React.FC<SessionsSectionProps> = ({
   };
 
   const handleDelete = async (id: string) => {
-    if (window.confirm('Are you sure you want to delete this session?')) {
-      await onDeleteSession(id);
-    }
+    await onDeleteSession(id);
   };
 
   const getSortIcon = (field: SortField) => {

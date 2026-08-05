@@ -140,7 +140,7 @@ export const useDataService = () => {
   };
 
   // Group CRUD
-  const createGroup = async (data: Omit<Group, 'id'>) => {
+  const createGroup = async (data: Omit<Group, 'id'> & { id?: string }) => {
     try {
       const newGroup = await service.groups.create(data);
       setGroups((prev) => [...prev, newGroup]);
@@ -167,17 +167,21 @@ export const useDataService = () => {
       await service.groups.delete(id);
       setGroups((prev) => prev.filter((g) => g.id !== id));
       
-      // Remove group reference from sessions
-      setSessions((prevSessions) =>
-        prevSessions.map((s) => {
-          if (s.groups.includes(id)) {
+      // Cascade: Remove group reference from sessions
+      const affectedSessions = sessions.filter((s) => s.groups.includes(id));
+      if (affectedSessions.length > 0) {
+        await Promise.all(
+          affectedSessions.map((s) => {
             const newGroups = s.groups.filter((gId) => gId !== id);
-            service.sessions.update(s.id, { groups: newGroups }).catch(console.error);
-            return { ...s, groups: newGroups };
-          }
-          return s;
-        })
-      );
+            return service.sessions.update(s.id, { groups: newGroups });
+          })
+        );
+        setSessions((prevSessions) =>
+          prevSessions.map((s) =>
+            s.groups.includes(id) ? { ...s, groups: s.groups.filter((gId) => gId !== id) } : s
+          )
+        );
+      }
 
       showToast('Group deleted successfully', 'success');
     } catch (error) {
@@ -205,20 +209,26 @@ export const useDataService = () => {
       const updatedProfessor = await service.professors.update(id, data);
       setProfessors((prev) => prev.map((p) => (p.id === id ? updatedProfessor : p)));
 
-      // If professor name was updated, update all sessions referencing the old name
+      // If professor name was updated, cascade update to all sessions referencing the old name
       if (oldProf && data.name && oldProf.name !== data.name) {
         const oldName = oldProf.name;
         const newName = data.name;
-        setSessions((prevSessions) =>
-          prevSessions.map((s) => {
-            if (s.professor === oldName || s.professor === id) {
-              const updatedSession = { ...s, professor: newName };
-              service.sessions.update(s.id, { professor: newName }).catch(console.error);
-              return updatedSession;
-            }
-            return s;
-          })
+        const affectedSessions = sessions.filter(
+          (s) => s.professor === oldName || s.professor === id
         );
+
+        if (affectedSessions.length > 0) {
+          await Promise.all(
+            affectedSessions.map((s) =>
+              service.sessions.update(s.id, { professor: newName })
+            )
+          );
+          setSessions((prevSessions) =>
+            prevSessions.map((s) =>
+              s.professor === oldName || s.professor === id ? { ...s, professor: newName } : s
+            )
+          );
+        }
       }
 
       showToast('Professor updated successfully', 'success');
