@@ -2,11 +2,11 @@
 import { Group, LocationItem, NotificationItem, Professor, Session } from '../types/schedule';
 
 export const MOCK_GROUPS: Group[] = [
-  { id: 'group-a', name: 'Group A', year: '2nd Year Dental' },
-  { id: 'group-b', name: 'Group B', year: '2nd Year Dental' },
-  { id: 'group-c', name: 'Group C', year: '2nd Year Dental' },
-  { id: 'group-d', name: 'Group D', year: '2nd Year Dental' },
-  { id: 'group-promo', name: 'Whole Promotion (All Groups)', year: '2nd Year Dental' },
+  { id: 'group-a', name: 'Group A' },
+  { id: 'group-b', name: 'Group B' },
+  { id: 'group-c', name: 'Group C' },
+  { id: 'group-d', name: 'Group D' },
+  { id: 'group-promo', name: 'Whole Promotion (All Groups)' },
 ];
 
 export const MOCK_LOCATIONS: LocationItem[] = [

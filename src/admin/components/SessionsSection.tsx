@@ -8,7 +8,7 @@ import { SessionTableRow, SessionMobileCard } from './SessionTableCards';
 
 interface SessionsSectionProps {
   sessions: Session[];
-  groups: { id: string; name: string; year: string }[];
+  groups: { id: string; name: string }[];
   professors: Professor[];
   locations?: LocationItem[];
   onCreateSession: (data: Omit<Session, 'id'>) => Promise<void>;

@@ -101,7 +101,6 @@ export default function GroupSelectorModal({ isOpen, onClose, currentGroup, onSe
                       </span>
                     )}
                   </div>
-                  <span className="text-[11px] text-[var(--text-muted)] font-mono">{grp.year}</span>
                 </div>
 
                 <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${

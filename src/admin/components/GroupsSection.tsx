@@ -19,10 +19,9 @@ export function GroupsSection({
 }: GroupsSectionProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [formData, setFormData] = useState<{ id: string; name: string; year: string }>({
+  const [formData, setFormData] = useState<{ id: string; name: string }>({
     id: '',
-    name: '',
-    year: ''
+    name: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -42,15 +41,13 @@ export function GroupsSection({
       setEditingId(group.id);
       setFormData({
         id: group.id,
-        name: group.name,
-        year: group.year
+        name: group.name
       });
     } else {
       setEditingId(null);
       setFormData({
         id: '',
-        name: '',
-        year: ''
+        name: ''
       });
     }
     dialogRef.current?.showModal();
@@ -66,9 +63,9 @@ export function GroupsSection({
     setIsSubmitting(true);
     try {
       if (editingId) {
-        await onUpdateGroup(editingId, { name: formData.name, year: formData.year });
+        await onUpdateGroup(editingId, { name: formData.name });
       } else {
-        await onCreateGroup({ id: formData.id, name: formData.name, year: formData.year });
+        await onCreateGroup({ id: formData.id, name: formData.name });
       }
       closeDialog();
     } catch (err) {
@@ -138,8 +135,7 @@ export function GroupsSection({
                   </div>
                 </div>
                 <div className="flex flex-col gap-2 mt-auto">
-                  <span className="text-sm text-[var(--text-secondary)]">Year: <span className="text-[var(--text-primary)]">{group.year}</span></span>
-                  <div className="flex flex-col gap-2 mt-2 pt-2 border-t border-[var(--bg-glass-border)]">
+                  <div className="flex flex-col gap-2 border-t border-[var(--bg-glass-border)] pt-2">
                     <div className="flex items-center justify-between">
                       <span className="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase bg-amber-500/10 text-amber-500 border border-amber-500/20">
                         {count} {count === 1 ? 'Session' : 'Sessions'}
@@ -211,20 +207,6 @@ export function GroupsSection({
                 className="w-full bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-muted)] cursor-not-allowed font-mono text-sm"
               />
               <span className="text-xs text-[var(--text-muted)] mt-1">Used internally to link sessions.</span>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="group-year-input" className="text-sm font-medium text-[var(--text-secondary)]">Year *</label>
-              <input
-                id="group-year-input"
-                aria-label="Year"
-                type="text"
-                required
-                value={formData.year}
-                onChange={e => setFormData({ ...formData, year: e.target.value })}
-                placeholder="e.g. 1st Year"
-                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-amber-500"
-              />
             </div>
 
             <div className="flex justify-end gap-3 mt-6">
