@@ -79,6 +79,25 @@ export function getGroupBadgeLabel(groups?: string[]): string {
   return `Groups ${groupNames.join(', ')}`;
 }
 
+// Helper to safely resolve professor name by professorId or fallback string
+export function getProfessorName(session: Session): string {
+  if (session.professorId) {
+    const prof = MOCK_PROFESSORS.find((p) => p.id === session.professorId);
+    if (prof) return prof.name;
+  }
+  return session.professor || 'TBD';
+}
+
+// Helper to safely resolve location name by locationId or fallback string
+export function getLocationName(session: Session): string {
+  if (session.locationId) {
+    const loc = MOCK_LOCATIONS.find((l) => l.id === session.locationId);
+    if (loc) return loc.name;
+  }
+  return session.location || 'TBD';
+}
+
+
 // Priority sorter: dedicated target group sessions first -> all-group sessions second -> other groups third
 export function sortSessionsByGroupPriority(sessions: Session[], activeGroupId?: string): Session[] {
   return [...sessions].sort((a, b) => {

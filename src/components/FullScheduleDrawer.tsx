@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { X, Search, Calendar, MapPin, User, Users } from 'lucide-react';
-import { getGroupBadgeLabel } from '../data/mockSchedule';
+import { getGroupBadgeLabel, getProfessorName, getLocationName } from '../data/mockSchedule';
 import { Session, SessionType } from '../types/schedule';
 
 export interface FullScheduleDrawerProps {
@@ -39,12 +39,15 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
   if (!isOpen) return null;
 
   const filteredSessions = sessions.filter((s) => {
+    const profName = getProfessorName(s);
+    const locName = getLocationName(s);
     const matchesSearch = s.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          (s.professor?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false) ||
-                          (s.location?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false);
+                          profName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          locName.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesType = selectedType === 'all' || s.type === selectedType;
     return matchesSearch && matchesType;
   });
+
 
   return (
     <dialog 
@@ -128,6 +131,8 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
           ) : (
             filteredSessions.map((sess) => {
               const groupLabel = getGroupBadgeLabel(sess.groups);
+              const profName = getProfessorName(sess);
+              const locName = getLocationName(sess);
 
               return (
                 <div
@@ -168,12 +173,13 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
 
                     <div className="flex items-center gap-3 text-[11px] text-[var(--text-muted)] pt-0.5">
                       <span className="flex items-center gap-1">
-                        <User className="w-3 h-3 text-amber-adaptive" /> {sess.professor}
+                        <User className="w-3 h-3 text-amber-adaptive" /> {profName}
                       </span>
                       <span className="flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-teal-adaptive" /> {sess.location}
+                        <MapPin className="w-3 h-3 text-teal-adaptive" /> {locName}
                       </span>
                     </div>
+
                   </div>
 
                   <div className="text-left sm:text-right font-mono flex-shrink-0">

@@ -1,7 +1,8 @@
 import { useState, useRef, memo } from 'react';
 import { ChevronLeft, ChevronRight, MapPin, User, Filter, Users } from 'lucide-react';
-import { getGroupBadgeLabel } from '../data/mockSchedule';
+import { getGroupBadgeLabel, getProfessorName, getLocationName } from '../data/mockSchedule';
 import { Group, Session, SessionType } from '../types/schedule';
+
 
 export interface MixedCarouselProps {
   sessions: Session[];
@@ -143,6 +144,8 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
             const typeStyle = getTypeStyle(sess.type);
             const groupLabel = getGroupBadgeLabel(sess.groups);
             const isDedicated = activeGroup && activeGroup.id !== 'group-promo' && sess.groups.includes(activeGroup.id) && !sess.groups.includes('group-promo');
+            const profName = getProfessorName(sess);
+            const locName = getLocationName(sess);
 
             return (
               <div
@@ -198,13 +201,14 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
                 <div className="mt-3 pt-2.5 border-t border-[var(--bg-glass-border)] space-y-1 text-[11px] text-[var(--text-secondary)]">
                   <div className="flex items-center gap-1.5 truncate">
                     <MapPin className="w-3 h-3 text-teal-adaptive flex-shrink-0" />
-                    <span className="truncate font-medium text-[var(--text-primary)]">{sess.location}</span>
+                    <span className="truncate font-medium text-[var(--text-primary)]">{locName}</span>
                   </div>
                   <div className="flex items-center gap-1.5 truncate text-[var(--text-muted)]">
                     <User className="w-3 h-3 text-amber-adaptive flex-shrink-0" />
-                    <span className="truncate">{sess.professor}</span>
+                    <span className="truncate">{profName}</span>
                   </div>
                 </div>
+
 
               </div>
             );

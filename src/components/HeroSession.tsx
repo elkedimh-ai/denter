@@ -1,7 +1,8 @@
 import { useState, useEffect, memo } from 'react';
 import { Clock, MapPin, User, Sparkles, BookOpen, ArrowUpRight, Users } from 'lucide-react';
-import { getGroupBadgeLabel } from '../data/mockSchedule';
+import { getGroupBadgeLabel, getProfessorName, getLocationName } from '../data/mockSchedule';
 import { Session, SessionType } from '../types/schedule';
+
 
 export interface HeroSessionProps {
   session: Session | null;
@@ -93,6 +94,8 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
 
   const style = TYPE_STYLES[session.type] || TYPE_STYLES.lecture;
   const groupLabel = getGroupBadgeLabel(session.groups);
+  const professorName = getProfessorName(session);
+  const locationName = getLocationName(session);
 
   return (
     <section className="w-full max-w-6xl mx-auto px-3.5 py-2.5 sm:py-4">
@@ -163,13 +166,14 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
             <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)] flex-wrap pt-0.5">
               <div className="flex items-center gap-1 font-medium">
                 <User className="w-3.5 h-3.5 text-amber-adaptive" />
-                <span>{session.professor}</span>
+                <span>{professorName}</span>
               </div>
               <div className="flex items-center gap-1 font-medium">
                 <MapPin className="w-3.5 h-3.5 text-teal-adaptive" />
-                <span className="text-[var(--text-primary)] font-semibold">{session.location}</span>
+                <span className="text-[var(--text-primary)] font-semibold">{locationName}</span>
               </div>
             </div>
+
 
             {/* Materials Hint */}
             {session.materialsNeeded && (

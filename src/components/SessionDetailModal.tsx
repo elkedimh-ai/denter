@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { X, Clock, MapPin, User, BookOpen, CalendarPlus, CheckCircle2, Users } from 'lucide-react';
-import { getGroupBadgeLabel } from '../data/mockSchedule';
+import { getGroupBadgeLabel, getProfessorName, getLocationName } from '../data/mockSchedule';
 import { Session, SessionType } from '../types/schedule';
 
 export interface SessionDetailModalProps {
@@ -41,6 +41,8 @@ export default function SessionDetailModal({ session, onClose }: SessionDetailMo
   };
 
   const groupLabel = getGroupBadgeLabel(session.groups);
+  const professorName = getProfessorName(session);
+  const locationName = getLocationName(session);
 
   return (
     <dialog 
@@ -104,7 +106,7 @@ export default function SessionDetailModal({ session, onClose }: SessionDetailMo
           <div className="flex items-center gap-2 text-[var(--text-primary)]">
             <MapPin className="w-4 h-4 text-teal-adaptive flex-shrink-0" />
             <div>
-              <div className="font-bold">{session.location}</div>
+              <div className="font-bold">{locationName}</div>
               <div className="text-[10px] text-[var(--text-muted)]">Room / Amphitheater</div>
             </div>
           </div>
@@ -112,11 +114,12 @@ export default function SessionDetailModal({ session, onClose }: SessionDetailMo
           <div className="flex items-center gap-2 text-[var(--text-primary)] sm:col-span-2">
             <User className="w-4 h-4 text-amber-adaptive flex-shrink-0" />
             <div>
-              <div className="font-semibold">{session.professor}</div>
+              <div className="font-semibold">{professorName}</div>
               <div className="text-[10px] text-[var(--text-muted)]">Lead Professor</div>
             </div>
           </div>
         </div>
+
 
         {/* Description / Objectives */}
         <div className="space-y-3 mb-5 text-xs text-[var(--text-secondary)] leading-relaxed">
