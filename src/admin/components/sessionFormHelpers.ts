@@ -77,7 +77,7 @@ export function getInitialFormData(
   locations: LocationItem[]
 ): Omit<Session, 'id'> {
   if (editingSession) {
-    const { id, ...rest } = editingSession;
+    const { id: _id, ...rest } = editingSession;
     const initialDate = rest.date || (rest.startDateObj ? new Date(rest.startDateObj).toISOString().split('T')[0] : getTodayIso());
     return {
       ...rest,

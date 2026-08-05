@@ -54,7 +54,7 @@ export const useDataService = () => {
           setProfessors(loadedProfessors);
           setLocations(loadedLocations);
         }
-      } catch (error) {
+      } catch {
         if (mounted) showToast('Failed to load initial data', 'error');
       } finally {
         if (mounted) setLoading(false);
