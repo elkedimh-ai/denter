@@ -108,7 +108,7 @@ export function NotificationsSection({
         </div>
         <button
           onClick={() => openDialog()}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors"
+          className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-black font-semibold rounded-xl hover:bg-amber-400 transition-colors active:scale-95 shadow-lg shadow-amber-500/20"
         >
           <Plus className="w-4 h-4" />
           New Notification
@@ -266,7 +266,7 @@ export function NotificationsSection({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-4 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-colors disabled:opacity-50 active:scale-95"
               >
                 {isSubmitting ? 'Saving...' : 'Save Notification'}
               </button>
