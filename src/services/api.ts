@@ -67,7 +67,28 @@ async function invokeFunction<T = any>(
   }
 ): Promise<{ data: T | null; error: string | null }> {
   try {
-    const res = await supabase.functions.invoke(functionName, options);
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+
+    // Is this an admin mutation/read endpoint?
+    const isPublicAuthRoute = functionName === 'auth-admin/login' || functionName === 'auth-admin/register';
+    if (!isPublicAuthRoute && !token) {
+      return { data: null, error: 'Authentication required. Please sign in to the Admin Suite.' };
+    }
+
+    const headers: Record<string, string> = {
+      ...(options?.headers || {}),
+    };
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const res = await supabase.functions.invoke(functionName, {
+      ...options,
+      headers,
+    });
+
     if (res.error) {
       let msg = res.error.message;
       if ('context' in res.error && (res.error as any).context && typeof (res.error as any).context.json === 'function') {

@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { Lock, UserCheck, UserPlus, AlertCircle, CheckCircle2, KeyRound } from 'lucide-react';
 import { api } from '../../services/api';
-import { isSupabaseConfigured } from '../../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 
 interface PinGateProps {
   onAuthenticated: () => void;
@@ -103,7 +103,18 @@ const LoginForm: React.FC<LoginFormProps> = ({ onAuthenticated, setStatus }) => 
         } else {
           setStatus({ type: 'error', message: error });
         }
-      } else if (data) {
+      } else if (data && data.session) {
+        // Hydrate Supabase auth client with active session token
+        const { error: setSessionErr } = await supabase.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        });
+
+        if (setSessionErr) {
+          setStatus({ type: 'error', message: `Auth session hydration failed: ${setSessionErr.message}` });
+          return;
+        }
+
         sessionStorage.setItem('denter_admin_auth', 'true');
         onAuthenticated();
       } else {
