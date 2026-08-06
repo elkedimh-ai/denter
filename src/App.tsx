@@ -5,7 +5,7 @@ import HeroSession from './components/HeroSession';
 import MixedCarousel from './components/MixedCarousel';
 import GroupSelectorModal from './components/GroupSelectorModal';
 import SessionDetailModal from './components/SessionDetailModal';
-import FullScheduleDrawer from './components/FullScheduleDrawer';
+import ScheduleCalendar from './components/ScheduleCalendar';
 import FloatingNav from './components/FloatingNav';
 
 import { api } from './services/api';
@@ -80,24 +80,51 @@ export default function App() {
     if (saved) {
       try {
         const parsed = JSON.parse(saved) as Group;
-        if (parsed.id === 'group-promo') {
-          return { id: 'all-groups', name: 'Whole Promotion (All Groups)' };
+        if (parsed.id === 'all-groups' || parsed.id === 'group-promo' || (parsed.name && parsed.name.includes('Whole Promotion'))) {
+          return { id: 'all-groups', name: 'All Groups' };
         }
         return parsed;
       } catch (e) {
         console.error(e);
       }
     }
-    return { id: 'all-groups', name: 'Whole Promotion (All Groups)' };
+    return { id: 'all-groups', name: 'All Groups' };
   });
 
   const [groups, setGroups] = useState<Group[]>([]);
 
   useEffect(() => {
-    api.fetchGroups().then(({ data }) => {
+    const handleGroupsData = (data: any[] | null) => {
       if (data && data.length > 0) {
-        setGroups(data.map((g: any) => ({ id: g.id || g.code, name: g.name || g.code })));
+        const fetchedGroups = data.map((g: any) => {
+          const rawName = g.name || g.code;
+          const name = (g.id === 'all-groups' || g.id === 'group-promo' || rawName.includes('Whole Promotion'))
+            ? 'All Groups'
+            : rawName;
+          return { id: g.code || g.id, name };
+        });
+        setGroups(fetchedGroups);
+
+        setActiveGroup((prev) => {
+          if (prev.id !== 'all-groups' && !fetchedGroups.some((g: Group) => g.id === prev.id)) {
+            const resetGroup = { id: 'all-groups', name: 'All Groups' };
+            localStorage.setItem('denter_active_group:v1', JSON.stringify(resetGroup));
+            localStorage.setItem('denter_active_group', JSON.stringify(resetGroup));
+            return resetGroup;
+          }
+          return prev;
+        });
+      } else {
+        setGroups([]);
       }
+    };
+
+    api.fetchGroupsCached({
+      onRevalidate: (freshData) => {
+        handleGroupsData(freshData);
+      },
+    }).then(({ data }) => {
+      handleGroupsData(data);
     });
   }, []);
 
@@ -105,7 +132,13 @@ export default function App() {
   const [sessions, setSessions] = useState<Session[]>([]);
 
   const loadSchedule = useCallback(async (groupCode?: string) => {
-    const { data } = await api.fetchScheduleStream(groupCode);
+    const { data } = await api.fetchScheduleStreamCached(groupCode, {
+      onRevalidate: (freshData) => {
+        if (freshData) {
+          setSessions(freshData.map(rpcItemToSession));
+        }
+      },
+    });
     if (data) {
       setSessions(data.map(rpcItemToSession));
     }
@@ -122,7 +155,13 @@ export default function App() {
   const [showNotifications, setShowNotifications] = useState<boolean>(true);
 
   const loadNotifications = useCallback(async () => {
-    const { data } = await api.fetchNotifications();
+    const { data } = await api.fetchNotificationsCached({
+      onRevalidate: (freshData) => {
+        if (freshData) {
+          setDataNotifications(freshData.map(rawToNotificationItem));
+        }
+      },
+    });
     if (data) {
       setDataNotifications(data.map(rawToNotificationItem));
     }
@@ -135,18 +174,14 @@ export default function App() {
   useRealtimeNotifications(loadNotifications);
 
   // 4. Theme State
-  const [theme, setTheme] = useState<Theme>(() => {
-    return (localStorage.getItem('denter_theme') as Theme) || 'dark';
+  const [theme] = useState<Theme>(() => {
+    return (localStorage.getItem('denter_theme') as Theme) || 'light';
   });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('denter_theme', theme);
   }, [theme]);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
 
   const activeNotifications = useMemo(() => {
     const dismissedSet = new Set(dismissedNotifIds);
@@ -175,8 +210,12 @@ export default function App() {
   }, []);
 
   const handleSelectGroup = useCallback((group: Group) => {
-    setActiveGroup(group);
-    localStorage.setItem('denter_active_group:v1', JSON.stringify(group));
+    const sanitizedGroup = (group.id === 'all-groups' || group.id === 'group-promo' || (group.name && group.name.includes('Whole Promotion')))
+      ? { id: 'all-groups', name: 'All Groups' }
+      : group;
+    setActiveGroup(sanitizedGroup);
+    localStorage.setItem('denter_active_group:v1', JSON.stringify(sanitizedGroup));
+    localStorage.setItem('denter_active_group', JSON.stringify(sanitizedGroup));
   }, []);
 
   // 6. Session Detail Modal State
@@ -190,17 +229,8 @@ export default function App() {
     setSelectedSession(null);
   }, []);
 
-  // 7. Schedule Drawer State
-  const [isScheduleDrawerOpen, setIsScheduleDrawerOpen] = useState<boolean>(false);
+  // 7. Navigation State
   const [activeNavTab, setActiveNavTab] = useState<NavTab>('overview');
-
-  const handleOpenSchedule = useCallback(() => {
-    setIsScheduleDrawerOpen(true);
-  }, []);
-
-  const handleCloseSchedule = useCallback(() => {
-    setIsScheduleDrawerOpen(false);
-  }, []);
 
   const handleChangeNavTab = useCallback((tab: NavTab) => {
     setActiveNavTab(tab);
@@ -227,14 +257,12 @@ export default function App() {
   }, [prioritizedSessions]);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] pb-24 font-sans selection:bg-amber-500 selection:text-black transition-colors duration-300">
+    <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] pb-28 sm:pb-24 font-sans selection:bg-sky-aqua-500 selection:text-black transition-colors duration-300">
       
       {/* Header Bar */}
       <Header
         activeGroup={activeGroup}
         onOpenGroupSelector={handleOpenGroupSelector}
-        theme={theme}
-        onToggleTheme={toggleTheme}
         notificationCount={activeNotifications.length}
         showNotifications={showNotifications}
         onToggleNotifications={handleToggleNotifications}
@@ -243,30 +271,43 @@ export default function App() {
       {/* Main Content Area */}
       <main className="animate-fadeIn">
         
-        {/* Notification Banner */}
-        {showNotifications && (
-          <NotificationBanner
-            notifications={activeNotifications}
-            onDismiss={handleDismissNotification}
+        {/* Overview Tab */}
+        {activeNavTab === 'overview' && (
+          <div className="space-y-4 sm:space-y-6">
+            {/* Notification Banner */}
+            {showNotifications && (
+              <NotificationBanner
+                notifications={activeNotifications}
+                onDismiss={handleDismissNotification}
+              />
+            )}
+
+            {/* Hero Session (Prioritized for Active Group) */}
+            <HeroSession
+              session={heroSession}
+              onSelectSession={handleSelectSession}
+            />
+
+            {/* Mixed Carousel Stream */}
+            <MixedCarousel
+              sessions={prioritizedSessions}
+              activeGroup={activeGroup}
+              onSelectSession={handleSelectSession}
+            />
+          </div>
+        )}
+
+        {/* Schedule Calendar Tab */}
+        {activeNavTab === 'schedule' && (
+          <ScheduleCalendar
+            sessions={prioritizedSessions}
+            onSelectSession={handleSelectSession}
           />
         )}
 
-        {/* Hero Session (Prioritized for Active Group) */}
-        <HeroSession
-          session={heroSession}
-          onSelectSession={handleSelectSession}
-        />
-
-        {/* Mixed Carousel Stream */}
-        <MixedCarousel
-          sessions={prioritizedSessions}
-          activeGroup={activeGroup}
-          onSelectSession={handleSelectSession}
-        />
-
       </main>
 
-      {/* Modals & Drawers */}
+      {/* Modals */}
       <GroupSelectorModal
         isOpen={isGroupModalOpen}
         onClose={handleCloseGroupSelector}
@@ -280,19 +321,11 @@ export default function App() {
         onClose={handleCloseSessionDetail}
       />
 
-      <FullScheduleDrawer
-        isOpen={isScheduleDrawerOpen}
-        onClose={handleCloseSchedule}
-        sessions={prioritizedSessions}
-        onSelectSession={handleSelectSession}
-      />
-
       {/* Floating Navigation Bar */}
       <FloatingNav
         activeTab={activeNavTab}
         onChangeTab={handleChangeNavTab}
         onOpenGroupSelector={handleOpenGroupSelector}
-        onOpenSchedule={handleOpenSchedule}
       />
 
       {/* Footer */}
