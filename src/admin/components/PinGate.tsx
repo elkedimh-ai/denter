@@ -116,6 +116,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onAuthenticated, setStatus }) => 
         }
 
         sessionStorage.setItem('denter_admin_auth', 'true');
+        window.dispatchEvent(new CustomEvent('denter_auth_changed'));
         onAuthenticated();
       } else {
         setStatus({ type: 'error', message: 'Login failed. Invalid credentials.' });

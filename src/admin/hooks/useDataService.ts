@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Session, NotificationItem, Group, Professor, LocationItem } from '../../types/schedule';
 import { SupabaseDataService, DataService } from '../services/dataService';
 import { useAdminRealtimeSync } from './useAdminRealtimeSync';
+import { supabase } from '../../lib/supabase';
 
 export interface Toast {
   id: string;
@@ -65,11 +66,20 @@ export const useDataService = () => {
     };
 
     window.addEventListener('denter_data_changed', handleDataChanged);
+    window.addEventListener('denter_auth_changed', handleDataChanged);
     window.addEventListener('storage', handleDataChanged);
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        loadInitialData();
+      }
+    });
 
     return () => {
       window.removeEventListener('denter_data_changed', handleDataChanged);
+      window.removeEventListener('denter_auth_changed', handleDataChanged);
       window.removeEventListener('storage', handleDataChanged);
+      subscription.unsubscribe();
     };
   }, [loadInitialData]);
 
