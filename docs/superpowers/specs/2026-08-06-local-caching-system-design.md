@@ -4,7 +4,8 @@
 This specification details the local caching layer implemented specifically for the Student UI in Denter. The primary goal is to eliminate redundant database calls to Supabase, accelerate initial page load speed, and reduce database traffic, while leaving the Admin Suite completely uncached for maximum operational reliability.
 
 ## Scope & Architectural Constraints
-- **Target Context**: Student UI (`src/App.tsx` and public components).
+- **Target Context**: Student UI (`src/App.tsx` and public student services/components).
+- **Future Separation**: The Admin Suite (`src/admin/*`) will be extracted into a separate project in the future. The caching system must be completely self-contained within Student UI services (`src/services/cache.ts` / student API methods) so that extracting Admin later requires zero changes to the cache system and does not break any existing Admin actions in the interim.
 - **Exclusions**: Admin Suite (`src/admin/*`) will bypass the cache layer completely and execute direct Supabase queries.
 - **Invalidation Strategy**: Time-To-Live (TTL) expiration with Stale-While-Revalidate background fetching. Manual auto-invalidation is omitted per requirements to keep Admin and Student layers decoupled.
 
