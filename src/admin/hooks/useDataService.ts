@@ -83,7 +83,8 @@ export const useDataService = () => {
       setSessions((prev) => [...prev, newSession]);
       showToast('Session created successfully', 'success');
     } catch (error) {
-      showToast('Failed to create session', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -94,7 +95,8 @@ export const useDataService = () => {
       setSessions((prev) => prev.map((s) => (s.id === id ? updatedSession : s)));
       showToast('Session updated successfully', 'success');
     } catch (error) {
-      showToast('Failed to update session', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -105,7 +107,8 @@ export const useDataService = () => {
       setSessions((prev) => prev.filter((s) => s.id !== id));
       showToast('Session deleted successfully', 'success');
     } catch (error) {
-      showToast('Failed to delete session', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -117,7 +120,8 @@ export const useDataService = () => {
       setNotifications((prev) => [...prev, newNotification]);
       showToast('Notification created successfully', 'success');
     } catch (error) {
-      showToast('Failed to create notification', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -128,7 +132,8 @@ export const useDataService = () => {
       setNotifications((prev) => prev.map((n) => (n.id === id ? updatedNotification : n)));
       showToast('Notification updated successfully', 'success');
     } catch (error) {
-      showToast('Failed to update notification', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -139,7 +144,8 @@ export const useDataService = () => {
       setNotifications((prev) => prev.filter((n) => n.id !== id));
       showToast('Notification deleted successfully', 'success');
     } catch (error) {
-      showToast('Failed to delete notification', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -151,7 +157,8 @@ export const useDataService = () => {
       setGroups((prev) => [...prev, newGroup]);
       showToast('Group created successfully', 'success');
     } catch (error) {
-      showToast('Failed to create group', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -162,7 +169,8 @@ export const useDataService = () => {
       setGroups((prev) => prev.map((g) => (g.id === id ? updatedGroup : g)));
       showToast('Group updated successfully', 'success');
     } catch (error) {
-      showToast('Failed to update group', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -190,7 +198,8 @@ export const useDataService = () => {
 
       showToast('Group deleted successfully', 'success');
     } catch (error) {
-      showToast('Failed to delete group', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -203,7 +212,8 @@ export const useDataService = () => {
       showToast('Professor created successfully', 'success');
       return newProfessor;
     } catch (error) {
-      showToast('Failed to create professor', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -215,7 +225,8 @@ export const useDataService = () => {
       showToast('Professor updated successfully', 'success');
       return updatedProfessor;
     } catch (error) {
-      showToast('Failed to update professor', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -226,7 +237,8 @@ export const useDataService = () => {
       setProfessors((prev) => prev.filter((p) => p.id !== id));
       showToast('Professor deleted successfully', 'success');
     } catch (error) {
-      showToast('Failed to delete professor', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -239,7 +251,8 @@ export const useDataService = () => {
       showToast('Location created successfully', 'success');
       return newLocation;
     } catch (error) {
-      showToast('Failed to create location', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -251,7 +264,8 @@ export const useDataService = () => {
       showToast('Location updated successfully', 'success');
       return updatedLocation;
     } catch (error) {
-      showToast('Failed to update location', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
@@ -262,7 +276,8 @@ export const useDataService = () => {
       setLocations((prev) => prev.filter((l) => l.id !== id));
       showToast('Location deleted successfully', 'success');
     } catch (error) {
-      showToast('Failed to delete location', 'error');
+      const msg = error instanceof Error ? error.message : String(error);
+      showToast(msg, 'error');
       throw error;
     }
   };
