@@ -70,7 +70,16 @@ async function invokeFunction<T = any>(
     const res = await supabase.functions.invoke(functionName, options);
     if (res.error) {
       let msg = res.error.message;
-      if (res.data && typeof res.data === 'object' && 'error' in res.data) {
+      if ('context' in res.error && (res.error as any).context && typeof (res.error as any).context.json === 'function') {
+        try {
+          const body = await (res.error as any).context.json();
+          if (body && typeof body === 'object' && 'error' in body) {
+            msg = body.error;
+          }
+        } catch {
+          // ignore json parse error
+        }
+      } else if (res.data && typeof res.data === 'object' && 'error' in res.data) {
         msg = (res.data as { error: string }).error;
       }
       return { data: null, error: msg };

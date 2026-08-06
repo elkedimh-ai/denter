@@ -25,24 +25,27 @@ export function useAdminRealtimeSync(onDataChange: () => void, debounceMs = 300)
     onDataChangeRef.current = onDataChange;
   }, [onDataChange]);
 
+  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup
   useEffect(() => {
-    if (!isSupabaseConfigured) return;
-
-    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
     const handlePayload = () => {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
+      clearTimeout(timeoutId);
       timeoutId = setTimeout(() => {
         onDataChangeRef.current();
       }, debounceMs);
     };
 
-    let channel = supabase.channel('admin_db_changes');
+    if (!isSupabaseConfigured) {
+      return () => {
+        clearTimeout(timeoutId);
+      };
+    }
+
+    const channel = supabase.channel('admin_db_changes');
 
     SYNC_TABLES.forEach((table) => {
-      channel = channel.on(
+      channel.on(
         'postgres_changes',
         {
           event: '*',
@@ -53,12 +56,11 @@ export function useAdminRealtimeSync(onDataChange: () => void, debounceMs = 300)
       );
     });
 
-    channel.subscribe();
+    const sub = channel.subscribe();
 
     return () => {
-      if (timeoutId) {
-        clearTimeout(timeoutId);
-      }
+      clearTimeout(timeoutId);
+      sub.unsubscribe();
       supabase.removeChannel(channel);
     };
   }, [debounceMs]);
