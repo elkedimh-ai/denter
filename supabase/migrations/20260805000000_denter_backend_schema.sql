@@ -106,7 +106,7 @@ AS $$
   );
 $$;
 
-REVOKE EXECUTE ON FUNCTION public.is_active_admin() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.is_active_admin() TO anon, authenticated;
 
 -- 11. RPC Function: get_schedule_stream
 CREATE OR REPLACE FUNCTION get_schedule_stream(p_group_code TEXT DEFAULT NULL)
