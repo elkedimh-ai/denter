@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Session, NotificationItem, Group, Professor, LocationItem } from '../../types/schedule';
 import { SupabaseDataService, DataService } from '../services/dataService';
+import { useAdminRealtimeSync } from './useAdminRealtimeSync';
 
 export interface Toast {
   id: string;
@@ -33,34 +34,30 @@ export const useDataService = () => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  const loadInitialData = useCallback(async () => {
+    try {
+      setLoading(true);
+      const [loadedSessions, loadedNotifications, loadedGroups, loadedProfessors, loadedLocations] = await Promise.all([
+        service.sessions.getAll(),
+        service.notifications.getAll(),
+        service.groups.getAll(),
+        service.professors.getAll(),
+        service.locations.getAll(),
+      ]);
+
+      setSessions(loadedSessions);
+      setNotifications(loadedNotifications);
+      setGroups(loadedGroups);
+      setProfessors(loadedProfessors);
+      setLocations(loadedLocations);
+    } catch {
+      showToast('Failed to load initial data', 'error');
+    } finally {
+      setLoading(false);
+    }
+  }, [service, showToast]);
+
   useEffect(() => {
-    let mounted = true;
-
-    const loadInitialData = async () => {
-      try {
-        setLoading(true);
-        const [loadedSessions, loadedNotifications, loadedGroups, loadedProfessors, loadedLocations] = await Promise.all([
-          service.sessions.getAll(),
-          service.notifications.getAll(),
-          service.groups.getAll(),
-          service.professors.getAll(),
-          service.locations.getAll(),
-        ]);
-
-        if (mounted) {
-          setSessions(loadedSessions);
-          setNotifications(loadedNotifications);
-          setGroups(loadedGroups);
-          setProfessors(loadedProfessors);
-          setLocations(loadedLocations);
-        }
-      } catch {
-        if (mounted) showToast('Failed to load initial data', 'error');
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    };
-
     loadInitialData();
 
     const handleDataChanged = () => {
@@ -71,11 +68,12 @@ export const useDataService = () => {
     window.addEventListener('storage', handleDataChanged);
 
     return () => {
-      mounted = false;
       window.removeEventListener('denter_data_changed', handleDataChanged);
       window.removeEventListener('storage', handleDataChanged);
     };
-  }, [service, showToast]);
+  }, [loadInitialData]);
+
+  useAdminRealtimeSync(loadInitialData);
 
 
   // Session CRUD
