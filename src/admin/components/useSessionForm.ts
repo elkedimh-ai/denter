@@ -22,6 +22,7 @@ export function useSessionForm({
   onCreateLocation,
 }: UseSessionFormParams) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const [formData, setFormData] = useState<Omit<Session, 'id'>>(() =>
@@ -191,6 +192,7 @@ export function useSessionForm({
     if (!validate()) return;
 
     setIsSubmitting(true);
+    setFormError(null);
     try {
       const autoCode = formData.code.trim() || generateSessionCode();
       const startDateObj = parseSessionStartDate(formData.date, formData.startTime, formData.startDateObj);
@@ -198,6 +200,7 @@ export function useSessionForm({
       onClose();
     } catch (error) {
       console.error('Failed to submit session:', error);
+      setFormError(error instanceof Error ? error.message : String(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -209,6 +212,8 @@ export function useSessionForm({
     errors,
     setErrors,
     isSubmitting,
+    formError,
+    setFormError,
     showNewProfInput,
     setShowNewProfInput,
     newProfName,

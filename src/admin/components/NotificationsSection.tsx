@@ -44,8 +44,10 @@ export function NotificationsSection({
     createdAt: undefined
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const openDialog = (notification?: NotificationItem) => {
+    setFormError(null);
     if (notification) {
       setEditingId(notification.id);
       setFormData({
@@ -75,11 +77,13 @@ export function NotificationsSection({
   const closeDialog = () => {
     dialogRef.current?.close();
     setEditingId(null);
+    setFormError(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setFormError(null);
     try {
       if (editingId) {
         const createdAtToUse = formData.createdAt || new Date().toISOString();
@@ -100,13 +104,18 @@ export function NotificationsSection({
       closeDialog();
     } catch (err) {
       console.error(err);
+      setFormError(err instanceof Error ? err.message : String(err));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    await onDeleteNotification(id);
+    try {
+      await onDeleteNotification(id);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const getIcon = getNotificationIcon;
@@ -206,6 +215,12 @@ export function NotificationsSection({
           </div>
           
           <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
+            {formError && (
+              <div className="flex items-center gap-2 p-3 text-sm text-red-500 bg-red-500/10 border border-red-500/20 rounded-xl">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{formError}</span>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="notif-type-select" className="text-sm font-medium text-[var(--text-secondary)]">Type</label>
@@ -303,9 +318,16 @@ export function NotificationsSection({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-colors disabled:opacity-50 active:scale-95"
+                className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-colors disabled:opacity-50 active:scale-95 flex items-center gap-2"
               >
-                {isSubmitting ? 'Saving...' : 'Save Notification'}
+                {isSubmitting ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                    <span>Saving...</span>
+                  </>
+                ) : (
+                  'Save Notification'
+                )}
               </button>
             </div>
           </form>

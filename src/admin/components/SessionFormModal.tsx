@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { X, Calendar } from 'lucide-react';
+import { X, Calendar, AlertCircle } from 'lucide-react';
 import { Session, Professor, LocationItem } from '../../types/schedule';
 import { LocationFieldGroup, ProfessorFieldGroup } from './SessionLocationProfFields';
 import { SessionTypeSelect, SessionTimeInputs } from './SessionTypeTimeFields';
@@ -41,6 +41,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
     errors,
     setErrors,
     isSubmitting,
+    formError,
     showNewProfInput,
     setShowNewProfInput,
     newProfName,
@@ -112,6 +113,12 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
         </div>
 
         <form id="session-form" onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-6">
+          {formError && (
+            <div className="flex items-center gap-2 p-3 text-sm text-red-500 bg-red-500/10 border border-red-500/20 rounded-xl">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{formError}</span>
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <SessionHeaderTitleFields
               title={formData.title}
@@ -237,9 +244,16 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             type="submit"
             form="session-form"
             disabled={isSubmitting}
-            className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-colors disabled:opacity-50 active:scale-95"
+            className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-colors disabled:opacity-50 active:scale-95 flex items-center gap-2"
           >
-            {isSubmitting ? 'Saving...' : 'Save Session'}
+            {isSubmitting ? (
+              <>
+                <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                <span>Saving...</span>
+              </>
+            ) : (
+              'Save Session'
+            )}
           </button>
         </div>
       </div>

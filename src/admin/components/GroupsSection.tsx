@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Users, Plus, Edit2, Trash2, X } from 'lucide-react';
+import { Users, Plus, Edit2, Trash2, X, AlertCircle } from 'lucide-react';
 import type { Group } from '../../types/schedule';
 
 interface GroupsSectionProps {
@@ -24,6 +24,7 @@ export function GroupsSection({
     name: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Auto-generate ID from name if creating
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -37,6 +38,7 @@ export function GroupsSection({
   };
 
   const openDialog = (group?: Group) => {
+    setFormError(null);
     if (group) {
       setEditingId(group.id);
       setFormData({
@@ -56,11 +58,13 @@ export function GroupsSection({
   const closeDialog = () => {
     dialogRef.current?.close();
     setEditingId(null);
+    setFormError(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setFormError(null);
     try {
       if (editingId) {
         await onUpdateGroup(editingId, { name: formData.name });
@@ -70,13 +74,18 @@ export function GroupsSection({
       closeDialog();
     } catch (err) {
       console.error(err);
+      setFormError(err instanceof Error ? err.message : String(err));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleDelete = async (groupId: string) => {
-    await onDeleteGroup(groupId);
+    try {
+      await onDeleteGroup(groupId);
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const getSessionCount = (groupId: string) => {
@@ -181,6 +190,12 @@ export function GroupsSection({
           </div>
           
           <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
+            {formError && (
+              <div className="flex items-center gap-2 p-3 text-sm text-red-500 bg-red-500/10 border border-red-500/20 rounded-xl">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{formError}</span>
+              </div>
+            )}
             <div className="flex flex-col gap-1.5">
               <label htmlFor="group-name-input" className="text-sm font-medium text-[var(--text-secondary)]">Group Name *</label>
               <input
@@ -220,9 +235,16 @@ export function GroupsSection({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-colors disabled:opacity-50 active:scale-95"
+                className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-colors disabled:opacity-50 active:scale-95 flex items-center gap-2"
               >
-                {isSubmitting ? 'Saving...' : 'Save Group'}
+                {isSubmitting ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                    <span>Saving...</span>
+                  </>
+                ) : (
+                  'Save Group'
+                )}
               </button>
             </div>
           </form>
