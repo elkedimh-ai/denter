@@ -9,7 +9,8 @@
     "type-check": "tsc --noEmit",
     "lint": "oxlint",
     "preview": "vite preview",
-    "doctor": "npx react-doctor@latest src/"
+    "doctor": "npx react-doctor@latest src/",
+    "test": "vitest run"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.1",
@@ -27,6 +28,7 @@
     "react-doctor": "^0.9.4",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
-    "vite": "^8.2.0"
+    "vite": "^8.2.0",
+    "vitest": "^4.1.10"
   }
 }
