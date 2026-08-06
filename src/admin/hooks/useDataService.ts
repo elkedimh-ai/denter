@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Session, NotificationItem, Group, Professor, LocationItem } from '../../types/schedule';
-import { LocalStorageDataService, DataService } from '../services/dataService';
+import { SupabaseDataService, DataService } from '../services/dataService';
 
 export interface Toast {
   id: string;
@@ -9,7 +9,7 @@ export interface Toast {
 }
 
 export const useDataService = () => {
-  const [service] = useState<DataService>(() => new LocalStorageDataService());
+  const [service] = useState<DataService>(() => new SupabaseDataService());
 
   const [sessions, setSessions] = useState<Session[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
