@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { MOCK_SESSIONS, MOCK_NOTIFICATIONS, MOCK_GROUPS, MOCK_PROFESSORS, MOCK_LOCATIONS } from '../data/mockSchedule';
 import type { Session } from '../types/schedule';
 import type { SessionType, SessionStatus, NotificationType, RpcScheduleStreamItem } from '../types/supabase';
+import { cacheManager } from './cache';
 
 export { MOCK_SESSIONS, MOCK_NOTIFICATIONS, MOCK_GROUPS, MOCK_PROFESSORS, MOCK_LOCATIONS };
 
@@ -208,6 +209,92 @@ export async function fetchNotifications() {
 }
 
 // ----------------------------------------------------------------------
+// Cached Student UI API Methods
+// ----------------------------------------------------------------------
+
+export const STUDENT_CACHE_TTLS = {
+  SCHEDULE: 5 * 60 * 1000,    // 5 minutes
+  NOTIFICATIONS: 3 * 60 * 1000, // 3 minutes
+  GROUPS: 15 * 60 * 1000,     // 15 minutes
+};
+
+export async function fetchScheduleStreamCached(
+  groupCode?: string,
+  options?: { forceRefresh?: boolean; onRevalidate?: (data: RpcScheduleStreamItem[]) => void }
+): Promise<{ data: RpcScheduleStreamItem[]; error: string | null }> {
+  const cacheKey = `schedule_stream:${groupCode || 'all'}`;
+  try {
+    const data = await cacheManager.fetchWithCache<RpcScheduleStreamItem[]>(
+      cacheKey,
+      async () => {
+        const res = await fetchScheduleStream(groupCode);
+        if (res.error) throw new Error(res.error);
+        return res.data || [];
+      },
+      STUDENT_CACHE_TTLS.SCHEDULE,
+      (freshData) => {
+        if (options?.onRevalidate) options.onRevalidate(freshData);
+      },
+      options?.forceRefresh
+    );
+    return { data, error: null };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Exception in fetchScheduleStreamCached';
+    return { data: [], error: msg };
+  }
+}
+
+export async function fetchNotificationsCached(
+  options?: { forceRefresh?: boolean; onRevalidate?: (data: any[]) => void }
+): Promise<{ data: any[]; error: string | null }> {
+  const cacheKey = 'notifications';
+  try {
+    const data = await cacheManager.fetchWithCache<any[]>(
+      cacheKey,
+      async () => {
+        const res = await fetchNotifications();
+        if (res.error) throw new Error(res.error);
+        return res.data || [];
+      },
+      STUDENT_CACHE_TTLS.NOTIFICATIONS,
+      (freshData) => {
+        if (options?.onRevalidate) options.onRevalidate(freshData);
+      },
+      options?.forceRefresh
+    );
+    return { data, error: null };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Exception in fetchNotificationsCached';
+    return { data: [], error: msg };
+  }
+}
+
+export async function fetchGroupsCached(
+  options?: { forceRefresh?: boolean; onRevalidate?: (data: any[]) => void }
+): Promise<{ data: any[]; error: string | null }> {
+  const cacheKey = 'groups';
+  try {
+    const data = await cacheManager.fetchWithCache<any[]>(
+      cacheKey,
+      async () => {
+        const res = await fetchGroups();
+        if (res.error) throw new Error(res.error);
+        return res.data || [];
+      },
+      STUDENT_CACHE_TTLS.GROUPS,
+      (freshData) => {
+        if (options?.onRevalidate) options.onRevalidate(freshData);
+      },
+      options?.forceRefresh
+    );
+    return { data, error: null };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Exception in fetchGroupsCached';
+    return { data: [], error: msg };
+  }
+}
+
+// ----------------------------------------------------------------------
 // Auth Edge Function Invocations (auth-admin)
 // ----------------------------------------------------------------------
 
@@ -273,10 +360,21 @@ export async function deleteNotification(id: string) {
 
 export async function fetchGroups() {
   if (!isSupabaseConfigured) {
-    // DEMO MANUAL OPTION: return { data: MOCK_GROUPS, error: null };
-    return { data: null, error: 'Supabase client is not configured.' };
+    return { data: [], error: 'Supabase client is not configured.' };
   }
-  return invokeFunction('admin-entities/groups', { method: 'GET' });
+  try {
+    const { data, error } = await supabase
+      .from('groups')
+      .select('*')
+      .order('code');
+    if (error) {
+      return { data: [], error: error.message };
+    }
+    return { data: data || [], error: null };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Exception in fetchGroups';
+    return { data: [], error: msg };
+  }
 }
 
 export async function createGroup(params: CreateGroupParams) {
@@ -337,7 +435,10 @@ export async function deleteLocation(id: string) {
 
 export const api = {
   fetchScheduleStream,
+  fetchScheduleStreamCached,
   fetchNotifications,
+  fetchNotificationsCached,
+  fetchGroupsCached,
   loginAdmin,
   registerDelegate,
   fetchPendingDelegates,
