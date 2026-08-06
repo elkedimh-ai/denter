@@ -1,6 +1,9 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { MOCK_SESSIONS, MOCK_NOTIFICATIONS, MOCK_GROUPS, MOCK_PROFESSORS, MOCK_LOCATIONS } from '../data/mockSchedule';
+import type { Session } from '../types/schedule';
 import type { SessionType, SessionStatus, NotificationType, RpcScheduleStreamItem } from '../types/supabase';
+
+export { MOCK_SESSIONS, MOCK_NOTIFICATIONS, MOCK_GROUPS, MOCK_PROFESSORS, MOCK_LOCATIONS };
 
 // Parameter types for Auth actions
 export interface LoginParams {
@@ -115,16 +118,18 @@ async function invokeFunction<T = any>(
   }
 }
 
-// Helper to convert mock sessions into RpcScheduleStreamItem format
-function getMockScheduleStream(groupCode?: string): RpcScheduleStreamItem[] {
-  let filtered = MOCK_SESSIONS;
+/**
+ * Helper to convert mock sessions into RpcScheduleStreamItem format (for offline demo mode).
+ */
+export function getMockScheduleStream(groupCode?: string): RpcScheduleStreamItem[] {
+  let filtered: Session[] = MOCK_SESSIONS;
   if (groupCode && groupCode !== 'all') {
     filtered = MOCK_SESSIONS.filter(
-      (s) => s.groups.includes(groupCode) || s.groups.includes('group-promo')
+      (s: Session) => s.groups.includes(groupCode) || s.groups.includes('group-promo')
     );
   }
 
-  return filtered.map((s) => ({
+  return filtered.map((s: Session) => ({
     id: s.id,
     code: s.code || `SES-${s.id}`,
     title: s.title,
@@ -150,31 +155,38 @@ function getMockScheduleStream(groupCode?: string): RpcScheduleStreamItem[] {
 // ----------------------------------------------------------------------
 
 /**
- * Fetch schedule stream calling get_schedule_stream RPC with automatic mock fallback.
+ * Fetch schedule stream calling get_schedule_stream RPC.
+ * DEMO NOTE: Automatic mock data fallback is unlinked for production.
+ * To manually re-link mock data for offline demo purposes, return getMockScheduleStream(groupCode) below.
  */
 export async function fetchScheduleStream(groupCode?: string): Promise<{ data: RpcScheduleStreamItem[]; error: string | null }> {
   if (!isSupabaseConfigured) {
-    return { data: getMockScheduleStream(groupCode), error: null };
+    // DEMO MANUAL OPTION: return { data: getMockScheduleStream(groupCode), error: null };
+    return { data: [], error: 'Supabase client is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.' };
   }
   try {
     const { data, error } = await supabase.rpc('get_schedule_stream', { p_group_code: groupCode || null });
     if (error) {
-      console.warn('[API Service] get_schedule_stream RPC failed, falling back to mock:', error.message);
-      return { data: getMockScheduleStream(groupCode), error: null };
+      // DEMO MANUAL OPTION: return { data: getMockScheduleStream(groupCode), error: null };
+      return { data: [], error: error.message };
     }
     return { data: (data as unknown as RpcScheduleStreamItem[]) || [], error: null };
   } catch (err) {
-    console.warn('[API Service] Exception in fetchScheduleStream, falling back to mock:', err);
-    return { data: getMockScheduleStream(groupCode), error: null };
+    const msg = err instanceof Error ? err.message : 'Exception in fetchScheduleStream';
+    // DEMO MANUAL OPTION: return { data: getMockScheduleStream(groupCode), error: null };
+    return { data: [], error: msg };
   }
 }
 
 /**
- * Fetch active notifications with automatic mock fallback.
+ * Fetch active notifications.
+ * DEMO NOTE: Automatic mock data fallback is unlinked for production.
+ * To manually re-link mock data for offline demo purposes, return MOCK_NOTIFICATIONS below.
  */
 export async function fetchNotifications() {
   if (!isSupabaseConfigured) {
-    return { data: MOCK_NOTIFICATIONS, error: null };
+    // DEMO MANUAL OPTION: return { data: MOCK_NOTIFICATIONS, error: null };
+    return { data: [], error: 'Supabase client is not configured.' };
   }
   try {
     const { data, error } = await supabase
@@ -184,13 +196,14 @@ export async function fetchNotifications() {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.warn('[API Service] fetchNotifications failed, falling back to mock:', error.message);
-      return { data: MOCK_NOTIFICATIONS, error: null };
+      // DEMO MANUAL OPTION: return { data: MOCK_NOTIFICATIONS, error: null };
+      return { data: [], error: error.message };
     }
     return { data: data || [], error: null };
   } catch (err) {
-    console.warn('[API Service] Exception in fetchNotifications, falling back to mock:', err);
-    return { data: MOCK_NOTIFICATIONS, error: null };
+    const msg = err instanceof Error ? err.message : 'Exception in fetchNotifications';
+    // DEMO MANUAL OPTION: return { data: MOCK_NOTIFICATIONS, error: null };
+    return { data: [], error: msg };
   }
 }
 
@@ -260,7 +273,8 @@ export async function deleteNotification(id: string) {
 
 export async function fetchGroups() {
   if (!isSupabaseConfigured) {
-    return { data: MOCK_GROUPS, error: null };
+    // DEMO MANUAL OPTION: return { data: MOCK_GROUPS, error: null };
+    return { data: null, error: 'Supabase client is not configured.' };
   }
   return invokeFunction('admin-entities/groups', { method: 'GET' });
 }
@@ -279,7 +293,8 @@ export async function deleteGroup(id: string) {
 
 export async function fetchProfessors() {
   if (!isSupabaseConfigured) {
-    return { data: MOCK_PROFESSORS, error: null };
+    // DEMO MANUAL OPTION: return { data: MOCK_PROFESSORS, error: null };
+    return { data: null, error: 'Supabase client is not configured.' };
   }
   return invokeFunction('admin-entities/professors', { method: 'GET' });
 }
@@ -298,7 +313,8 @@ export async function deleteProfessor(id: string) {
 
 export async function fetchLocations() {
   if (!isSupabaseConfigured) {
-    return { data: MOCK_LOCATIONS, error: null };
+    // DEMO MANUAL OPTION: return { data: MOCK_LOCATIONS, error: null };
+    return { data: null, error: 'Supabase client is not configured.' };
   }
   return invokeFunction('admin-entities/locations', { method: 'GET' });
 }

@@ -10,7 +10,7 @@ import FloatingNav from './components/FloatingNav';
 
 import { api } from './services/api';
 import { useRealtimeNotifications } from './hooks/useRealtimeNotifications';
-import { MOCK_GROUPS, sortSessionsByGroupPriority, getRelativeTimeString } from './data/mockSchedule';
+import { sortSessionsByGroupPriority, getRelativeTimeString } from './data/mockSchedule';
 import { Group, Session, NotificationItem, Theme, NavTab } from './types/schedule';
 import type { RpcScheduleStreamItem } from './types/supabase';
 
@@ -88,10 +88,10 @@ export default function App() {
         console.error(e);
       }
     }
-    return MOCK_GROUPS[0] || { id: 'group-a', name: 'Group A' };
+    return { id: 'all-groups', name: 'Whole Promotion (All Groups)' };
   });
 
-  const [groups, setGroups] = useState<Group[]>(MOCK_GROUPS);
+  const [groups, setGroups] = useState<Group[]>([]);
 
   useEffect(() => {
     api.fetchGroups().then(({ data }) => {

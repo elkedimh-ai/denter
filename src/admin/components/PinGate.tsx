@@ -1,14 +1,11 @@
-import React, { useState, useRef } from 'react';
-import { Lock, UserCheck, UserPlus, AlertCircle, CheckCircle2, KeyRound } from 'lucide-react';
+import React, { useState } from 'react';
+import { Lock, UserCheck, UserPlus, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { api } from '../../services/api';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 
 interface PinGateProps {
   onAuthenticated: () => void;
 }
-
-const CORRECT_PIN = '1234';
-const PIN_SLOT_IDS = ['slot-1', 'slot-2', 'slot-3', 'slot-4'];
 
 type StatusType = 'idle' | 'success' | 'pending' | 'rejected' | 'error';
 
@@ -87,8 +84,14 @@ const LoginForm: React.FC<LoginFormProps> = ({ onAuthenticated, setStatus }) => 
     setLoading(true);
 
     if (!isSupabaseConfigured) {
-      sessionStorage.setItem('denter_admin_auth', 'true');
-      onAuthenticated();
+      // Production security: Emergency PIN and automatic auth bypass are disabled.
+      // DEMO NOTE: To re-link local demo mode without Supabase, manually call:
+      // sessionStorage.setItem('denter_admin_auth', 'true'); onAuthenticated();
+      setStatus({
+        type: 'error',
+        message: 'Production authentication requires configured Supabase credentials (VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY).',
+      });
+      setLoading(false);
       return;
     }
 
@@ -104,7 +107,6 @@ const LoginForm: React.FC<LoginFormProps> = ({ onAuthenticated, setStatus }) => 
           setStatus({ type: 'error', message: error });
         }
       } else if (data && data.session) {
-        // Hydrate Supabase auth client with active session token
         const { error: setSessionErr } = await supabase.auth.setSession({
           access_token: data.session.access_token,
           refresh_token: data.session.refresh_token,
@@ -187,7 +189,10 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ setStatus }) => {
     setLoading(true);
 
     if (!isSupabaseConfigured) {
-      setStatus({ type: 'success', message: 'Registration submitted! Account pending admin approval.' });
+      setStatus({
+        type: 'error',
+        message: 'Production delegate registration requires configured Supabase backend credentials.',
+      });
       setLoading(false);
       return;
     }
@@ -277,84 +282,11 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ setStatus }) => {
   );
 };
 
-interface PinFormProps {
-  onAuthenticated: () => void;
-  setStatus: (status: StatusState) => void;
-}
-
-const PinForm: React.FC<PinFormProps> = ({ onAuthenticated, setStatus }) => {
-  const [pin, setPin] = useState(['', '', '', '']);
-  const pinInputRefs = useRef<(HTMLInputElement | null)[]>([]);
-
-  const handlePinChange = (index: number, value: string) => {
-    if (!/^\d*$/.test(value)) return;
-    const newPin = [...pin];
-    newPin[index] = value.slice(-1);
-    setPin(newPin);
-    setStatus({ type: 'idle', message: '' });
-    if (value && index < 3) {
-      pinInputRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const handlePinKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !pin[index] && index > 0) {
-      pinInputRefs.current[index - 1]?.focus();
-    }
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const enteredPin = pin.join('');
-    if (enteredPin === CORRECT_PIN) {
-      sessionStorage.setItem('denter_admin_auth', 'true');
-      onAuthenticated();
-    } else {
-      setStatus({ type: 'error', message: 'Invalid Admin PIN code.' });
-      setPin(['', '', '', '']);
-      pinInputRefs.current[0]?.focus();
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="w-full flex flex-col items-center space-y-4">
-      <p className="text-xs text-[var(--text-muted)] text-center mb-2">
-        Enter 4-digit emergency security code
-      </p>
-      <div className="flex gap-3 justify-center mb-2">
-        {PIN_SLOT_IDS.map((slotId, index) => (
-          <input
-            key={slotId}
-            ref={(el) => { pinInputRefs.current[index] = el; }}
-            type="password"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={2}
-            value={pin[index]}
-            onChange={(e) => handlePinChange(index, e.target.value)}
-            onKeyDown={(e) => handlePinKeyDown(index, e)}
-            className="w-12 h-14 text-center text-xl font-mono bg-[var(--bg-card)] border-2 rounded-xl text-[var(--text-primary)] border-[var(--bg-glass-border)] focus:border-amber-500 focus:outline-none transition-colors"
-            aria-label={`Digit ${index + 1}`}
-          />
-        ))}
-      </div>
-
-      <button
-        type="submit"
-        disabled={pin.some((d) => !d)}
-        className="w-full py-3 px-4 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm rounded-xl transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        Authenticate PIN
-      </button>
-    </form>
-  );
-};
-
 export const PinGate: React.FC<PinGateProps> = ({ onAuthenticated }) => {
-  const [tab, setTab] = useState<'login' | 'register' | 'pin'>('login');
+  const [tab, setTab] = useState<'login' | 'register'>('login');
   const [status, setStatus] = useState<StatusState>({ type: 'idle', message: '' });
 
-  const switchTab = (newTab: 'login' | 'register' | 'pin') => {
+  const switchTab = (newTab: 'login' | 'register') => {
     setTab(newTab);
     setStatus({ type: 'idle', message: '' });
   };
@@ -407,19 +339,6 @@ export const PinGate: React.FC<PinGateProps> = ({ onAuthenticated }) => {
         {/* Tab Content */}
         {tab === 'login' && <LoginForm onAuthenticated={onAuthenticated} setStatus={setStatus} />}
         {tab === 'register' && <RegisterForm setStatus={setStatus} />}
-        {tab === 'pin' && <PinForm onAuthenticated={onAuthenticated} setStatus={setStatus} />}
-
-        {/* Footer PIN toggle link */}
-        {tab !== 'pin' && (
-          <button
-            type="button"
-            onClick={() => switchTab('pin')}
-            className="mt-6 text-xs text-[var(--text-muted)] hover:text-amber-500 flex items-center gap-1 transition-colors"
-          >
-            <KeyRound className="w-3.5 h-3.5" />
-            <span>Use Emergency PIN Access</span>
-          </button>
-        )}
 
       </div>
     </div>

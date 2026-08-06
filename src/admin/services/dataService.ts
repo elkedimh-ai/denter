@@ -421,6 +421,12 @@ function reviveSessions(rawSessions: any[]): Session[] {
   }));
 }
 
+/**
+ * LocalStorageDataService: Retained for offline demo purposes.
+ * DEMO NOTE: Automatic mock dataset and LocalStorage fallbacks are unlinked in production mode.
+ * To manually re-link LocalStorageDataService for offline demo testing without Supabase,
+ * update useDataService.ts: const [service] = useState<DataService>(() => new LocalStorageDataService());
+ */
 export class LocalStorageDataService implements DataService {
   private getSessions(): Session[] {
     const raw = loadStorage<Session>(KEYS.SESSIONS, MOCK_SESSIONS);
