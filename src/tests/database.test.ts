@@ -54,8 +54,8 @@ describe('Database & RLS Integration Tests', () => {
     if (error) {
       const isPermissionError =
         error.code === '42501' ||
-        error.status === 401 ||
-        error.status === 403 ||
+        (error as { status?: number }).status === 401 ||
+        (error as { status?: number }).status === 403 ||
         error.message.toLowerCase().includes('policy') ||
         error.message.toLowerCase().includes('permission') ||
         error.message.toLowerCase().includes('row-level security');
@@ -83,8 +83,8 @@ describe('Database & RLS Integration Tests', () => {
     if (error) {
       const isPermissionError =
         error.code === '42501' ||
-        error.status === 401 ||
-        error.status === 403 ||
+        (error as { status?: number }).status === 401 ||
+        (error as { status?: number }).status === 403 ||
         error.message.toLowerCase().includes('policy') ||
         error.message.toLowerCase().includes('permission') ||
         error.message.toLowerCase().includes('row-level security');
@@ -126,8 +126,8 @@ describe('Database & RLS Integration Tests', () => {
     if (error) {
       const isDenied =
         error.code === '42501' ||
-        error.status === 401 ||
-        error.status === 403 ||
+        (error as { status?: number }).status === 401 ||
+        (error as { status?: number }).status === 403 ||
         error.message.toLowerCase().includes('permission') ||
         error.message.toLowerCase().includes('policy');
       expect(isDenied).toBe(true);

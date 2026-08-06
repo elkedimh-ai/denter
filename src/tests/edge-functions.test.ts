@@ -11,12 +11,12 @@ const TEST_PASSWORD = 'TestPassword123!';
 describe('Supabase Edge Functions Integration Tests', () => {
   beforeAll(async () => {
     await supabase.auth.signOut();
-    await supabase.rpc('cleanup_test_user', { p_email: TEST_EMAIL });
+    await supabase.rpc('cleanup_test_user' as any, { p_email: TEST_EMAIL });
   });
 
   afterAll(async () => {
     await supabase.auth.signOut();
-    await supabase.rpc('cleanup_test_user', { p_email: TEST_EMAIL });
+    await supabase.rpc('cleanup_test_user' as any, { p_email: TEST_EMAIL });
   });
 
   it('1. auth-admin POST /register: Registers a test delegate account and returns approval pending message', async () => {

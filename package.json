@@ -9,7 +9,7 @@
     "type-check": "tsc --noEmit",
     "lint": "oxlint",
     "preview": "vite preview",
-    "doctor": "npx react-doctor@latest src/",
+    "doctor": "npx react-doctor@latest -y src/",
     "test": "vitest run"
   },
   "dependencies": {

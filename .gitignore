@@ -12,6 +12,7 @@ dist
 dist-ssr
 supabase/functions
 *.local
+.env
 
 # Editor directories and files
 .vscode/*
