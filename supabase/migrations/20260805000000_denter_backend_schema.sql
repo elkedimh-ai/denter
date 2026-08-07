@@ -109,7 +109,11 @@ $$;
 GRANT EXECUTE ON FUNCTION public.is_active_admin() TO anon, authenticated;
 
 -- 11. RPC Function: get_schedule_stream
-CREATE OR REPLACE FUNCTION get_schedule_stream(p_group_code TEXT DEFAULT NULL)
+CREATE OR REPLACE FUNCTION get_schedule_stream(
+  p_group_code TEXT DEFAULT NULL,
+  p_from TIMESTAMPTZ DEFAULT NULL,
+  p_to TIMESTAMPTZ DEFAULT NULL
+)
 RETURNS JSONB
 LANGUAGE plpgsql
 STABLE
@@ -163,6 +167,8 @@ BEGIN
           WHERE sg.session_id = s.id AND g.code = p_group_code
         )
       )
+      AND (p_from IS NULL OR s.start_time >= p_from)
+      AND (p_to IS NULL OR s.start_time <= p_to)
     ),
     '[]'::jsonb
   );

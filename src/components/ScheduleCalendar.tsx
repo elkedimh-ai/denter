@@ -1,10 +1,12 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Session, SessionType } from '../types/schedule';
 import { getGroupBadgeLabel, getProfessorName, getLocationName } from '../data/mockSchedule';
+import { api, rpcItemToSession } from '../services/api';
 import { ChevronLeft, ChevronRight, Calendar, CalendarDays, Search, User, MapPin, Users, CalendarOff } from 'lucide-react';
 
 export interface ScheduleCalendarProps {
-  sessions: Session[];
+  sessions?: Session[];
+  activeGroupCode?: string;
   onSelectSession: (session: Session) => void;
 }
 
@@ -54,11 +56,34 @@ function getFirstDayOfMonth(year: number, month: number): number {
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-export default function ScheduleCalendar({ sessions, onSelectSession }: ScheduleCalendarProps) {
+export default function ScheduleCalendar({ sessions: initialSessions = [], activeGroupCode, onSelectSession }: ScheduleCalendarProps) {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [viewMode, setViewMode] = useState<'daily' | 'monthly'>('daily');
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('all');
+  const [fetchedMonthSessions, setFetchedMonthSessions] = useState<Session[] | null>(null);
+
+  const currentYear = selectedDate.getFullYear();
+  const currentMonth = selectedDate.getMonth();
+
+  const loadMonthSchedule = useCallback(async (year: number, month: number, groupCode?: string) => {
+    const { data } = await api.fetchScheduleStreamMonthCached(groupCode, year, month, {
+      onRevalidate: (freshData) => {
+        if (freshData) {
+          setFetchedMonthSessions(freshData.map(rpcItemToSession));
+        }
+      },
+    });
+    if (data) {
+      setFetchedMonthSessions(data.map(rpcItemToSession));
+    }
+  }, []);
+
+  useEffect(() => {
+    loadMonthSchedule(currentYear, currentMonth, activeGroupCode);
+  }, [currentYear, currentMonth, activeGroupCode, loadMonthSchedule]);
+
+  const activeSessions = fetchedMonthSessions !== null ? fetchedMonthSessions : initialSessions;
 
   // Navigate functions
   const handlePrev = () => {
@@ -88,7 +113,7 @@ export default function ScheduleCalendar({ sessions, onSelectSession }: Schedule
 
   // Filtered sessions for Daily View
   const dailySessions = useMemo(() => {
-    return sessions
+    return activeSessions
       .filter(s => s.startDateObj && isSameDay(s.startDateObj, selectedDate))
       .filter(s => {
         if (selectedType !== 'all' && s.type !== selectedType) return false;
@@ -106,14 +131,12 @@ export default function ScheduleCalendar({ sessions, onSelectSession }: Schedule
         return true;
       })
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
-  }, [sessions, selectedDate, selectedType, searchTerm]);
+  }, [activeSessions, selectedDate, selectedType, searchTerm]);
 
   // Derived properties for Monthly View
   const monthYearStr = selectedDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const dailyDateStr = selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   
-  const currentYear = selectedDate.getFullYear();
-  const currentMonth = selectedDate.getMonth();
   const daysInMonth = getDaysInMonth(currentYear, currentMonth);
   const firstDay = getFirstDayOfMonth(currentYear, currentMonth);
   const daysInPrevMonth = getDaysInMonth(currentYear, currentMonth - 1);
@@ -144,7 +167,7 @@ export default function ScheduleCalendar({ sessions, onSelectSession }: Schedule
   // Calculate session dots per day
   const sessionsByDate = useMemo(() => {
     const map = new Map<string, Set<SessionType>>();
-    sessions.forEach(s => {
+    activeSessions.forEach(s => {
       if (s.startDateObj) {
         const key = `${s.startDateObj.getFullYear()}-${s.startDateObj.getMonth()}-${s.startDateObj.getDate()}`;
         if (!map.has(key)) {
@@ -154,7 +177,7 @@ export default function ScheduleCalendar({ sessions, onSelectSession }: Schedule
       }
     });
     return map;
-  }, [sessions]);
+  }, [activeSessions]);
 
   return (
     <div className="w-full max-w-4xl mx-auto px-3 sm:px-4 py-4 pb-24">

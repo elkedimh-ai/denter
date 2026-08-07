@@ -151,30 +151,116 @@ export function getMockScheduleStream(groupCode?: string): RpcScheduleStreamItem
   }));
 }
 
+export function rpcItemToSession(item: RpcScheduleStreamItem): Session {
+  const startDate = item.start_time ? new Date(item.start_time) : undefined;
+  const endDate = item.end_time ? new Date(item.end_time) : undefined;
+
+  const formatTimeStr = (d?: Date) => {
+    if (!d || isNaN(d.getTime())) return '';
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  };
+
+  const typeLabels: Record<string, string> = {
+    tp: 'TP (Travaux Pratiques)',
+    td: 'TD (Travaux Dirigés)',
+    lecture: 'Cours / Amphi',
+    exam: 'Contrôle / Partiel',
+  };
+
+  let dayLabel = 'Today';
+  if (startDate && !isNaN(startDate.getTime())) {
+    const today = new Date();
+    if (startDate.toDateString() !== today.toDateString()) {
+      dayLabel = startDate.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+  }
+
+  return {
+    id: item.id,
+    code: item.code || `SES-${item.id}`,
+    title: item.title,
+    type: item.type,
+    typeLabel: typeLabels[item.type] || item.type,
+    groups: item.groups || [],
+    startTime: formatTimeStr(startDate),
+    endTime: formatTimeStr(endDate),
+    startDateObj: startDate,
+    dayLabel,
+    locationId: item.location_id || '',
+    professorId: item.professor_id || '',
+    location: item.location_name || undefined,
+    professor: item.professor_name || undefined,
+    description: item.description || '',
+    materialsNeeded: item.materials_needed || undefined,
+    status: item.status,
+  };
+}
+
 // ----------------------------------------------------------------------
 // Public / Reader API Methods
 // ----------------------------------------------------------------------
 
 /**
- * Fetch schedule stream calling get_schedule_stream RPC.
- * DEMO NOTE: Automatic mock data fallback is unlinked for production.
- * To manually re-link mock data for offline demo purposes, return getMockScheduleStream(groupCode) below.
+ * Helper to compute 1-week rolling window starting from today to today + 7 days (23:59:59.999)
  */
-export async function fetchScheduleStream(groupCode?: string): Promise<{ data: RpcScheduleStreamItem[]; error: string | null }> {
+export function getWeekRangeISO(startDate: Date = new Date()): { fromIso: string; toIso: string } {
+  const from = new Date(startDate);
+  from.setHours(0, 0, 0, 0);
+
+  const to = new Date(from);
+  to.setDate(from.getDate() + 7);
+  to.setHours(23, 59, 59, 999);
+
+  return {
+    fromIso: from.toISOString(),
+    toIso: to.toISOString(),
+  };
+}
+
+/**
+ * Helper to compute 42-day calendar grid boundary for a given year & month (0-indexed)
+ */
+export function getCalendarGridRangeISO(year: number, month: number): { fromIso: string; toIso: string } {
+  const firstOfMonth = new Date(year, month, 1);
+  const day = firstOfMonth.getDay();
+  const firstDayOffset = day === 0 ? 6 : day - 1; // Mon=0 .. Sun=6
+
+  const from = new Date(year, month, 1 - firstDayOffset, 0, 0, 0, 0);
+
+  const to = new Date(from);
+  to.setDate(from.getDate() + 41);
+  to.setHours(23, 59, 59, 999);
+
+  return {
+    fromIso: from.toISOString(),
+    toIso: to.toISOString(),
+  };
+}
+
+/**
+ * Fetch schedule stream calling get_schedule_stream RPC.
+ * Optional fromIso and toIso parameters constrain returned sessions to a date window.
+ */
+export async function fetchScheduleStream(
+  groupCode?: string,
+  fromIso?: string,
+  toIso?: string
+): Promise<{ data: RpcScheduleStreamItem[]; error: string | null }> {
   if (!isSupabaseConfigured) {
-    // DEMO MANUAL OPTION: return { data: getMockScheduleStream(groupCode), error: null };
     return { data: [], error: 'Supabase client is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.' };
   }
   try {
-    const { data, error } = await supabase.rpc('get_schedule_stream', { p_group_code: groupCode || null });
+    const { data, error } = await supabase.rpc('get_schedule_stream', {
+      p_group_code: groupCode || null,
+      p_from: fromIso || null,
+      p_to: toIso || null,
+    });
     if (error) {
-      // DEMO MANUAL OPTION: return { data: getMockScheduleStream(groupCode), error: null };
       return { data: [], error: error.message };
     }
     return { data: (data as unknown as RpcScheduleStreamItem[]) || [], error: null };
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Exception in fetchScheduleStream';
-    // DEMO MANUAL OPTION: return { data: getMockScheduleStream(groupCode), error: null };
     return { data: [], error: msg };
   }
 }
@@ -240,6 +326,67 @@ export async function fetchScheduleStreamCached(
     return { data, error: null };
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Exception in fetchScheduleStreamCached';
+    return { data: [], error: msg };
+  }
+}
+
+export async function fetchScheduleStreamWeekCached(
+  groupCode?: string,
+  options?: { forceRefresh?: boolean; onRevalidate?: (data: RpcScheduleStreamItem[]) => void }
+): Promise<{ data: RpcScheduleStreamItem[]; error: string | null }> {
+  const { fromIso, toIso } = getWeekRangeISO();
+  const todayStr = fromIso.split('T')[0];
+  const cacheKey = `schedule_stream_week:${groupCode || 'all'}:${todayStr}`;
+
+  try {
+    const data = await cacheManager.fetchWithCache<RpcScheduleStreamItem[]>(
+      cacheKey,
+      async () => {
+        const res = await fetchScheduleStream(groupCode, fromIso, toIso);
+        if (res.error) throw new Error(res.error);
+        return res.data || [];
+      },
+      STUDENT_CACHE_TTLS.SCHEDULE,
+      (freshData) => {
+        if (options?.onRevalidate) options.onRevalidate(freshData);
+      },
+      options?.forceRefresh
+    );
+    return { data, error: null };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Exception in fetchScheduleStreamWeekCached';
+    return { data: [], error: msg };
+  }
+}
+
+export async function fetchScheduleStreamMonthCached(
+  groupCode?: string,
+  year?: number,
+  month?: number,
+  options?: { forceRefresh?: boolean; onRevalidate?: (data: RpcScheduleStreamItem[]) => void }
+): Promise<{ data: RpcScheduleStreamItem[]; error: string | null }> {
+  const y = year ?? new Date().getFullYear();
+  const m = month ?? new Date().getMonth();
+  const { fromIso, toIso } = getCalendarGridRangeISO(y, m);
+  const cacheKey = `schedule_stream_month:${groupCode || 'all'}:${y}-${m}`;
+
+  try {
+    const data = await cacheManager.fetchWithCache<RpcScheduleStreamItem[]>(
+      cacheKey,
+      async () => {
+        const res = await fetchScheduleStream(groupCode, fromIso, toIso);
+        if (res.error) throw new Error(res.error);
+        return res.data || [];
+      },
+      STUDENT_CACHE_TTLS.SCHEDULE,
+      (freshData) => {
+        if (options?.onRevalidate) options.onRevalidate(freshData);
+      },
+      options?.forceRefresh
+    );
+    return { data, error: null };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Exception in fetchScheduleStreamMonthCached';
     return { data: [], error: msg };
   }
 }
@@ -436,6 +583,10 @@ export async function deleteLocation(id: string) {
 export const api = {
   fetchScheduleStream,
   fetchScheduleStreamCached,
+  fetchScheduleStreamWeekCached,
+  fetchScheduleStreamMonthCached,
+  getWeekRangeISO,
+  getCalendarGridRangeISO,
   fetchNotifications,
   fetchNotificationsCached,
   fetchGroupsCached,

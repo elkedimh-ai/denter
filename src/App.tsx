@@ -128,11 +128,11 @@ export default function App() {
     });
   }, []);
 
-  // 2. Schedule Stream
+  // 2. Schedule Stream (1-Week Rolling Window for Main Tab)
   const [sessions, setSessions] = useState<Session[]>([]);
 
   const loadSchedule = useCallback(async (groupCode?: string) => {
-    const { data } = await api.fetchScheduleStreamCached(groupCode, {
+    const { data } = await api.fetchScheduleStreamWeekCached(groupCode, {
       onRevalidate: (freshData) => {
         if (freshData) {
           setSessions(freshData.map(rpcItemToSession));
@@ -301,6 +301,7 @@ export default function App() {
         {activeNavTab === 'schedule' && (
           <ScheduleCalendar
             sessions={prioritizedSessions}
+            activeGroupCode={activeGroup.id === 'all-groups' ? undefined : activeGroup.id}
             onSelectSession={handleSelectSession}
           />
         )}

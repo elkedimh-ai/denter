@@ -85,4 +85,53 @@ describe('CacheManager', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(onRevalidate).toHaveBeenCalledWith('new_data');
   });
+
+  it('clears all schedule_stream related keys when cacheManager.clear("schedule_stream") is called', () => {
+    cacheManager.set('schedule_stream_week:g1:2026-08-07', ['week_data']);
+    cacheManager.set('schedule_stream_month:g1:2026-08', ['month_data']);
+    cacheManager.set('notifications', ['notif_data']);
+
+    cacheManager.clear('schedule_stream');
+
+    expect(cacheManager.get('schedule_stream_week:g1:2026-08-07')).toBeNull();
+    expect(cacheManager.get('schedule_stream_month:g1:2026-08')).toBeNull();
+    expect(cacheManager.get('notifications')).not.toBeNull();
+  });
 });
+
+import { getWeekRangeISO, getCalendarGridRangeISO } from '../services/api';
+
+describe('Schedule Date Range Helpers', () => {
+  it('calculates 1-week rolling window correctly starting at 00:00:00 to +7 days 23:59:59.999', () => {
+    const baseDate = new Date('2026-08-07T10:30:00Z');
+    const { fromIso, toIso } = getWeekRangeISO(baseDate);
+
+    const fromDate = new Date(fromIso);
+    const toDate = new Date(toIso);
+
+    expect(fromDate.getHours()).toBe(0);
+    expect(fromDate.getMinutes()).toBe(0);
+    expect(fromDate.getSeconds()).toBe(0);
+    expect(fromDate.getMilliseconds()).toBe(0);
+
+    const diffDays = Math.round((toDate.getTime() - fromDate.getTime()) / (24 * 3600 * 1000));
+    expect(diffDays).toBe(8);
+  });
+
+  it('calculates 42-day calendar grid range correctly for a given year and month', () => {
+    // August 2026 (month 7)
+    const { fromIso, toIso } = getCalendarGridRangeISO(2026, 7);
+
+    const fromDate = new Date(fromIso);
+    const toDate = new Date(toIso);
+
+    expect(fromDate.getHours()).toBe(0);
+    expect(fromDate.getMinutes()).toBe(0);
+
+    // Grid total span: 42 cells total (41 days between start of 1st cell and start of 42nd cell)
+    const diffMs = toDate.getTime() - fromDate.getTime();
+    const diffDays = Math.ceil(diffMs / (24 * 3600 * 1000));
+    expect(diffDays).toBe(42);
+  });
+});
+
