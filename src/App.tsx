@@ -240,16 +240,20 @@ export default function App() {
   // Memoize group filter & priority sorting to avoid re-computations on every tick
   const prioritizedSessions = useMemo(() => {
     const isAllGroups = activeGroup.id === 'all-groups' || activeGroup.id === 'group-promo';
+    const totalGroupsCount = groups.length > 0 ? groups.length : 4;
     const relevant = sessions.filter((sess) => {
       if (isAllGroups) return true;
       return (
+        !sess.groups ||
+        sess.groups.length === 0 ||
         sess.groups.includes(activeGroup.id) ||
         sess.groups.includes('group-promo') ||
-        sess.groups.length >= 4
+        sess.groups.includes('all-groups') ||
+        sess.groups.length >= totalGroupsCount
       );
     });
-    return sortSessionsByGroupPriority(relevant, activeGroup.id);
-  }, [sessions, activeGroup]);
+    return sortSessionsByGroupPriority(relevant, activeGroup.id, totalGroupsCount);
+  }, [sessions, activeGroup, groups]);
 
   // Memoize hero session reference
   const heroSession = useMemo(() => {

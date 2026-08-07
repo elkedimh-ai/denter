@@ -90,11 +90,11 @@ export function getRelativeTimeString(createdAt?: string, fallbackTime?: string)
 
 export function getGroupBadgeLabel(groups?: string[], totalGroupsCount = 4): string {
   if (!groups || groups.length === 0) return 'All Groups';
-  if (groups.includes('group-promo') || groups.length >= totalGroupsCount) return 'All Groups';
+  if (groups.includes('group-promo') || groups.includes('all-groups') || groups.length >= totalGroupsCount) return 'All Groups';
   
   const groupNames: string[] = [];
   for (const g of groups) {
-    if (g !== 'group-promo') {
+    if (g !== 'group-promo' && g !== 'all-groups') {
       groupNames.push(g.replace('group-', '').toUpperCase());
     }
   }
@@ -128,11 +128,11 @@ export function getLocationName(session: Session, locations?: LocationItem[]): s
 // Priority sorter: dedicated target group sessions first -> all-group sessions second -> other groups third
 export function sortSessionsByGroupPriority(sessions: Session[], activeGroupId?: string, totalGroupsCount = 4): Session[] {
   return [...sessions].sort((a, b) => {
-    const isPromoA = a.groups.includes('group-promo') || a.groups.length >= totalGroupsCount;
-    const isPromoB = b.groups.includes('group-promo') || b.groups.length >= totalGroupsCount;
+    const isPromoA = !a.groups || a.groups.length === 0 || a.groups.includes('group-promo') || a.groups.includes('all-groups') || a.groups.length >= totalGroupsCount;
+    const isPromoB = !b.groups || b.groups.length === 0 || b.groups.includes('group-promo') || b.groups.includes('all-groups') || b.groups.length >= totalGroupsCount;
 
-    const isTargetA = activeGroupId && activeGroupId !== 'all-groups' && activeGroupId !== 'group-promo' && a.groups.includes(activeGroupId);
-    const isTargetB = activeGroupId && activeGroupId !== 'all-groups' && activeGroupId !== 'group-promo' && b.groups.includes(activeGroupId);
+    const isTargetA = activeGroupId && activeGroupId !== 'all-groups' && activeGroupId !== 'group-promo' && a.groups && a.groups.includes(activeGroupId);
+    const isTargetB = activeGroupId && activeGroupId !== 'all-groups' && activeGroupId !== 'group-promo' && b.groups && b.groups.includes(activeGroupId);
 
     // Rank 1: Dedicated group session (not all-promo)
     const rankA = isTargetA && !isPromoA ? 1 : isPromoA ? 2 : 3;
