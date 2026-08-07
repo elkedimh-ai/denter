@@ -12,12 +12,15 @@ In addition to the public streaming wall, Denter equips promotion delegates and 
 ## Product Invariants
 - **Public Frictionless Access for Students:** Zero authentication or login required for students viewing live schedule streaming data.
 - **Strict Supabase Authentication Security:** Administrative access is exclusively authenticated via Supabase Auth (email/password with delegate approval verification). Hardcoded emergency PIN gates have been permanently removed to eliminate authentication bypass vulnerabilities.
+- **Client-Side Local Caching System (`CacheManager`):** Student UI data fetching is powered by a high-performance `CacheManager` supporting dual in-memory and `localStorage` persistence with configurable TTLs, staleness management, and timezone-aware cache keys to minimize network queries and ensure offline resilience (`services/cache.ts`).
+- **Time-Scoped Query Optimization:** Data fetching is optimized by scope: the main stream tab fetches a 1-week session window (`fetchWeekScheduleStream`), while calendar views perform month-scoped fetching (`fetchMonthScheduleStream`) with timezone normalization and date wrap bug protection.
+- **Preserved All-Group & Promo-Wide Sessions:** Group filtering rules strictly preserve all-group (`ALL`) and promotion-wide sessions alongside specific group-allocated sessions (Group A, B, C, D) in database RPC filters (`get_schedule_stream`) and client filtering logic (`App.tsx`).
 - **Production Backend Integrity & Manual Demo Mode:** Automatic LocalStorage and mock dataset fallbacks are disabled in production mode to enforce strict reliance on live backend services. Developers testing locally without Supabase can manually re-link demo datasets by uncommenting mock returns in `api.ts` or switching to `LocalStorageDataService` in `useDataService.ts`.
 - **Role-Based Access Control & Delegate Lifecycle:** Gated user roles (`super_admin`, `delegate`) with a multi-step registration approval flow (`pending`, `active`, `rejected`).
 - **Dynamic Group Prioritization:** Selecting an academic group (e.g. Group B) immediately shifts Group B sessions to the highest visual priority across hero displays and stream carousels (`sortSessionsByGroupPriority`).
 - **Normalized Data Architecture & Relational Integrity:** Schedule sessions reference normalized entity identifiers (`professor_id`, `location_id`, and `group_id` via `session_groups`) backed by Postgres foreign keys, indexes, and custom RPC functions (`get_schedule_stream`).
 - **Zero Data Loss & Safe Operations:** Destructive actions require explicit user confirmation via modal barriers (`DeleteConfirmModal.tsx`), backed by real-time toast feedback notifications (`ToastContainer.tsx`).
-- **Visual Clarity & High Contrast:** Type-specific visual glows (Amber = Cours, Teal = TDs, Violet = TPs, Red = Exams) with WCAG AAA compliant contrast across both light and dark display modes.
+- **Visual Clarity & Design System Overhaul:** Type-specific visual glows (Amber = Cours, Teal = TDs, Violet = TPs, Red = Exams) with WCAG AAA compliant contrast across light and dark display modes, guided by an updated design system (`.impeccable/design.json` & `DESIGN.md`).
 - **Real-Time Synchronized Streaming:** Live database changes (such as promotion alerts) stream instantly to connected clients via Supabase Realtime WebSocket subscriptions (`useRealtimeNotifications.ts`).
 - **Responsive & Accessible UI:** Full touch optimization with 44px minimum targets across mobile, tablet, and desktop viewports, maintaining a 100/100 React Doctor quality score.
 
@@ -25,11 +28,14 @@ In addition to the public streaming wall, Denter equips promotion delegates and 
 
 ### 1. Student Streaming Dashboard
 - **Live Status Stream:** Real-time indicator badges (`LIVE NOW`, `UPCOMING`, `TODAY`, `LATER`) with live countdown timers rendered in `JetBrains Mono`.
+- **Interactive Schedule Calendar (`ScheduleCalendar.tsx`):** Dedicated month-view calendar component featuring month-scoped schedule stream fetching (`fetchMonthScheduleStream`), month navigation with date wrap fix, timezone-aware cache keys, and daily session breakdown.
+- **1-Week Main Tab Scope:** Optimized 1-week main tab schedule stream fetching (`fetchWeekScheduleStream`) for faster initial page load times and reduced payload sizes.
+- **All-Group & Promo-Wide Filtering Fallthrough:** Smart filtering mechanism that preserves all-group (`ALL`) and promotion-wide sessions when filtering by specific academic groups (Group A, B, C, D).
 - **Academic Group Filter:** Dynamic filtering and priority re-ordering by group allocation (Group A, B, C, D, or Whole Promotion).
 - **Full Schedule Browser:** Expandable slide-over drawer (`FullScheduleDrawer.tsx`) with search filter bar, session type toggles, and date range filters.
 - **Real-Time Announcements Banner:** Dismissible, priority-coded alert banners (`URGENT`, `WARNING`, `INFO`) automatically synchronized via real-time WebSocket subscriptions.
 - **Session Detail Inspector:** Modal inspector (`SessionDetailModal.tsx`) showing detailed course information, module codes, assigned professors, room locations, descriptions, and required lab materials.
-- **Theme Selector:** High-contrast Dark and Light display modes with persistent user theme preferences.
+- **Overhauled UI & Theme System:** Refined design tokens, updated layout components, glassmorphism card styling, and high-contrast Dark/Light display modes.
 
 ### 2. Admin Management Suite (`#admin`)
 - **Supabase Authentication Access Gate:** Secure login via Supabase Auth (email/password with delegate status checking). Emergency PIN bypass is strictly disabled.
@@ -42,7 +48,9 @@ In addition to the public streaming wall, Denter equips promotion delegates and 
 - **Delegate Approval Workflow:** Super admin approval interface (`auth-admin` Edge Function) to review pending delegate registrations and grant or reject platform access.
 
 ### 3. Backend Architecture & Production Data Infrastructure
+- **Client-Side Cache Manager (`services/cache.ts`):** Module delivering combined in-memory and `localStorage` persistence with TTL invalidation, staleness checks, and timezone-aware cache keys to power cached getters (`getCachedScheduleStream`, `getCachedNotifications`).
+- **Month-Scoped & 1-Week Scoped RPC Queries:** Enhanced `get_schedule_stream(p_group_code)` database RPC function in PostgreSQL migrations supporting month and week window filtering with group-promo SQL filter support.
 - **Supabase PostgreSQL Database:** Normalized 7-table schema (`user_profiles`, `groups`, `professors`, `locations`, `sessions`, `session_groups`, `notifications`) with Row Level Security (RLS) policies enforcing strict write protection for active admins while allowing public read access.
-- **High-Performance RPC Function:** Optimized `get_schedule_stream(p_group_code)` database RPC function delivering pre-aggregated session JSON payloads with linked groups and entity names in a single database query.
 - **Serverless Edge Functions:** Deno-based Edge Functions (`auth-admin`, `admin-sessions`, `admin-notifications`, `admin-entities`) handling secure administrative mutations, password authentication, and delegate approvals.
-- **Production API Service:** Direct API client (`api.ts` & `dataService.ts`) interacting with Supabase cloud services.
+- **Automated Test Suite Integration (`src/tests/`):** Comprehensive unit and integration test suite using Vitest (`cache.test.ts`, `groupSelector.test.ts`, `database.test.ts`, `edge-functions.test.ts`, `useAdminRealtimeSync.test.ts`) ensuring system stability across database RPCs, cache operations, and UI selectors.
+- **Production API Service:** Direct API client (`api.ts` & `dataService.ts`) interacting with Supabase cloud services and local caching mechanisms.
