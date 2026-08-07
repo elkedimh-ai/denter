@@ -109,6 +109,8 @@ $$;
 GRANT EXECUTE ON FUNCTION public.is_active_admin() TO anon, authenticated;
 
 -- 11. RPC Function: get_schedule_stream
+DROP FUNCTION IF EXISTS public.get_schedule_stream(text);
+
 CREATE OR REPLACE FUNCTION get_schedule_stream(
   p_group_code TEXT DEFAULT NULL,
   p_from TIMESTAMPTZ DEFAULT NULL,
@@ -164,7 +166,7 @@ BEGIN
           SELECT 1 
           FROM session_groups sg
           JOIN groups g ON g.id = sg.group_id
-          WHERE sg.session_id = s.id AND g.code = p_group_code
+          WHERE sg.session_id = s.id AND (g.code = p_group_code OR g.code = 'group-promo')
         )
       )
       AND (p_from IS NULL OR s.start_time >= p_from)

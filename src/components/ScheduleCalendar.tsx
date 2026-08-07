@@ -91,6 +91,7 @@ export default function ScheduleCalendar({ sessions: initialSessions = [], activ
     if (viewMode === 'daily') {
       newDate.setDate(newDate.getDate() - 1);
     } else {
+      newDate.setDate(1);
       newDate.setMonth(newDate.getMonth() - 1);
     }
     setSelectedDate(newDate);
@@ -101,6 +102,7 @@ export default function ScheduleCalendar({ sessions: initialSessions = [], activ
     if (viewMode === 'daily') {
       newDate.setDate(newDate.getDate() + 1);
     } else {
+      newDate.setDate(1);
       newDate.setMonth(newDate.getMonth() + 1);
     }
     setSelectedDate(newDate);

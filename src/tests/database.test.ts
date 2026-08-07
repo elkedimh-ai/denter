@@ -4,7 +4,7 @@ import type { RpcScheduleStreamItem } from '../types/supabase';
 
 describe('Database & RLS Integration Tests', () => {
   it('1. get_schedule_stream RPC function returns array data structure with valid schema', async () => {
-    const { data, error } = await supabase.rpc('get_schedule_stream', { p_group_code: null });
+    const { data, error } = await supabase.rpc('get_schedule_stream', { p_group_code: null, p_from: null, p_to: null });
 
     expect(error).toBeNull();
     expect(Array.isArray(data)).toBe(true);
