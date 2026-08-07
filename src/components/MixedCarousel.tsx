@@ -77,10 +77,10 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
   };
 
   return (
-    <section className="w-full max-w-6xl mx-auto px-3.5 py-4">
+    <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-8">
       
       {/* Header & Filter Bar */}
-      <div className="flex items-center justify-between gap-2 mb-3">
+      <div className="flex items-center justify-between gap-2 mb-4 sm:mb-5">
         <div>
           <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)] flex items-center gap-2">
             <span>Upcoming Stream</span>
@@ -97,14 +97,14 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => scroll('left')}
-            className="w-9 h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--bg-glass-border)] text-[var(--text-secondary)] hover:text-amber-500 hover:border-amber-500/30 flex items-center justify-center transition-colors duration-200 active:scale-95"
+            className="w-9 h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--bg-glass-border)] text-[var(--text-secondary)] hover:text-sky-aqua-400 hover:border-sky-aqua-500/30 flex items-center justify-center transition-colors duration-200 active:scale-95"
             aria-label="Scroll stream left"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             onClick={() => scroll('right')}
-            className="w-9 h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--bg-glass-border)] text-[var(--text-secondary)] hover:text-amber-500 hover:border-amber-500/30 flex items-center justify-center transition-colors duration-200 active:scale-95"
+            className="w-9 h-9 rounded-xl bg-[var(--bg-card)] border border-[var(--bg-glass-border)] text-[var(--text-secondary)] hover:text-sky-aqua-400 hover:border-sky-aqua-500/30 flex items-center justify-center transition-colors duration-200 active:scale-95"
             aria-label="Scroll stream right"
           >
             <ChevronRight className="w-4 h-4" />
@@ -113,7 +113,7 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
       </div>
 
       {/* Filter Pills with High Contrast Theme Adaptability */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-2.5 mb-1 no-scrollbar">
+      <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-2 no-scrollbar">
         <Filter className="w-3.5 h-3.5 text-[var(--text-muted)] flex-shrink-0 ml-1 mr-0.5" />
         {FILTER_OPTIONS.map((opt) => (
           <button
@@ -121,8 +121,8 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
             onClick={() => setActiveFilter(opt.id)}
             className={`px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold font-mono whitespace-nowrap transition-colors duration-200 min-h-[36px] flex items-center ${
               activeFilter === opt.id
-                ? 'bg-amber-500 text-black font-extrabold shadow-md shadow-amber-500/20 scale-102'
-                : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--bg-glass-border)] hover:border-amber-500/40 hover:text-[var(--text-primary)]'
+                ? 'bg-sky-aqua-500 text-black font-extrabold shadow-md shadow-sky-aqua-500/20 scale-102'
+                : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--bg-glass-border)] hover:border-sky-aqua-500/40 hover:text-[var(--text-primary)]'
             }`}
           >
             {opt.label}
@@ -138,7 +138,7 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
       ) : (
         <div
           ref={carouselRef}
-          className="snap-carousel gap-3 py-1.5 px-0.5"
+          className="snap-carousel gap-4 sm:gap-5 py-2 px-0.5"
         >
           {filteredSessions.map((sess) => {
             const typeStyle = getTypeStyle(sess.type);
@@ -153,6 +153,7 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
                 key={sess.id}
                 role="button"
                 tabIndex={0}
+                aria-label={`View details for ${sess.title}, ${sess.typeLabel} on ${sess.dayLabel} from ${sess.startTime} to ${sess.endTime} at ${locName}`}
                 onClick={() => onSelectSession(sess)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -160,9 +161,9 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
                     onSelectSession(sess);
                   }
                 }}
-                style={{ contentVisibility: 'auto', containIntrinsicSize: '260px 180px' }}
-                className={`w-[230px] sm:w-[260px] md:w-[280px] glass-card p-4 cursor-pointer flex flex-col justify-between transition-transform duration-300 ${typeStyle.glow} ${
-                  isDedicated ? 'ring-1 ring-amber-500/40' : ''
+                style={{ contentVisibility: 'auto', containIntrinsicSize: '275px 190px' }}
+                className={`w-[255px] sm:w-[275px] md:w-[290px] glass-card p-5 cursor-pointer flex flex-col justify-between transition-transform duration-300 ${typeStyle.glow} ${
+                  isDedicated ? 'ring-1 ring-sky-aqua-500/40' : ''
                 } hover:-translate-y-0.5 active:scale-[0.98]`}
               >
                 {/* Top Badges */}
@@ -193,7 +194,7 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-xs sm:text-sm font-bold text-[var(--text-primary)] line-clamp-2 leading-snug group-hover:text-amber-500 transition-colors">
+                  <h3 className="text-xs sm:text-sm font-bold text-[var(--text-primary)] line-clamp-2 leading-snug group-hover:text-sky-aqua-400 transition-colors">
                     {sess.title}
                   </h3>
                 </div>

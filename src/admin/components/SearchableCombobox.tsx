@@ -100,8 +100,8 @@ export function SearchableCombobox({
           }
         }}
         className={`w-full bg-[var(--bg-card-hover)] border ${
-          hasError ? 'border-red-500' : isOpen ? 'border-amber-500 ring-1 ring-amber-500/20' : 'border-[var(--bg-glass-border)]'
-        } rounded-xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition-all min-h-[44px] focus:outline-none focus:border-amber-500`}
+          hasError ? 'border-red-500' : isOpen ? 'border-sky-aqua-500 ring-1 ring-sky-aqua-500/20' : 'border-[var(--bg-glass-border)]'
+        } rounded-xl px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition-all min-h-[44px] focus:outline-none focus:border-sky-aqua-500`}
       >
         <span className={`text-sm truncate ${displayLabel ? 'text-[var(--text-primary)] font-medium' : 'text-[var(--text-muted)]'}`}>
           {displayLabel || placeholder}
@@ -117,7 +117,7 @@ export function SearchableCombobox({
               <X className="w-3.5 h-3.5" />
             </button>
           )}
-          <ChevronDown className={`w-4 h-4 text-[var(--text-muted)] transition-transform duration-200 ${isOpen ? 'rotate-180 text-amber-500' : ''}`} />
+          <ChevronDown className={`w-4 h-4 text-[var(--text-muted)] transition-transform duration-200 ${isOpen ? 'rotate-180 text-sky-aqua-400' : ''}`} />
         </div>
       </div>
 
@@ -134,7 +134,7 @@ export function SearchableCombobox({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-lg pl-9 pr-3 py-1.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-amber-500"
+                className="w-full bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-lg pl-9 pr-3 py-1.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-sky-aqua-500"
               />
             </div>
           </div>
@@ -151,7 +151,7 @@ export function SearchableCombobox({
                     onClick={() => handleSelect(opt.id)}
                     className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center justify-between transition-colors ${
                       isSelected
-                        ? 'bg-amber-500/10 text-amber-500 font-semibold'
+                        ? 'bg-sky-aqua-500/10 text-sky-aqua-400 font-semibold'
                         : 'hover:bg-[var(--bg-card-hover)] text-[var(--text-primary)]'
                     }`}
                   >
@@ -161,7 +161,7 @@ export function SearchableCombobox({
                         <span className="text-xs text-[var(--text-muted)] truncate">{opt.sublabel}</span>
                       )}
                     </div>
-                    {isSelected && <Check className="w-4 h-4 text-amber-500 shrink-0" />}
+                    {isSelected && <Check className="w-4 h-4 text-sky-aqua-400 shrink-0" />}
                   </button>
                 );
               })
@@ -181,7 +181,7 @@ export function SearchableCombobox({
                   setIsOpen(false);
                   onQuickAdd();
                 }}
-                className="w-full px-3 py-2 text-xs font-semibold text-amber-500 hover:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 rounded-lg flex items-center justify-center gap-1.5 transition-colors"
+                className="w-full px-3 py-2 text-xs font-semibold text-sky-aqua-400 hover:text-sky-aqua-300 bg-sky-aqua-500/10 hover:bg-sky-aqua-500/20 rounded-lg flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>{quickAddLabel}</span>

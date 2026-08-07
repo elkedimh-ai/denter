@@ -28,6 +28,9 @@ export function NotificationDialog({
     <dialog
       ref={dialogRef}
       aria-labelledby="notif-modal-title"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onClose();
+      }}
       className="bg-transparent p-0 m-auto rounded-2xl w-full max-w-lg backdrop:bg-black/60 backdrop:backdrop-blur-sm open:flex"
     >
       <div className="glass-card w-full flex flex-col relative">
@@ -56,7 +59,7 @@ export function NotificationDialog({
                   aria-label="Notification Type"
                   value={formData.type}
                   onChange={e => setFormData({ ...formData, type: e.target.value as NotificationType })}
-                  className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 pr-9 text-[var(--text-primary)] focus:outline-none focus:border-indigo-500 appearance-none cursor-pointer"
+                  className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 pr-9 text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-sky-aqua-500 focus:border-sky-aqua-500 appearance-none cursor-pointer"
                 >
                   <option value="info">Info</option>
                   <option value="warning">Warning</option>
@@ -74,7 +77,7 @@ export function NotificationDialog({
                 value={formData.badge}
                 onChange={e => setFormData({ ...formData, badge: e.target.value })}
                 placeholder="e.g. ROOM CHANGE"
-                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-indigo-500"
+                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-sky-aqua-500 focus:border-sky-aqua-500"
               />
             </div>
           </div>
@@ -89,13 +92,13 @@ export function NotificationDialog({
               value={formData.title}
               onChange={e => setFormData({ ...formData, title: e.target.value })}
               placeholder="Notification title"
-              className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-indigo-500"
+              className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-sky-aqua-500 focus:border-sky-aqua-500"
             />
           </div>
 
           <div className="flex flex-col gap-1.5 p-3.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] text-xs">
             <div className="flex items-center gap-2.5 text-[var(--text-secondary)]">
-              <Clock className="w-4 h-4 text-amber-500 flex-shrink-0" />
+              <Clock className="w-4 h-4 text-sky-aqua-400 flex-shrink-0" />
               <div>
                 <span className="font-bold text-[var(--text-primary)] block text-xs">Timestamp (Automatic)</span>
                 <span className="text-[11px] text-[var(--text-muted)] font-mono">
@@ -116,7 +119,7 @@ export function NotificationDialog({
               onChange={e => setFormData({ ...formData, details: e.target.value })}
               placeholder="Additional details..."
               rows={3}
-              className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-indigo-500 resize-none"
+              className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-sky-aqua-500 focus:border-sky-aqua-500 resize-none"
             />
           </div>
 
@@ -126,7 +129,7 @@ export function NotificationDialog({
               id="isImportant"
               checked={formData.isImportant}
               onChange={e => setFormData({ ...formData, isImportant: e.target.checked })}
-              className="w-4 h-4 rounded border-[var(--bg-glass-border)] bg-[var(--bg-card-hover)] text-indigo-600 focus:ring-indigo-500 focus:ring-offset-[var(--bg-primary)]"
+              className="w-4 h-4 rounded border-[var(--bg-glass-border)] bg-[var(--bg-card-hover)] text-sky-aqua-500 focus:ring-sky-aqua-500 focus:ring-offset-[var(--bg-primary)]"
             />
             <label htmlFor="isImportant" className="text-sm font-medium text-[var(--text-secondary)] cursor-pointer">
               Mark as important
@@ -144,7 +147,7 @@ export function NotificationDialog({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-colors disabled:opacity-50 active:scale-95 flex items-center gap-2"
+              className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-sky-aqua-500 text-black hover:bg-sky-aqua-400 transition-colors disabled:opacity-50 active:scale-95 flex items-center gap-2"
             >
               {isSubmitting ? (
                 <>

@@ -106,7 +106,7 @@ export function GroupsSection({
         </div>
         <button
           onClick={() => openDialog()}
-          className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-black font-semibold rounded-xl hover:bg-amber-400 transition-colors active:scale-95 shadow-lg shadow-amber-500/20"
+          className="flex items-center gap-2 px-5 py-2.5 bg-sky-aqua-500 text-black font-semibold rounded-xl hover:bg-sky-aqua-400 transition-colors active:scale-95 shadow-lg shadow-sky-aqua-500/20"
         >
           <Plus className="w-4 h-4" />
           New Group
@@ -123,7 +123,7 @@ export function GroupsSection({
           {groups.map(group => {
             const count = getSessionCount(group.id);
             return (
-              <div key={group.id} className="glass-card p-5 flex flex-col hover:border-amber-500/30 transition-colors group relative">
+              <div key={group.id} className="glass-card p-5 flex flex-col hover:border-sky-aqua-500/30 transition-colors group relative">
                 <div className="flex justify-between items-start mb-3">
                   <h3 className="font-bold text-lg text-[var(--text-primary)]">{group.name}</h3>
                   <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
@@ -146,7 +146,7 @@ export function GroupsSection({
                 <div className="flex flex-col gap-2 mt-auto">
                   <div className="flex flex-col gap-2 border-t border-[var(--bg-glass-border)] pt-2">
                     <div className="flex items-center justify-between">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase bg-sky-aqua-500/10 text-sky-aqua-400 border border-sky-aqua-500/20">
                         {count} {count === 1 ? 'Session' : 'Sessions'}
                       </span>
                     </div>
@@ -206,7 +206,7 @@ export function GroupsSection({
                 value={formData.name}
                 onChange={handleNameChange}
                 placeholder="e.g. Group A"
-                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-amber-500"
+                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-sky-aqua-500"
               />
             </div>
 
@@ -235,7 +235,7 @@ export function GroupsSection({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-colors disabled:opacity-50 active:scale-95 flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-sky-aqua-500 text-black hover:bg-sky-aqua-400 transition-colors disabled:opacity-50 active:scale-95 flex items-center gap-2"
               >
                 {isSubmitting ? (
                   <>

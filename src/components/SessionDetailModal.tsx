@@ -21,17 +21,22 @@ const getPillClass = (type: SessionType): string => {
 export default function SessionDetailModal({ session, onClose }: SessionDetailModalProps) {
   const [addedToCalendar, setAddedToCalendar] = useState<boolean>(false);
 
-  // Body scroll lock
+  // Body scroll lock and Escape key listener
   useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
     if (session) {
       document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleKeyDown);
     } else {
       document.body.style.overflow = '';
     }
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [session]);
+  }, [session, onClose]);
 
   if (!session) return null;
 
@@ -129,7 +134,7 @@ export default function SessionDetailModal({ session, onClose }: SessionDetailMo
           </div>
 
           {session.materialsNeeded && (
-            <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-start gap-2 text-amber-adaptive">
+            <div className="p-3 rounded-lg bg-sky-aqua-500/10 border border-sky-aqua-500/20 flex items-start gap-2 text-sky-aqua-400">
               <BookOpen className="w-4 h-4 flex-shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold block text-[11px]">Required Materials:</span>
@@ -144,8 +149,8 @@ export default function SessionDetailModal({ session, onClose }: SessionDetailMo
           onClick={handleAddToCalendar}
           className={`w-full py-2.5 px-4 rounded-xl font-bold text-xs font-mono transition-all flex items-center justify-center gap-2 min-h-[44px] ${
             addedToCalendar
-              ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30'
-              : 'bg-amber-500 hover:bg-amber-400 text-black shadow-lg shadow-amber-500/25 active:scale-98'
+              ? 'bg-emerald-500 text-black shadow-lg shadow-emerald-500/25'
+              : 'bg-sky-aqua-500 hover:bg-sky-aqua-400 text-black shadow-lg shadow-sky-aqua-500/25 active:scale-98'
           }`}
         >
           {addedToCalendar ? (

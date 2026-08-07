@@ -74,7 +74,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           {(!isDesktopCollapsed || isMobileMenuOpen) && (
             <div className="flex items-center gap-2">
               <span className="font-bold text-lg tracking-tight">Denter</span>
-              <span className="text-[10px] font-bold text-amber-500 uppercase tracking-wider font-mono bg-amber-500/10 px-1.5 py-0.5 rounded-sm">
+              <span className="text-[10px] font-bold text-sky-aqua-400 uppercase tracking-wider font-mono bg-sky-aqua-500/10 px-1.5 py-0.5 rounded-sm">
                 Admin
               </span>
             </div>
@@ -99,13 +99,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 className={`
                   w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group
                   ${isActive 
-                    ? 'bg-[var(--bg-card)] text-amber-500 shadow-sm border-l-2 border-amber-500' 
+                    ? 'bg-[var(--bg-card)] text-sky-aqua-400 shadow-sm border-l-2 border-sky-aqua-500' 
                     : 'text-[var(--text-secondary)] hover:bg-[var(--bg-card-hover)] hover:text-[var(--text-primary)] border-l-2 border-transparent'}
                   ${isDesktopCollapsed && !isMobileMenuOpen ? 'justify-center px-0' : ''}
                 `}
                 title={isDesktopCollapsed && !isMobileMenuOpen ? item.label : undefined}
               >
-                <span className={`${isActive ? 'text-amber-500' : 'text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]'}`}>
+                <span className={`${isActive ? 'text-sky-aqua-400' : 'text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]'}`}>
                   {item.icon}
                 </span>
                 {(!isDesktopCollapsed || isMobileMenuOpen) && (

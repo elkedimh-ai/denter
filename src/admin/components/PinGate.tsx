@@ -23,8 +23,8 @@ const StatusAlert: React.FC<StatusAlertProps> = ({ status }) => {
 
   if (status.type === 'pending') {
     return (
-      <div className="w-full mb-6 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-start gap-3 text-xs">
-        <UserCheck className="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-400" />
+      <div className="w-full mb-6 p-4 rounded-xl bg-sky-aqua-500/10 border border-sky-aqua-500/30 text-sky-aqua-400 flex items-start gap-3 text-xs">
+        <UserCheck className="w-5 h-5 flex-shrink-0 mt-0.5 text-sky-aqua-400" />
         <div>
           <p className="font-bold text-sm">Account Pending Approval</p>
           <p className="mt-0.5">{status.message || 'Your registration is submitted and pending admin approval.'}</p>
@@ -38,8 +38,8 @@ const StatusAlert: React.FC<StatusAlertProps> = ({ status }) => {
       <div className="w-full mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-start gap-3 text-xs">
         <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-rose-400" />
         <div>
-          <p className="font-bold text-sm">Account Rejected</p>
-          <p className="mt-0.5">{status.message || 'Account application was rejected by administrator.'}</p>
+          <p className="font-bold text-sm">Registration Rejected</p>
+          <p className="mt-0.5">{status.message || 'Your registration request was rejected by an administrator.'}</p>
         </div>
       </div>
     );
@@ -84,9 +84,6 @@ const LoginForm: React.FC<LoginFormProps> = ({ onAuthenticated, setStatus }) => 
     setLoading(true);
 
     if (!isSupabaseConfigured) {
-      // Production security: Emergency PIN and automatic auth bypass are disabled.
-      // DEMO NOTE: To re-link local demo mode without Supabase, manually call:
-      // sessionStorage.setItem('denter_admin_auth', 'true'); onAuthenticated();
       setStatus({
         type: 'error',
         message: 'Production authentication requires configured Supabase credentials (VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY).',
@@ -143,7 +140,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onAuthenticated, setStatus }) => 
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="delegate@denter.edu"
-          className="w-full py-2.5 px-3.5 bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl text-sm text-[var(--text-primary)] focus:outline-none focus:border-amber-500 transition-colors"
+          className="w-full py-2.5 px-3.5 bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl text-sm text-[var(--text-primary)] focus:outline-none focus:border-sky-aqua-500 transition-colors"
         />
       </div>
 
@@ -158,14 +155,14 @@ const LoginForm: React.FC<LoginFormProps> = ({ onAuthenticated, setStatus }) => 
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"
-          className="w-full py-2.5 px-3.5 bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl text-sm text-[var(--text-primary)] focus:outline-none focus:border-amber-500 transition-colors"
+          className="w-full py-2.5 px-3.5 bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl text-sm text-[var(--text-primary)] focus:outline-none focus:border-sky-aqua-500 transition-colors"
         />
       </div>
 
       <button
         type="submit"
         disabled={loading || !email || !password}
-        className="w-full py-3 px-4 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm rounded-xl transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full py-3 px-4 bg-sky-aqua-500 hover:bg-sky-aqua-600 text-black font-semibold text-sm rounded-xl transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-sky-aqua-500 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? 'Authenticating...' : 'Sign In'}
       </button>
@@ -237,7 +234,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ setStatus }) => {
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           placeholder="Dr. Jane Doe"
-          className="w-full py-2.5 px-3.5 bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl text-sm text-[var(--text-primary)] focus:outline-none focus:border-amber-500 transition-colors"
+          className="w-full py-2.5 px-3.5 bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl text-sm text-[var(--text-primary)] focus:outline-none focus:border-sky-aqua-500 transition-colors"
         />
       </div>
 
@@ -252,7 +249,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ setStatus }) => {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="delegate@denter.edu"
-          className="w-full py-2.5 px-3.5 bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl text-sm text-[var(--text-primary)] focus:outline-none focus:border-amber-500 transition-colors"
+          className="w-full py-2.5 px-3.5 bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl text-sm text-[var(--text-primary)] focus:outline-none focus:border-sky-aqua-500 transition-colors"
         />
       </div>
 
@@ -267,14 +264,14 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ setStatus }) => {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="••••••••"
-          className="w-full py-2.5 px-3.5 bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl text-sm text-[var(--text-primary)] focus:outline-none focus:border-amber-500 transition-colors"
+          className="w-full py-2.5 px-3.5 bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl text-sm text-[var(--text-primary)] focus:outline-none focus:border-sky-aqua-500 transition-colors"
         />
       </div>
 
       <button
         type="submit"
         disabled={loading || !email || !password || !fullName}
-        className="w-full py-3 px-4 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm rounded-xl transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full py-3 px-4 bg-sky-aqua-500 hover:bg-sky-aqua-600 text-black font-semibold text-sm rounded-xl transition-colors shadow-md focus:outline-none focus:ring-2 focus:ring-sky-aqua-500 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? 'Submitting...' : 'Register Delegate'}
       </button>
@@ -300,7 +297,7 @@ export const PinGate: React.FC<PinGateProps> = ({ onAuthenticated }) => {
           <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
             Denter
           </h1>
-          <span className="glass-pill px-2.5 py-0.5 text-xs font-bold text-amber-500 uppercase tracking-wider font-mono border-amber-500/20">
+          <span className="glass-pill px-2.5 py-0.5 text-xs font-bold text-sky-aqua-400 uppercase tracking-wider font-mono border-sky-aqua-500/20">
             Admin Suite
           </span>
         </div>
@@ -312,7 +309,7 @@ export const PinGate: React.FC<PinGateProps> = ({ onAuthenticated }) => {
             onClick={() => switchTab('login')}
             className={`flex-1 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
               tab === 'login'
-                ? 'bg-amber-500 text-white font-semibold shadow-md'
+                ? 'bg-sky-aqua-500 text-black font-semibold shadow-md'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -324,7 +321,7 @@ export const PinGate: React.FC<PinGateProps> = ({ onAuthenticated }) => {
             onClick={() => switchTab('register')}
             className={`flex-1 py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
               tab === 'register'
-                ? 'bg-amber-500 text-white font-semibold shadow-md'
+                ? 'bg-sky-aqua-500 text-black font-semibold shadow-md'
                 : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >

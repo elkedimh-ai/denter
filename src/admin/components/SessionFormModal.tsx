@@ -83,7 +83,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
   }, [isOpen]);
 
   const inputClass = (field: string) => 
-    `w-full bg-[var(--bg-card)] border ${errors[field] ? 'border-red-500' : 'border-[var(--bg-glass-border)]'} rounded-xl px-4 py-2 text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-amber-500 transition-all`;
+    `w-full bg-[var(--bg-card)] border ${errors[field] ? 'border-red-500' : 'border-[var(--bg-glass-border)]'} rounded-xl px-4 py-2 text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-sky-aqua-500 transition-all`;
 
   return (
     <dialog 
@@ -91,11 +91,14 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
       aria-labelledby="session-modal-title"
       className="backdrop:bg-black/60 backdrop:backdrop-blur-sm bg-transparent w-full max-w-2xl m-auto p-4 rounded-2xl"
       onCancel={onClose}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onClose();
+      }}
     >
       <div className="bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="flex items-center justify-between p-6 border-b border-[var(--bg-glass-border)]">
+        <div className="p-6 border-b border-[var(--bg-glass-border)] flex items-center justify-between bg-[var(--bg-card)]">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-amber-500/10 text-amber-500 rounded-lg">
+            <div className="p-2 bg-sky-aqua-500/10 text-sky-aqua-400 rounded-lg">
               <Calendar size={20} />
             </div>
             <h2 id="session-modal-title" className="text-xl font-semibold text-[var(--text-primary)] font-sans">
@@ -244,7 +247,7 @@ export const SessionFormModal: React.FC<SessionFormModalProps> = ({
             type="submit"
             form="session-form"
             disabled={isSubmitting}
-            className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-colors disabled:opacity-50 active:scale-95 flex items-center gap-2"
+            className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-sky-aqua-500 text-black hover:bg-sky-aqua-400 transition-colors disabled:opacity-50 active:scale-95 flex items-center gap-2"
           >
             {isSubmitting ? (
               <>

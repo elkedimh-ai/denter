@@ -6,7 +6,7 @@ export const MOCK_GROUPS: Group[] = [
   { id: 'group-b', name: 'Group B' },
   { id: 'group-c', name: 'Group C' },
   { id: 'group-d', name: 'Group D' },
-  { id: 'group-promo', name: 'Whole Promotion (All Groups)' },
+  { id: 'group-promo', name: 'All Groups' },
 ];
 
 export const MOCK_LOCATIONS: LocationItem[] = [

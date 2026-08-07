@@ -80,7 +80,7 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
   if (!session) {
     return (
       <div className="w-full max-w-6xl mx-auto px-3.5 py-4">
-        <div className="glass-card p-6 text-center border-dashed border-amber-500/20">
+        <div className="glass-card p-6 text-center border-dashed border-sky-aqua-500/20">
           <Sparkles className="w-6 h-6 text-amber-adaptive mx-auto mb-2 opacity-50" />
           <h3 className="text-base font-bold text-[var(--text-primary)]">No Upcoming Sessions</h3>
           <p className="text-xs text-[var(--text-muted)] mt-1">There are no more scheduled sessions for your group today.</p>
@@ -95,17 +95,17 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
   const locationName = getLocationName(session);
 
   return (
-    <section className="w-full max-w-6xl mx-auto px-3.5 py-2.5 sm:py-4">
+    <section className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6">
       
       {/* Section Header */}
-      <div className="flex items-center justify-between mb-2">
+      <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between mb-3 sm:mb-4">
         <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
+          <span className="w-2 h-2 rounded-full bg-sky-aqua-500 animate-ping"></span>
           <h2 className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-amber-adaptive font-extrabold">
             Next Session for {groupLabel}
           </h2>
         </div>
-        <span className="text-[11px] sm:text-xs font-mono text-[var(--text-muted)]">
+        <span className="text-[11px] sm:text-xs font-mono text-[var(--text-muted)] pl-3.5 sm:pl-0">
           {session.dayLabel} • {session.startTime} - {session.endTime}
         </span>
       </div>
@@ -114,6 +114,7 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
       <div
         role="button"
         tabIndex={0}
+        aria-label={`View details for next upcoming session: ${session.title}, ${session.typeLabel || style.label} from ${session.startTime} to ${session.endTime} at ${locationName}`}
         onClick={() => onSelectSession(session)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -121,7 +122,7 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
             onSelectSession(session);
           }
         }}
-        className={`group relative overflow-hidden glass-card p-4 sm:p-6 cursor-pointer transition-transform duration-300 ${style.glowClass} hover:scale-[1.005] active:scale-[0.99]`}
+        className={`group relative overflow-hidden glass-card p-5 sm:p-7 cursor-pointer transition-transform duration-300 ${style.glowClass} hover:scale-[1.005] active:scale-[0.99]`}
       >
         {/* Ambient Glow */}
         <div 
@@ -155,7 +156,7 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
             </div>
 
             {/* Title */}
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[var(--text-primary)] tracking-tight group-hover:text-amber-500 transition-colors leading-snug">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[var(--text-primary)] tracking-tight group-hover:text-sky-aqua-400 transition-colors leading-snug">
               {session.title}
             </h1>
 

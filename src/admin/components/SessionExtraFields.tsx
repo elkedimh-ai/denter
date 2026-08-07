@@ -139,7 +139,7 @@ export const SessionExtraFields: React.FC<SessionExtraFieldsProps> = ({
             onChange={(e) => onChangeHero(e.target.checked)}
             className="sr-only"
           />
-          <div className={`w-10 h-5 rounded-full transition-colors flex items-center px-1 ${isHero ? 'bg-amber-500' : 'bg-[var(--bg-card)] border border-[var(--bg-glass-border)]'}`}>
+          <div className={`w-10 h-5 rounded-full transition-colors flex items-center px-1 ${isHero ? 'bg-sky-aqua-500' : 'bg-[var(--bg-card)] border border-[var(--bg-glass-border)]'}`}>
             <div className={`w-3 h-3 rounded-full bg-white transition-transform ${isHero ? 'translate-x-5' : 'translate-x-0'}`} />
           </div>
           <span className="text-sm font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">Hero Session</span>

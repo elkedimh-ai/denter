@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { X, Check, Users, ShieldAlert } from 'lucide-react';
-import { MOCK_GROUPS } from '../data/mockSchedule';
 import { Group } from '../types/schedule';
 
 export interface GroupSelectorModalProps {
@@ -18,26 +17,31 @@ export default function GroupSelectorModal({
   onSelectGroup,
   groups,
 }: GroupSelectorModalProps) {
-  // Body scroll lock
+  // Body scroll lock and Escape key listener
   useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
     if (isOpen) {
       document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleKeyDown);
     } else {
       document.body.style.overflow = '';
     }
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
-  const actualGroups = (groups && groups.length > 0 ? groups : MOCK_GROUPS).filter(
+  const actualGroups = (groups || []).filter(
     (g) => g.id !== 'group-promo' && g.id !== 'all-groups'
   );
 
   const optionsList: Group[] = [
-    { id: 'all-groups', name: 'Whole Promotion (All Groups)' },
+    { id: 'all-groups', name: 'All Groups' },
     ...actualGroups,
   ];
 
@@ -68,7 +72,7 @@ export default function GroupSelectorModal({
 
         {/* Modal Header */}
         <div className="flex items-center gap-3 mb-4">
-          <div className="p-2.5 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30">
+          <div className="p-2.5 rounded-xl bg-sky-aqua-500/15 text-sky-aqua-400 border border-sky-aqua-500/30">
             <Users className="w-5 h-5" />
           </div>
           <div>
@@ -107,15 +111,15 @@ export default function GroupSelectorModal({
                 }}
                 className={`p-3 rounded-xl border flex items-center justify-between cursor-pointer transition-colors duration-200 ${
                   isSelected
-                    ? 'bg-amber-500/15 border-amber-500/50 text-amber-400 shadow-md shadow-amber-500/5'
-                    : 'bg-[var(--bg-primary)] border-[var(--bg-glass-border)] hover:border-amber-500/30 text-[var(--text-primary)]'
+                    ? 'bg-sky-aqua-500/15 border-sky-aqua-500/50 text-sky-aqua-400 shadow-md shadow-sky-aqua-500/5'
+                    : 'bg-[var(--bg-primary)] border-[var(--bg-glass-border)] hover:border-sky-aqua-500/30 text-[var(--text-primary)]'
                 }`}
               >
                 <div>
                   <div className="font-bold text-xs sm:text-sm flex items-center gap-2">
                     <span>{grp.name}</span>
                     {isSelected && (
-                      <span className="text-[9px] bg-amber-500 text-black px-2 py-0.2 rounded-full font-mono font-extrabold">
+                      <span className="text-[9px] bg-sky-aqua-500 text-black px-2 py-0.2 rounded-full font-mono font-extrabold">
                         ACTIVE
                       </span>
                     )}
@@ -123,7 +127,7 @@ export default function GroupSelectorModal({
                 </div>
 
                 <div className={`w-5 h-5 rounded-full border flex items-center justify-center ${
-                  isSelected ? 'border-amber-500 bg-amber-500 text-black' : 'border-[var(--bg-glass-border)] text-transparent'
+                  isSelected ? 'border-sky-aqua-500 bg-sky-aqua-500 text-black' : 'border-[var(--bg-glass-border)] text-transparent'
                 }`}>
                   <Check className="w-3 h-3 stroke-[3]" />
                 </div>
@@ -134,7 +138,7 @@ export default function GroupSelectorModal({
 
         {/* Footer info */}
         <div className="p-2.5 rounded-xl bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] text-[11px] text-[var(--text-muted)] flex items-start gap-2">
-          <ShieldAlert className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+          <ShieldAlert className="w-4 h-4 text-sky-aqua-400 flex-shrink-0 mt-0.5" />
           <span>Saved locally on your device. Change group anytime from the header.</span>
         </div>
 

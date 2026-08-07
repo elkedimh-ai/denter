@@ -1,42 +1,69 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap');
 @import "tailwindcss";
 
+@theme {
+  --color-sky-aqua-50: #e6f7fe;
+  --color-sky-aqua-100: #cef0fd;
+  --color-sky-aqua-200: #9de1fb;
+  --color-sky-aqua-300: #6bd1fa;
+  --color-sky-aqua-400: #3ac2f8;
+  --color-sky-aqua-500: #09b3f6;
+  --color-sky-aqua-600: #078fc5;
+  --color-sky-aqua-700: #056b94;
+  --color-sky-aqua-800: #044862;
+  --color-sky-aqua-900: #022431;
+  --color-sky-aqua-950: #011922;
+}
+
 @layer base {
   :root {
-    /* Color Palette - Streaming Wall Dark Theme */
-    --bg-primary: #07070b;
-    --bg-secondary: #0f0f17;
-    --bg-card: #141420;
-    --bg-card-hover: #1b1b2a;
-    --bg-glass: rgba(20, 20, 32, 0.85);
-    --bg-glass-border: rgba(255, 255, 255, 0.08);
+    /* Sky Aqua Palette Definition */
+    --color-sky-aqua-50: #e6f7fe;
+    --color-sky-aqua-100: #cef0fd;
+    --color-sky-aqua-200: #9de1fb;
+    --color-sky-aqua-300: #6bd1fa;
+    --color-sky-aqua-400: #3ac2f8;
+    --color-sky-aqua-500: #09b3f6;
+    --color-sky-aqua-600: #078fc5;
+    --color-sky-aqua-700: #056b94;
+    --color-sky-aqua-800: #044862;
+    --color-sky-aqua-900: #022431;
+    --color-sky-aqua-950: #011922;
 
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    /* Color Palette - Sky Aqua Dark Theme */
+    --bg-primary: #011922;
+    --bg-secondary: #022431;
+    --bg-card: #044862;
+    --bg-card-hover: #056b94;
+    --bg-glass: rgba(2, 36, 49, 0.85);
+    --bg-glass-border: rgba(157, 225, 251, 0.15);
 
-    /* Dark Theme Pill Tokens */
-    --pill-lecture-text: #fbbf24;
-    --pill-lecture-bg: rgba(245, 158, 11, 0.15);
-    --pill-lecture-border: rgba(245, 158, 11, 0.35);
+    --text-primary: #e6f7fe;
+    --text-secondary: #9de1fb;
+    --text-muted: #6bd1fa;
 
-    --pill-td-text: #2dd4bf;
-    --pill-td-bg: rgba(20, 184, 166, 0.15);
-    --pill-td-border: rgba(20, 184, 166, 0.35);
+    /* Dark Theme Pill Tokens (High Contrast WCAG AA/AAA) */
+    --pill-lecture-text: #fde047;
+    --pill-lecture-bg: rgba(245, 158, 11, 0.18);
+    --pill-lecture-border: rgba(245, 158, 11, 0.4);
 
-    --pill-tp-text: #c084fc;
-    --pill-tp-bg: rgba(139, 92, 246, 0.15);
-    --pill-tp-border: rgba(139, 92, 246, 0.35);
+    --pill-td-text: #5eead4;
+    --pill-td-bg: rgba(20, 184, 166, 0.18);
+    --pill-td-border: rgba(20, 184, 166, 0.4);
 
-    --pill-exam-text: #f87171;
-    --pill-exam-bg: rgba(239, 68, 68, 0.18);
-    --pill-exam-border: rgba(239, 68, 68, 0.4);
+    --pill-tp-text: #e9d5ff;
+    --pill-tp-bg: rgba(139, 92, 246, 0.2);
+    --pill-tp-border: rgba(167, 139, 250, 0.45);
 
-    --pill-group-text: #a5b4fc;
-    --pill-group-bg: rgba(99, 102, 241, 0.18);
-    --pill-group-border: rgba(99, 102, 241, 0.35);
+    --pill-exam-text: #fca5a5;
+    --pill-exam-bg: rgba(239, 68, 68, 0.22);
+    --pill-exam-border: rgba(248, 113, 113, 0.45);
 
-    --text-brand-amber: #fbbf24;
+    --pill-group-text: #c7d2fe;
+    --pill-group-bg: rgba(99, 102, 241, 0.2);
+    --pill-group-border: rgba(129, 140, 248, 0.4);
+
+    --text-brand-amber: #3ac2f8;
     --text-brand-teal: #2dd4bf;
 
     /* Session Type Accent Tokens */
@@ -49,21 +76,21 @@
     --font-mono: 'JetBrains Mono', monospace;
 
     /* Shadows & Elevation */
-    --shadow-card: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    --shadow-card: 0 10px 30px -10px rgba(1, 25, 34, 0.6);
   }
 
   [data-theme='light'] {
-    /* Light Theme Pill Tokens (High Contrast WCAG 4.5:1+ on Light Backgrounds) */
-    --bg-primary: #f1f5f9;
-    --bg-secondary: #e2e8f0;
+    /* Light Theme Tokens (Sky Aqua Light Theme) */
+    --bg-primary: #e6f7fe;
+    --bg-secondary: #cef0fd;
     --bg-card: #ffffff;
-    --bg-card-hover: #f8fafc;
+    --bg-card-hover: #f0fafe;
     --bg-glass: rgba(255, 255, 255, 0.92);
-    --bg-glass-border: rgba(15, 23, 42, 0.12);
+    --bg-glass-border: rgba(5, 107, 148, 0.15);
 
-    --text-primary: #0f172a;
-    --text-secondary: #334155;
-    --text-muted: #475569;
+    --text-primary: #011922;
+    --text-secondary: #044862;
+    --text-muted: #056b94;
 
     --pill-lecture-text: #92400e; /* High Contrast Amber-800 */
     --pill-lecture-bg: rgba(245, 158, 11, 0.18);
@@ -85,10 +112,10 @@
     --pill-group-bg: rgba(99, 102, 241, 0.18);
     --pill-group-border: rgba(55, 48, 163, 0.4);
 
-    --text-brand-amber: #b45309;
+    --text-brand-amber: #078fc5;
     --text-brand-teal: #0f766e;
 
-    --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+    --shadow-card: 0 10px 25px -5px rgba(5, 107, 148, 0.12);
   }
 
   body {
@@ -113,11 +140,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.2);
+  background: var(--bg-glass-border);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.4);
+  background: rgba(157, 225, 251, 0.35);
 }
 
 .no-scrollbar::-webkit-scrollbar {

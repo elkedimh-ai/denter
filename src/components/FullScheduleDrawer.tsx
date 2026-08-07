@@ -24,17 +24,22 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('all');
 
-  // Body scroll lock
+  // Body scroll lock and Escape key listener
   useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
     if (isOpen) {
       document.body.style.overflow = 'hidden';
+      window.addEventListener('keydown', handleKeyDown);
     } else {
       document.body.style.overflow = '';
     }
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -100,7 +105,7 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
               placeholder="Search module, professor, or room..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:border-amber-500/50 transition-colors"
+              className="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[var(--bg-primary)] border border-[var(--bg-glass-border)] text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-sky-aqua-500 focus:border-sky-aqua-500 transition-colors"
             />
           </div>
 
@@ -112,7 +117,7 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
                 onClick={() => setSelectedType(type)}
                 className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
                   selectedType === type
-                    ? 'bg-amber-500 text-black font-bold'
+                    ? 'bg-sky-aqua-500 text-black font-bold'
                     : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--bg-glass-border)]'
                 }`}
               >
@@ -139,6 +144,7 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
                   key={sess.id}
                   role="button"
                   tabIndex={0}
+                  aria-label={`View details for ${sess.title}, ${sess.typeLabel} on ${sess.dayLabel} from ${sess.startTime} to ${sess.endTime} at ${locName}`}
                   onClick={() => {
                     onSelectSession(sess);
                     onClose();
@@ -150,7 +156,7 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
                       onClose();
                     }
                   }}
-                  className="glass-card p-3.5 hover:border-amber-500/40 cursor-pointer transition-colors duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 group"
+                  className="glass-card p-3.5 hover:border-sky-aqua-500/40 cursor-pointer transition-colors duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 group"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -167,7 +173,7 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
                       <span className="text-[11px] font-mono text-[var(--text-muted)]">{sess.dayLabel}</span>
                     </div>
 
-                    <h3 className="text-xs sm:text-sm font-bold text-[var(--text-primary)] group-hover:text-amber-500 transition-colors">
+                    <h3 className="text-xs sm:text-sm font-bold text-[var(--text-primary)] group-hover:text-sky-aqua-400 transition-colors">
                       {sess.title}
                     </h3>
 

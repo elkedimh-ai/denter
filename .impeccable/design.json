@@ -1,29 +1,34 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-08-04T13:31:45Z",
+  "generatedAt": "2026-08-06T14:35:00Z",
   "title": "Design System: Denter",
   "extensions": {
     "colorMeta": {
-      "primary": { "role": "primary", "displayName": "Lecture Amber", "canonical": "#f59e0b", "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fef3c7"] },
+      "primary": { "role": "primary", "displayName": "Sky Aqua Accent", "canonical": "#09b3f6", "tonalRamp": ["#011922", "#022431", "#044862", "#056b94", "#078fc5", "#09b3f6", "#3ac2f8", "#e6f7fe"] },
+      "primary-dark": { "role": "neutral", "displayName": "Deep Sky Aqua Dark", "canonical": "#011922", "tonalRamp": ["#011922", "#022431", "#044862", "#056b94", "#078fc5", "#09b3f6", "#9de1fb", "#e6f7fe"] },
+      "lecture-amber": { "role": "accent", "displayName": "Lecture Amber", "canonical": "#f59e0b", "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fbbf24", "#fef3c7"] },
       "td-teal": { "role": "secondary", "displayName": "TD Teal", "canonical": "#14b8a6", "tonalRamp": ["#042f2e", "#115e59", "#0f766e", "#0d9488", "#14b8a6", "#2dd4bf", "#5eead4", "#ccfbf1"] },
       "tp-violet": { "role": "tertiary", "displayName": "TP Violet", "canonical": "#8b5cf6", "tonalRamp": ["#2e1065", "#4c1d95", "#5b21b6", "#6d28d9", "#7c3aed", "#8b5cf6", "#a78bfa", "#f3e8ff"] },
       "exam-red": { "role": "error", "displayName": "Exam Red", "canonical": "#ef4444", "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#f87171", "#fee2e2"] },
-      "group-indigo": { "role": "accent", "displayName": "Group Indigo", "canonical": "#6366f1", "tonalRamp": ["#1e1b4b", "#312e81", "#3730a3", "#4338ca", "#4f46e5", "#6366f1", "#818cf8", "#e0e7ff"] },
-      "primary-dark": { "role": "neutral", "displayName": "Streaming Primary Dark", "canonical": "#07070b", "tonalRamp": ["#07070b", "#0f0f17", "#141420", "#1b1b2a", "#334155", "#64748b", "#94a3b8", "#f8fafc"] }
+      "group-indigo": { "role": "accent", "displayName": "Group Indigo", "canonical": "#6366f1", "tonalRamp": ["#1e1b4b", "#312e81", "#3730a3", "#4338ca", "#4f46e5", "#6366f1", "#818cf8", "#e0e7ff"] }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display Monospace", "purpose": "Session start times and numerical indicators" },
-      "headline": { "displayName": "Headline Sans", "purpose": "Module titles and section headers" },
-      "body": { "displayName": "Body Sans", "purpose": "Descriptions and meta content" },
-      "label": { "displayName": "Label Monospace", "purpose": "Session badges, group badges, and countdown timer" }
+      "display": { "displayName": "Display", "purpose": "Large session time numerals." },
+      "headline": { "displayName": "Headline", "purpose": "Module titles and modal section headers." },
+      "title": { "displayName": "Title", "purpose": "Card titles and search input text." },
+      "body": { "displayName": "Body", "purpose": "Session descriptions and professor metadata." },
+      "label": { "displayName": "Label", "purpose": "Session type badges, group badges, and countdown pills." }
     },
     "shadows": [
-      { "name": "shadow-card", "value": "0 10px 30px -10px rgba(0, 0, 0, 0.5)", "purpose": "Elevated card surface depth." },
-      { "name": "glow-lecture", "value": "0 0 35px -5px rgba(245, 158, 11, 0.25)", "purpose": "Lecture type ambient glow." },
-      { "name": "glow-exam", "value": "0 0 40px 0px rgba(239, 68, 68, 0.35)", "purpose": "Exam type high-priority glow." }
+      { "name": "shadow-card", "value": "0 10px 30px -10px rgba(1, 25, 34, 0.6)", "purpose": "Standard elevation at rest for session cards and modals." },
+      { "name": "glow-lecture", "value": "0 0 35px -5px rgba(245, 158, 11, 0.25)", "purpose": "Ambient glow border for lectures." },
+      { "name": "glow-td", "value": "0 0 35px -5px rgba(20, 184, 166, 0.25)", "purpose": "Ambient glow border for directed work sessions." },
+      { "name": "glow-tp", "value": "0 0 35px -5px rgba(139, 92, 246, 0.25)", "purpose": "Ambient glow border for lab practical sessions." },
+      { "name": "glow-exam", "value": "0 0 40px 0px rgba(239, 68, 68, 0.35)", "purpose": "Intense glow boundary for exams." },
+      { "name": "glass-pill-shadow", "value": "0 8px 32px 0 rgba(0, 0, 0, 0.2)", "purpose": "Floating glass pill navigation shadow." }
     ],
     "motion": [
-      { "name": "ease-confident", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Natural deceleration for modals, drawer entrances, and exit transitions." }
+      { "name": "ease-out-smooth", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Default easing for modal animations, scale transitions, and slide choreography." }
     ],
     "breakpoints": [
       { "name": "sm", "value": "640px" },
@@ -36,50 +41,112 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Main action button used for calendar exports and high-priority triggers.",
-      "html": "<button class=\"ds-btn-primary\">ADD TO CALENDAR</button>",
-      "css": ".ds-btn-primary { background: #f59e0b; color: #000000; padding: 10px 20px; font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 12px; border-radius: 12px; border: none; cursor: pointer; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3); } .ds-btn-primary:hover { background: #fbbf24; transform: translateY(-1px); }"
+      "description": "Primary action trigger button used across admin forms and schedule controls.",
+      "html": "<button class=\"ds-btn-primary\">SAVE CHANGES</button>",
+      "css": ".ds-btn-primary { background: #09b3f6; color: #000000; padding: 10px 20px; font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 12px; border-radius: 12px; border: none; cursor: pointer; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 4px 14px rgba(9, 179, 246, 0.3); } .ds-btn-primary:hover { background: #3ac2f8; transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 2px solid #09b3f6; outline-offset: 2px; }"
     },
     {
-      "name": "Lecture Badge Pill",
+      "name": "Lecture Pill Badge",
       "kind": "chip",
-      "refersTo": "badge-type",
-      "description": "Type indicator badge for lectures / Cours.",
-      "html": "<span class=\"ds-pill-lecture\">COURS / AMPHI</span>",
+      "refersTo": "pill-lecture",
+      "description": "Type indicator badge for lecture (Cours) sessions.",
+      "html": "<span class=\"ds-pill-lecture\">COURS</span>",
       "css": ".ds-pill-lecture { background: rgba(245, 158, 11, 0.18); color: var(--pill-lecture-text, #fbbf24); border: 1px solid rgba(245, 158, 11, 0.4); padding: 2px 10px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; border-radius: 9999px; letter-spacing: 0.05em; }"
     },
     {
-      "name": "Group Target Badge",
+      "name": "TD Pill Badge",
       "kind": "chip",
-      "refersTo": "badge-group",
-      "description": "Group allocation badge displayed on schedule cards.",
-      "html": "<span class=\"ds-pill-group\">GROUP B</span>",
-      "css": ".ds-pill-group { background: rgba(99, 102, 241, 0.18); color: var(--pill-group-text, #a5b4fc); border: 1px solid rgba(99, 102, 241, 0.4); padding: 2px 10px; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; text-transform: uppercase; border-radius: 9999px; }"
+      "refersTo": "pill-td",
+      "description": "Type indicator badge for directed work (TD) sessions.",
+      "html": "<span class=\"ds-pill-td\">TD</span>",
+      "css": ".ds-pill-td { background: rgba(20, 184, 166, 0.18); color: var(--pill-td-text, #5eead4); border: 1px solid rgba(20, 184, 166, 0.4); padding: 2px 10px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; border-radius: 9999px; letter-spacing: 0.05em; }"
+    },
+    {
+      "name": "TP Pill Badge",
+      "kind": "chip",
+      "refersTo": "pill-tp",
+      "description": "Type indicator badge for practical lab (TP) sessions.",
+      "html": "<span class=\"ds-pill-tp\">TP</span>",
+      "css": ".ds-pill-tp { background: rgba(139, 92, 246, 0.2); color: var(--pill-tp-text, #e9d5ff); border: 1px solid rgba(167, 139, 250, 0.45); padding: 2px 10px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; border-radius: 9999px; letter-spacing: 0.05em; }"
+    },
+    {
+      "name": "Exam Pill Badge",
+      "kind": "chip",
+      "refersTo": "pill-exam",
+      "description": "High-priority type indicator badge for exams.",
+      "html": "<span class=\"ds-pill-exam\">EXAM</span>",
+      "css": ".ds-pill-exam { background: rgba(239, 68, 68, 0.22); color: var(--pill-exam-text, #fca5a5); border: 1px solid rgba(248, 113, 113, 0.45); padding: 2px 10px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 800; text-transform: uppercase; border-radius: 9999px; letter-spacing: 0.05em; }"
+    },
+    {
+      "name": "Group Pill Badge",
+      "kind": "chip",
+      "refersTo": "pill-group",
+      "description": "Group allocation badge showing student group assignment.",
+      "html": "<span class=\"ds-pill-group\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg> GROUP A</span>",
+      "css": ".ds-pill-group { display: inline-flex; align-items: center; gap: 4px; background: rgba(99, 102, 241, 0.2); color: var(--pill-group-text, #c7d2fe); border: 1px solid rgba(129, 140, 248, 0.4); padding: 2px 10px; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; text-transform: uppercase; border-radius: 9999px; }"
+    },
+    {
+      "name": "Glass Card",
+      "kind": "card",
+      "refersTo": "glass-card",
+      "description": "Standard elevated glass container used for session cards, modals, and content panels.",
+      "html": "<div class=\"ds-glass-card\"><h3 class=\"ds-card-title\">Fixed Prosthodontics Lab</h3><p class=\"ds-card-meta\">Dr. M. Khelil · Lab Room TP 3</p></div>",
+      "css": ".ds-glass-card { background: var(--bg-card, #044862); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--bg-glass-border, rgba(157, 225, 251, 0.15)); border-radius: 20px; box-shadow: 0 10px 30px -10px rgba(1, 25, 34, 0.6); padding: 20px; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease; } .ds-glass-card:hover { border-color: rgba(9, 179, 246, 0.4); } .ds-card-title { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 14px; color: var(--text-primary, #e6f7fe); margin: 0 0 4px; } .ds-card-meta { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; color: var(--text-muted, #6bd1fa); margin: 0; }"
+    },
+    {
+      "name": "Schedule View Toggle",
+      "kind": "nav",
+      "refersTo": "schedule-view-toggle",
+      "description": "Segmented pill control for switching between daily and monthly calendar views.",
+      "html": "<div class=\"ds-view-toggle\"><button class=\"ds-toggle-tab ds-toggle-active\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" ry=\"2\"/><line x1=\"16\" x2=\"16\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"2\" y2=\"6\"/><line x1=\"3\" x2=\"21\" y1=\"10\" y2=\"10\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/></svg> Daily</button><button class=\"ds-toggle-tab\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" ry=\"2\"/><line x1=\"16\" x2=\"16\" y1=\"2\" y2=\"6\"/><line x1=\"8\" x2=\"8\" y1=\"2\" y2=\"6\"/><line x1=\"3\" x2=\"21\" y1=\"10\" y2=\"10\"/></svg> Monthly</button></div>",
+      "css": ".ds-view-toggle { display: inline-flex; padding: 4px; background: var(--bg-card, #044862); border-radius: 9999px; border: 1px solid var(--bg-glass-border, rgba(157, 225, 251, 0.15)); } .ds-toggle-tab { display: flex; align-items: center; gap: 8px; padding: 6px 16px; border-radius: 9999px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; font-weight: 600; border: none; cursor: pointer; background: transparent; color: var(--text-secondary, #9de1fb); transition: all 0.2s ease; } .ds-toggle-tab:hover { color: var(--text-primary, #e6f7fe); } .ds-toggle-active { background: #09b3f6; color: #000000; } .ds-toggle-tab svg { width: 16px; height: 16px; }"
+    },
+    {
+      "name": "Calendar Day Cell",
+      "kind": "custom",
+      "refersTo": "calendar-day-cell",
+      "description": "Monthly grid cell showing day number and session-type colored dots.",
+      "html": "<button class=\"ds-day-cell\"><span class=\"ds-day-num\">14</span><div class=\"ds-day-dots\"><span class=\"ds-dot ds-dot-amber\"></span><span class=\"ds-dot ds-dot-teal\"></span><span class=\"ds-dot ds-dot-violet\"></span></div></button>",
+      "css": ".ds-day-cell { min-height: 52px; display: flex; flex-direction: column; align-items: center; padding: 8px 4px 4px; background: var(--bg-card, #044862); border: 1px solid var(--bg-glass-border, rgba(157, 225, 251, 0.15)); border-radius: 8px; cursor: pointer; transition: background 0.2s ease; } .ds-day-cell:hover { background: var(--bg-card-hover, #056b94); } .ds-day-num { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 600; color: var(--text-primary, #e6f7fe); } .ds-day-dots { display: flex; gap: 2px; justify-content: center; margin-top: 4px; } .ds-dot { width: 6px; height: 6px; border-radius: 9999px; } .ds-dot-amber { background: #f59e0b; } .ds-dot-teal { background: #14b8a6; } .ds-dot-violet { background: #8b5cf6; } .ds-dot-red { background: #ef4444; }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Glass-styled search input used in schedule filter toolbar.",
+      "html": "<div class=\"ds-search-wrap\"><svg class=\"ds-search-icon\" xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-search-input\" type=\"text\" placeholder=\"Search sessions...\" /></div>",
+      "css": ".ds-search-wrap { position: relative; } .ds-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted, #6bd1fa); } .ds-search-input { width: 100%; background: var(--bg-card, #044862); border: 1px solid var(--bg-glass-border, rgba(157, 225, 251, 0.15)); border-radius: 12px; padding: 8px 16px 8px 36px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14px; color: var(--text-primary, #e6f7fe); transition: border-color 0.2s ease; } .ds-search-input::placeholder { color: var(--text-muted, #6bd1fa); } .ds-search-input:focus { outline: none; border-color: rgba(9, 179, 246, 0.5); }"
     }
   ],
   "narrative": {
-    "northStar": "The Streaming Wall",
-    "overview": "Denter is built as an interactive, real-time schedule orchestrator for dental school promotion sessions. Inspired by modern high-density streaming dashboards, it presents upcoming lectures, labs, and exams with clear type-specific visual glows and immediate group-based priority sorting.",
+    "northStar": "The Sky Aqua Wall",
+    "overview": "Denter is built as an interactive, real-time schedule orchestrator for dental school promotion sessions. Inspired by modern high-density streaming dashboards, it presents upcoming lectures (Cours), labs (TDs/TPs), and exams with clear type-specific visual glows and immediate group-based priority sorting over a deep Sky Aqua canvas.\n\nThe system relies on glassmorphism (backdrop-filter: blur(16px)), distinct session-type accent colors (Amber for Lectures, Teal for TDs, Violet for TPs, Red for Exams), Sky Aqua interactive action accents (#09b3f6), and monospace numerical display times (JetBrains Mono). Theme adaptability ensures high contrast legibility in both dark and light modes.",
     "keyCharacteristics": [
       "Type-specific glow boundaries and badge indicators.",
+      "Sky Aqua interactive action accents and focus indicators (#09b3f6).",
       "Monospace temporal displays (14:30 - 16:00).",
       "Priority sorting driven by the student's selected academic group.",
-      "Smooth motion for overlays, drawers, and notification removal exit sequences."
+      "Smooth motion for overlays, drawers, and notification removal exit sequences.",
+      "Two-mode calendar: daily time-block agenda and monthly dot-grid navigation."
     ],
     "rules": [
-      { "name": "The Type Glow Rule", "body": "Every session card carries an outer glow shadow corresponding exactly to its session type.", "section": "colors" },
+      { "name": "The Type Glow Rule", "body": "Every session card carries an outer glow shadow corresponding exactly to its session type (glow-lecture, glow-td, glow-tp, glow-exam).", "section": "colors" },
       { "name": "The Theme Contrast Rule", "body": "In light mode, pill badge text must shift to deep 700/800 shade tokens to ensure a minimum 4.5:1 WCAG contrast ratio.", "section": "colors" },
-      { "name": "The Glass Depth Rule", "body": "Surfaces use translucent backgrounds (rgba(20, 20, 32, 0.85)) over dark canvas rather than solid flat fills.", "section": "elevation" }
+      { "name": "The Glass Depth Rule", "body": "Surfaces use translucent backgrounds over dark canvas rather than solid flat fills, creating optical depth behind sticky headers and floating bottom navigation.", "section": "elevation" },
+      { "name": "The Modal Focus Rule", "body": "Modal dialogs use centered glass containers with elevated 1px glass borders and high z-index layering.", "section": "elevation" }
     ],
     "dos": [
       "Do format display times using uppercase monospace font (JetBrains Mono).",
       "Do prioritize sessions for the user's selected group to the top of the hero display and carousel stream.",
-      "Do use theme-adaptive pill classes to guarantee high-contrast readability in both dark and light themes."
+      "Do use theme-adaptive pill classes to guarantee high-contrast readability in both dark and light themes.",
+      "Do use DeleteConfirmModal for all destructive admin actions with clear entity name context.",
+      "Do use type glow classes (glow-lecture, glow-td, glow-tp, glow-exam) on session cards instead of side-tab borders."
     ],
     "donts": [
-      "Don't use generic default blue/grey colors for session badges.",
+      "Don't use generic default blue/grey colors for session badges; adhere strictly to the type accent tokens.",
       "Don't perform sudden DOM state removal without exit keyframe choreography.",
-      "Don't add side-tab vertical bar indicators."
+      "Don't add side-tab vertical bar indicators; use soft glass borders and type glows instead.",
+      "Don't perform direct silent deletions in the admin suite without user confirmation."
     ]
   }
 }

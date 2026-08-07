@@ -2,10 +2,21 @@
 name: Denter
 description: Interactive schedule platform for dental school promotion sessions
 colors:
-  primary: "#f59e0b"
-  primary-dark: "#07070b"
-  card-dark: "#141420"
-  glass-border-dark: "rgba(255, 255, 255, 0.08)"
+  primary: "#09b3f6"
+  primary-dark: "#011922"
+  card-dark: "#044862"
+  glass-border-dark: "rgba(157, 225, 251, 0.15)"
+  sky-aqua-50: "#e6f7fe"
+  sky-aqua-100: "#cef0fd"
+  sky-aqua-200: "#9de1fb"
+  sky-aqua-300: "#6bd1fa"
+  sky-aqua-400: "#3ac2f8"
+  sky-aqua-500: "#09b3f6"
+  sky-aqua-600: "#078fc5"
+  sky-aqua-700: "#056b94"
+  sky-aqua-800: "#044862"
+  sky-aqua-900: "#022431"
+  sky-aqua-950: "#011922"
   lecture-amber: "#f59e0b"
   lecture-text-light: "#92400e"
   td-teal: "#14b8a6"
@@ -16,11 +27,11 @@ colors:
   exam-text-light: "#b91c1c"
   group-indigo: "#6366f1"
   group-text-light: "#3730a3"
-  neutral-bg-light: "#f1f5f9"
+  neutral-bg-light: "#e6f7fe"
   neutral-card-light: "#ffffff"
-  text-primary-dark: "#f8fafc"
-  text-secondary-dark: "#94a3b8"
-  text-muted-dark: "#64748b"
+  text-primary-dark: "#e6f7fe"
+  text-secondary-dark: "#9de1fb"
+  text-muted-dark: "#6bd1fa"
 typography:
   display:
     fontFamily: "'JetBrains Mono', monospace"
@@ -56,47 +67,50 @@ spacing:
   xl: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.sky-aqua-500}"
     textColor: "#000000"
     rounded: "{rounded.md}"
     padding: "10px 20px"
   button-primary-hover:
-    backgroundColor: "#fbbf24"
+    backgroundColor: "{colors.sky-aqua-400}"
 ---
 
 # Design System: Denter
 
 ## Overview
 
-**Creative North Star: "The Streaming Wall"**
+**Creative North Star: "The Sky Aqua Wall"**
 
-Denter is built as an interactive, real-time schedule orchestrator for dental school promotion sessions. Inspired by modern high-density streaming dashboards, it presents upcoming lectures (Cours), labs (TDs/TPs), and exams with clear type-specific visual glows and immediate group-based priority sorting.
+Denter is built as an interactive, real-time schedule orchestrator for dental school promotion sessions. Inspired by modern high-density streaming dashboards, it presents upcoming lectures (Cours), labs (TDs/TPs), and exams with clear type-specific visual glows and immediate group-based priority sorting over a deep Sky Aqua canvas.
 
-The system relies on glassmorphism (`backdrop-filter: blur(16px)`), distinct session-type accent colors (Amber for Lectures, Teal for TDs, Violet for TPs, Red for Exams), and monospace numerical display times (`JetBrains Mono`). Theme adaptability ensures high contrast legibility in both dark and light modes.
+The system relies on glassmorphism (`backdrop-filter: blur(16px)`), distinct session-type accent colors (Amber for Lectures, Teal for TDs, Violet for TPs, Red for Exams), Sky Aqua interactive action accents (`#09b3f6`), and monospace numerical display times (`JetBrains Mono`). Theme adaptability ensures high contrast legibility in both dark and light modes.
 
 **Key Characteristics:**
 - Type-specific glow boundaries and badge indicators.
+- Sky Aqua interactive action accents and focus indicators (`#09b3f6`).
 - Monospace temporal displays (`14:30 - 16:00`).
 - Priority sorting driven by the student's selected academic group (Group A, B, C, D, or All Groups).
 - Smooth motion for overlays, drawers, and notification removal exit sequences.
 
 ## Colors
 
-The color system uses dark streaming wall foundations complemented by WCAG-compliant theme adaptive pill text for light mode.
+The color system uses deep Sky Aqua streaming wall foundations (`#011922` / `#022431`) complemented by WCAG-compliant theme adaptive pill text for light mode.
 
 ### Primary
-- **Lecture Amber** (`#f59e0b` / light `#92400e`): Primary brand accent used for lectures (Cours), main action buttons, and countdown timers.
+- **Sky Aqua Accent** (`#09b3f6` / light `#078fc5`): Primary brand action accent used for active buttons, tab selection, focus rings, and priority badges.
+- **Lecture Amber** (`#f59e0b` / dark text `#fde047` / light `#92400e`): Category accent for lectures (Cours) and session countdown badges.
 
 ### Secondary
-- **TD Teal** (`#14b8a6` / light `#0f766e`): Accent for directed work (TDs) and location room metadata.
-- **TP Violet** (`#8b5cf6` / light `#6d28d9`): Accent for practical lab sessions (TPs).
-- **Exam Red** (`#ef4444` / light `#b91c1c`): High-priority accent for exams and urgent alerts.
-- **Group Indigo** (`#6366f1` / light `#3730a3`): Accent for group target allocations and selection overlays.
+- **TD Teal** (`#14b8a6` / dark text `#5eead4` / light `#0f766e`): Accent for directed work (TDs) and location room metadata.
+- **TP Violet** (`#8b5cf6` / dark text `#e9d5ff` / light `#6d28d9`): Accent for practical lab sessions (TPs) with WCAG AAA compliant text contrast.
+- **Exam Red** (`#ef4444` / dark text `#fca5a5` / light `#b91c1c`): High-priority accent for exams and urgent alerts with WCAG AA compliant text contrast.
+- **Group Indigo** (`#6366f1` / dark text `#c7d2fe` / light `#3730a3`): Accent for group target allocations and selection overlays.
 
 ### Neutral
-- **Deep Primary Background** (`#07070b` / light `#f1f5f9`): System-wide background layer.
-- **Glass Card Surface** (`#141420` / light `#ffffff`): Elevated container surface for cards and modals.
-- **Glass Border** (`rgba(255, 255, 255, 0.08)` / light `rgba(15, 23, 42, 0.12)`): Subtle outline for depth definition.
+- **Deep Primary Background** (`#011922` / light `#e6f7fe`): System-wide background layer.
+- **Secondary Surface** (`#022431` / light `#cef0fd`): Container sub-layer and drawer header surface.
+- **Glass Card Surface** (`#044862` / light `#ffffff`): Elevated container surface for cards and modals.
+- **Glass Border** (`rgba(157, 225, 251, 0.15)` / light `rgba(5, 107, 148, 0.15)`): Subtle outline for depth definition.
 
 ### Named Rules
 **The Type Glow Rule.** Every session card carries an outer glow shadow corresponding exactly to its session type (`glow-lecture`, `glow-td`, `glow-tp`, `glow-exam`).
@@ -117,27 +131,31 @@ The color system uses dark streaming wall foundations complemented by WCAG-compl
 
 ## Layout
 
-Layouts adapt seamlessly between phone viewports and wide desktop displays.
+Layouts adapt seamlessly between phone viewports and wide desktop displays with an un-crowded, breathable mobile visual rhythm.
 
-- **Header Bar:** Sticky top glass bar (`glass-pill`) with 34-36px touch targets.
-- **Stream Carousel:** Horizontal snap-scrolling list (`snap-carousel`) with fixed card widths (`230px` mobile to `280px` desktop) and `content-visibility: auto`.
-- **Full Schedule Drawer:** Slide-out side panel (`max-w-xl`) with search filter bar and full schedule listing.
+- **Header Bar:** Sticky top glass bar (`glass-pill`) with 34-36px touch targets and generous mobile padding (`px-4 py-2.5`).
+- **Main Overview Rhythm:** Vertical section spacing (`space-y-4 sm:space-y-6`) creating distinct breathing room between notifications, hero sessions, and carousels.
+- **Hero Card:** Expanded mobile card padding (`p-5 sm:p-7`) with comfortable badge gaps (`gap-2.5`) and metadata row spacing.
+- **Stream Carousel:** Horizontal snap-scrolling list (`snap-carousel`) with wider mobile card widths (`255px` mobile to `290px` desktop), 20px card padding (`p-5`), and 16–20px card gaps (`gap-4 sm:gap-5`).
+- **Schedule Calendar Tab (`ScheduleCalendar.tsx`):** Inline two-mode calendar view (`max-w-4xl mx-auto`) replacing the former slide-out drawer. Daily agenda mode with search/filter toolbar and compact time-block session cards, monthly dot-grid mode with 7-column responsive day cells. Container padding (`px-3 sm:px-4`), bottom clearance (`pb-24`) above the floating nav.
 - **Admin Shell (`AdminLayout.tsx`):** Header bar with active tab pills (`Sessions`, `Notifications`, `Groups`, `Professors`, `Locations`), quick stats overview, action triggers, and logout pill control.
 
 ## Elevation & Depth
 
-Depth is established through frosted glass translucent layering (`backdrop-filter: blur(16px)`), combined with soft offset shadows (`0 10px 30px -10px rgba(0,0,0,0.5)`) and type-colored ambient radial glows.
+Depth is established through frosted glass translucent layering (`backdrop-filter: blur(16px)`), combined with soft offset shadows (`0 10px 30px -10px rgba(1, 25, 34, 0.6)`) and type-colored ambient radial glows.
 
 ### Shadow Vocabulary
-- **Card Ambient Shadow** (`box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5)`): Standard elevation at rest for session cards and modals.
+- **Card Ambient Shadow** (`box-shadow: 0 10px 30px -10px rgba(1, 25, 34, 0.6)`): Standard elevation at rest for session cards and modals.
 - **Lecture Glow** (`box-shadow: 0 0 35px -5px rgba(245, 158, 11, 0.25)`): Ambient glow border for lectures.
+- **TD Glow** (`box-shadow: 0 0 35px -5px rgba(20, 184, 166, 0.25)`): Ambient glow border for directed work sessions.
+- **TP Glow** (`box-shadow: 0 0 35px -5px rgba(139, 92, 246, 0.25)`): Ambient glow border for lab practical sessions.
 - **Exam Glow** (`box-shadow: 0 0 40px 0px rgba(239, 68, 68, 0.35)`): Intense glow boundary for exams.
-- **Modal Overlay Backdrop** (`backdrop-filter: blur(12px)`, `rgba(7, 7, 11, 0.75)`): Deep dimming backdrop for form modals and deletion alerts.
+- **Modal Overlay Backdrop** (`backdrop-filter: blur(12px)`, `rgba(1, 25, 34, 0.75)`): Deep dimming backdrop for form modals and deletion alerts.
 
 ### Named Rules
-**The Glass Depth Rule.** Surfaces use translucent backgrounds (`rgba(20, 20, 32, 0.85)`) over dark canvas rather than solid flat fills, creating optical depth behind sticky headers and floating bottom navigation.
+**The Glass Depth Rule.** Surfaces use translucent backgrounds (`rgba(2, 36, 49, 0.85)`) over dark canvas rather than solid flat fills, creating optical depth behind sticky headers and floating bottom navigation.
 
-**The Modal Focus Rule.** Modal dialogs (`SessionFormModal`, `DeleteConfirmModal`) use centered glass containers (`bg-[var(--bg-card)]`) with elevated 1px glass borders (`border-white/10`) and high z-index layering (`z-50`).
+**The Modal Focus Rule.** Modal dialogs (`SessionFormModal`, `DeleteConfirmModal`) use centered glass containers (`bg-[var(--bg-card)]`) with elevated 1px glass borders (`border-[var(--bg-glass-border)]`) and high z-index layering (`z-50`).
 
 ## Shapes
 
@@ -149,24 +167,32 @@ Depth is established through frosted glass translucent layering (`backdrop-filte
 
 ### Buttons
 - **Shape:** Rounded pill (`rounded-full`) or rounded rectangle (`rounded-xl`, 12px).
-- **Primary:** Background Amber-500 (`#f59e0b`), text black (`#000000`), font-mono extra-bold, min touch target 44px on mobile.
-- **Hover / Focus:** Scale transform (`scale-102`), border glow shift, and active scale down (`scale-98`).
+- **Primary:** Background Sky Aqua 500 (`#09b3f6`), text black (`#000000`), font-mono extra-bold, min touch target 44px on mobile.
+- **Hover / Focus:** Background Sky Aqua 400 (`#3ac2f8`), scale transform (`scale-102`), border glow shift, and active scale down (`scale-98`).
 
 ### Chips / Badges
 - **Style:** Theme-adaptive pill classes (`.pill-lecture`, `.pill-td`, `.pill-tp`, `.pill-exam`, `.pill-group`).
-- **State:** Selected filter tab uses full solid Amber-500 fill with black text; unselected tabs use card background with glass border.
+- **State:** Selected filter tab uses full solid Sky Aqua 500 (`#09b3f6`) fill with black text; unselected tabs use card background with glass border.
 
 ### Cards / Containers
 - **Corner Style:** `20px` radius (`glass-card`).
-- **Background:** `--bg-card` with 1px glass border (`--bg-glass-border`).
-- **Dedicated Priority Ring:** Cards matching the active user's chosen group display a subtle accent ring (`ring-1 ring-amber-500/40`).
+- **Background:** `--bg-card` (`#044862`) with 1px glass border (`--bg-glass-border`).
+- **Dedicated Priority Ring:** Cards matching the active user's chosen group display a subtle accent ring (`ring-1 ring-sky-aqua-500/40`).
 
 ### Navigation
-- **Floating Bottom Pill (`FloatingNav.jsx`):** Fixed bottom glass capsule bar housing section navigation (`Overview`, `Schedule`, `Groups`).
-- **Admin Tab Navigation (`AdminLayout.tsx`):** Glass pill bar with active tab high-contrast styling and icon badges.
+- **Floating Bottom Pill (`FloatingNav.tsx`):** Fixed bottom glass capsule bar housing section navigation (`Overview`, `Schedule`, `Groups`). Overview and Schedule are full inline tab views with active Sky Aqua pill styling (`bg-sky-aqua-500 text-black font-extrabold`); Groups opens a modal overlay.
+- **Admin Tab Navigation (`AdminLayout.tsx`):** Glass pill bar with active Sky Aqua tab styling and icon badges.
+
+### Schedule Calendar (`ScheduleCalendar.tsx`)
+- **View Toggle:** Segmented pill control (`rounded-full`) inside a `bg-[var(--bg-card)]` container with glass border. Two tab buttons using Sky Aqua 500 active fill; icons (`CalendarDays`, `Calendar`) left of label.
+- **Date Navigation Bar:** Centered date/month heading with `ChevronLeft`/`ChevronRight` arrow buttons (`glass-card`, `rounded-full`) and a "Today" jump pill (`bg-[var(--bg-card)]`, `rounded-full`, `text-xs`).
+- **Daily Time-Block Cards:** `glass-card` with `rounded-xl` (12px), compact padding (`p-3`), type glow (`glow-lecture`, `glow-td`, `glow-tp`, `glow-exam`). Row layout: left column (type pill + group badge + title + professor/room metadata), right column (monospace start/end time). Hover: `border-sky-aqua-500/40`.
+- **Monthly Grid Cells:** `bg-[var(--bg-card)]` with `rounded-lg` (8px), `border border-[var(--bg-glass-border)]`, min height 52px mobile / 64px desktop. Day number + up to 4 session-type colored dots (`w-1.5 h-1.5 rounded-full`). Today: `ring-2 ring-sky-aqua-500 ring-inset` with `bg-[var(--bg-card-hover)]`. Selected: `bg-sky-aqua-500 text-black`. Past days: `opacity-40`. Out-of-month: `opacity-20`. Tap navigates to daily view.
+- **Search & Filter Toolbar (daily only):** Search input with `Search` icon (`bg-[var(--bg-card)]`, `rounded-xl`, focus `border-sky-aqua-500/50`). Type filter pills using existing `pill-*` classes for active state, glass card background for inactive.
+- **Empty State:** Centered `CalendarOff` icon (50% opacity) with muted text.
 
 ### Admin Form Controls & Searchable Combobox (`SearchableCombobox.tsx`)
-- **Input Fields:** Semi-transparent glass inputs (`bg-white/5` dark, `bg-slate-100` light) with `rounded-xl` (12px) borders and focus ring (`ring-2 ring-amber-500/50`).
+- **Input Fields:** Semi-transparent glass inputs (`bg-[var(--bg-card-hover)]`) with `rounded-xl` (12px) borders and focus ring (`ring-2 ring-sky-aqua-500`).
 - **Searchable Combobox:** Floating options dropdown overlay (`max-h-60 overflow-y-auto`) with real-time filtering and an inline `+ Quick Create` action trigger button.
 
 ### Feedback Toasts (`ToastContainer.tsx`)
@@ -174,7 +200,7 @@ Depth is established through frosted glass translucent layering (`backdrop-filte
 - **Visual Coding:**
   - **Success:** Emerald border (`border-emerald-500/30`), emerald background glow (`bg-emerald-500/10`), checkmark icon.
   - **Error:** Red border (`border-red-500/30`), red background glow (`bg-red-500/10`), alert icon.
-  - **Info:** Amber border (`border-amber-500/30`), amber background glow (`bg-amber-500/10`), info icon.
+  - **Info:** Sky Aqua border (`border-sky-aqua-500/30`), Sky Aqua background glow (`bg-sky-aqua-500/10`), info icon.
 
 ## Do's and Don'ts
 
@@ -189,4 +215,5 @@ Depth is established through frosted glass translucent layering (`backdrop-filte
 - **Don't** perform sudden DOM state removal without exit keyframe choreography (e.g. use `animate-slideOutRight` for notification dismissals).
 - **Don't** add side-tab vertical bar indicators; use soft glass borders and type glows instead.
 - **Don't** perform direct silent deletions in the admin suite without user confirmation.
+
 

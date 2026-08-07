@@ -30,8 +30,8 @@ export default function NotificationBanner({ notifications, onDismiss }: Notific
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-3.5 pt-3 pb-1">
-      <div className="space-y-2">
+    <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-2">
+      <div className="space-y-2.5">
         {notifications.map((notif) => {
           const isExpanded = expandedId === notif.id;
           const isImportant = notif.isImportant;
@@ -40,7 +40,7 @@ export default function NotificationBanner({ notifications, onDismiss }: Notific
           return (
             <div
               key={notif.id}
-              className={`relative overflow-hidden rounded-xl glass-pill p-3 border transition-colors duration-300 ${
+              className={`relative overflow-hidden rounded-xl glass-pill p-3.5 sm:p-4 border transition-colors duration-300 ${
                 isDismissing ? 'animate-slideOutRight' : ''
               } ${
                 isImportant

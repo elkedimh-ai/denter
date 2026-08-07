@@ -108,7 +108,7 @@ export function ProfessorsSection({
         </div>
         <button
           onClick={() => openDialog()}
-          className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-black font-semibold rounded-xl hover:bg-amber-400 transition-colors active:scale-95 shadow-lg shadow-amber-500/20"
+          className="flex items-center gap-2 px-5 py-2.5 bg-sky-aqua-500 text-black font-semibold rounded-xl hover:bg-sky-aqua-400 transition-colors active:scale-95 shadow-lg shadow-sky-aqua-500/20"
         >
           <Plus className="w-4 h-4" />
           New Professor
@@ -125,7 +125,7 @@ export function ProfessorsSection({
           {professors.map(prof => {
             const count = getSessionCount(prof);
             return (
-              <div key={prof.id} className="glass-card p-5 flex flex-col hover:border-amber-500/30 transition-colors group relative">
+              <div key={prof.id} className="glass-card p-5 flex flex-col hover:border-sky-aqua-500/30 transition-colors group relative">
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="font-bold text-lg text-[var(--text-primary)]">{prof.name}</h3>
                   <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
@@ -230,7 +230,7 @@ export function ProfessorsSection({
                 value={formData.name}
                 onChange={e => setFormData({ ...formData, name: e.target.value })}
                 placeholder="e.g. Dr. Sarah Smith"
-                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-amber-500"
+                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-sky-aqua-500"
               />
             </div>
 
@@ -244,7 +244,7 @@ export function ProfessorsSection({
                 value={formData.department}
                 onChange={e => setFormData({ ...formData, department: e.target.value })}
                 placeholder="e.g. Prosthodontics"
-                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-amber-500"
+                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-sky-aqua-500"
               />
             </div>
 
@@ -257,7 +257,7 @@ export function ProfessorsSection({
                 value={formData.email}
                 onChange={e => setFormData({ ...formData, email: e.target.value })}
                 placeholder="sarah.smith@denter.edu"
-                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-amber-500"
+                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-sky-aqua-500"
               />
             </div>
 
@@ -270,7 +270,7 @@ export function ProfessorsSection({
                 value={formData.phone}
                 onChange={e => setFormData({ ...formData, phone: e.target.value })}
                 placeholder="+1 (555) 000-0000"
-                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-amber-500"
+                className="w-full bg-[var(--bg-card-hover)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-primary)] focus:outline-none focus:border-sky-aqua-500"
               />
             </div>
 
@@ -285,7 +285,7 @@ export function ProfessorsSection({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 text-black hover:bg-amber-400 transition-colors disabled:opacity-50 active:scale-95 flex items-center gap-2"
+                className="px-6 py-2.5 rounded-xl text-sm font-semibold bg-sky-aqua-500 text-black hover:bg-sky-aqua-400 transition-colors disabled:opacity-50 active:scale-95 flex items-center gap-2"
               >
                 {isSubmitting ? (
                   <>

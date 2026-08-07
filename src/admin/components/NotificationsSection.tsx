@@ -114,7 +114,7 @@ export function NotificationsSection({
         </div>
         <button
           onClick={() => openDialog()}
-          className="flex items-center justify-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-xl transition-colors shadow-lg shadow-amber-500/20"
+          className="flex items-center justify-center gap-2 px-4 py-2.5 bg-sky-aqua-500 hover:bg-sky-aqua-600 text-black font-semibold rounded-xl transition-colors shadow-lg shadow-sky-aqua-500/20"
         >
           <Plus className="w-4 h-4" />
           <span>New Notification</span>
