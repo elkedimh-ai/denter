@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { X, Clock, MapPin, User, BookOpen, CalendarPlus, CheckCircle2, Users } from 'lucide-react';
 import { getGroupBadgeLabel, getProfessorName, getLocationName } from '../data/mockSchedule';
 import { Session, SessionType } from '../types/schedule';
@@ -21,10 +21,15 @@ const getPillClass = (type: SessionType): string => {
 export default function SessionDetailModal({ session, onClose }: SessionDetailModalProps) {
   const [addedToCalendar, setAddedToCalendar] = useState<boolean>(false);
 
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
   // Body scroll lock and Escape key listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     if (session) {
       document.body.style.overflow = 'hidden';
@@ -36,7 +41,7 @@ export default function SessionDetailModal({ session, onClose }: SessionDetailMo
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [session, onClose]);
+  }, [session]);
 
   if (!session) return null;
 

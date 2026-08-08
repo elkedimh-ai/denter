@@ -1,10 +1,7 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { MOCK_SESSIONS, MOCK_NOTIFICATIONS, MOCK_GROUPS, MOCK_PROFESSORS, MOCK_LOCATIONS } from '../data/mockSchedule';
 import type { Session } from '../types/schedule';
 import type { SessionType, SessionStatus, NotificationType, RpcScheduleStreamItem } from '../types/supabase';
 import { cacheManager } from './cache';
-
-export { MOCK_SESSIONS, MOCK_NOTIFICATIONS, MOCK_GROUPS, MOCK_PROFESSORS, MOCK_LOCATIONS };
 
 // Parameter types for Auth actions
 export interface LoginParams {
@@ -119,37 +116,7 @@ async function invokeFunction<T = any>(
   }
 }
 
-/**
- * Helper to convert mock sessions into RpcScheduleStreamItem format (for offline demo mode).
- */
-export function getMockScheduleStream(groupCode?: string): RpcScheduleStreamItem[] {
-  let filtered: Session[] = MOCK_SESSIONS;
-  if (groupCode && groupCode !== 'all') {
-    filtered = MOCK_SESSIONS.filter(
-      (s: Session) => s.groups.includes(groupCode) || s.groups.includes('group-promo')
-    );
-  }
 
-  return filtered.map((s: Session) => ({
-    id: s.id,
-    code: s.code || `SES-${s.id}`,
-    title: s.title,
-    type: s.type,
-    start_time: s.startDateObj ? s.startDateObj.toISOString() : new Date().toISOString(),
-    end_time: s.startDateObj ? new Date(s.startDateObj.getTime() + 2 * 3600 * 1000).toISOString() : new Date().toISOString(),
-    description: s.description || null,
-    materials_needed: s.materialsNeeded || null,
-    status: s.status,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-    location_id: s.locationId || null,
-    location_name: s.location || null,
-    professor_id: s.professorId || null,
-    professor_name: s.professor || null,
-    professor_department: 'Dental Medicine',
-    groups: s.groups,
-  }));
-}
 
 export function rpcItemToSession(item: RpcScheduleStreamItem): Session {
   const startDate = item.start_time ? new Date(item.start_time) : undefined;

@@ -91,6 +91,10 @@ export default function App() {
     return { id: 'all-groups', name: 'All Groups' };
   });
 
+  useEffect(() => {
+    localStorage.setItem('denter_active_group:v1', JSON.stringify(activeGroup));
+  }, [activeGroup]);
+
   const [groups, setGroups] = useState<Group[]>([]);
 
   useEffect(() => {
@@ -107,10 +111,7 @@ export default function App() {
 
         setActiveGroup((prev) => {
           if (prev.id !== 'all-groups' && !fetchedGroups.some((g: Group) => g.id === prev.id)) {
-            const resetGroup = { id: 'all-groups', name: 'All Groups' };
-            localStorage.setItem('denter_active_group:v1', JSON.stringify(resetGroup));
-            localStorage.setItem('denter_active_group', JSON.stringify(resetGroup));
-            return resetGroup;
+            return { id: 'all-groups', name: 'All Groups' };
           }
           return prev;
         });
@@ -214,8 +215,6 @@ export default function App() {
       ? { id: 'all-groups', name: 'All Groups' }
       : group;
     setActiveGroup(sanitizedGroup);
-    localStorage.setItem('denter_active_group:v1', JSON.stringify(sanitizedGroup));
-    localStorage.setItem('denter_active_group', JSON.stringify(sanitizedGroup));
   }, []);
 
   // 6. Session Detail Modal State

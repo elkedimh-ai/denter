@@ -1,8 +1,10 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Session, SessionType } from '../types/schedule';
-import { getGroupBadgeLabel, getProfessorName, getLocationName } from '../data/mockSchedule';
+import { getProfessorName, getLocationName } from '../data/mockSchedule';
 import { api, rpcItemToSession } from '../services/api';
-import { ChevronLeft, ChevronRight, Calendar, CalendarDays, Search, User, MapPin, Users, CalendarOff } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar, CalendarDays, Search, CalendarOff } from 'lucide-react';
+import { SessionCard } from './SessionCard';
+import { MonthGrid } from './MonthGrid';
 
 export interface ScheduleCalendarProps {
   sessions?: Session[];
@@ -49,7 +51,6 @@ function getDaysInMonth(year: number, month: number): number {
 }
 
 function getFirstDayOfMonth(year: number, month: number): number {
-  // Returns 0=Mon, 1=Tue, ..., 6=Sun (ISO weekday)
   const day = new Date(year, month, 1).getDay();
   return day === 0 ? 6 : day - 1;
 }
@@ -85,7 +86,6 @@ export default function ScheduleCalendar({ sessions: initialSessions = [], activ
 
   const activeSessions = fetchedMonthSessions !== null ? fetchedMonthSessions : initialSessions;
 
-  // Navigate functions
   const handlePrev = () => {
     const newDate = new Date(selectedDate);
     if (viewMode === 'daily') {
@@ -108,26 +108,21 @@ export default function ScheduleCalendar({ sessions: initialSessions = [], activ
     setSelectedDate(newDate);
   };
 
-
   const setTodayDate = () => {
-      setSelectedDate(new Date());
-  }
+    setSelectedDate(new Date());
+  };
 
-  // Filtered sessions for Daily View
+  // Filtered sessions for Daily View (Single pass iteration)
   const dailySessions = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
     return activeSessions
-      .filter(s => s.startDateObj && isSameDay(s.startDateObj, selectedDate))
-      .filter(s => {
+      .filter((s) => {
+        if (!s.startDateObj || !isSameDay(s.startDateObj, selectedDate)) return false;
         if (selectedType !== 'all' && s.type !== selectedType) return false;
-        
-        if (searchTerm.trim() !== '') {
-          const term = searchTerm.toLowerCase();
+        if (term !== '') {
           const titleMatch = s.title.toLowerCase().includes(term);
-          const profName = getProfessorName(s);
-          const locName = getLocationName(s);
-          const profMatch = profName.toLowerCase().includes(term);
-          const locMatch = locName.toLowerCase().includes(term);
-          
+          const profMatch = getProfessorName(s).toLowerCase().includes(term);
+          const locMatch = getLocationName(s).toLowerCase().includes(term);
           return titleMatch || profMatch || locMatch;
         }
         return true;
@@ -135,29 +130,22 @@ export default function ScheduleCalendar({ sessions: initialSessions = [], activ
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
   }, [activeSessions, selectedDate, selectedType, searchTerm]);
 
-  // Derived properties for Monthly View
   const monthYearStr = selectedDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const dailyDateStr = selectedDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-  
+
   const daysInMonth = getDaysInMonth(currentYear, currentMonth);
   const firstDay = getFirstDayOfMonth(currentYear, currentMonth);
   const daysInPrevMonth = getDaysInMonth(currentYear, currentMonth - 1);
-  
-  const today = new Date();
 
-  // Create an array for the month grid
   const monthCells = useMemo(() => {
     const cells = [];
-    // Previous month days
     for (let i = 0; i < firstDay; i++) {
       const day = daysInPrevMonth - firstDay + i + 1;
       cells.push({ day, isCurrentMonth: false, date: new Date(currentYear, currentMonth - 1, day) });
     }
-    // Current month days
     for (let i = 1; i <= daysInMonth; i++) {
       cells.push({ day: i, isCurrentMonth: true, date: new Date(currentYear, currentMonth, i) });
     }
-    // Next month days (fill the rest of 6 rows, so 42 cells total)
     const totalCells = Math.ceil(cells.length / 7) * 7;
     const remaining = totalCells - cells.length;
     for (let i = 1; i <= remaining; i++) {
@@ -166,10 +154,9 @@ export default function ScheduleCalendar({ sessions: initialSessions = [], activ
     return cells;
   }, [currentYear, currentMonth, daysInPrevMonth, daysInMonth, firstDay]);
 
-  // Calculate session dots per day
   const sessionsByDate = useMemo(() => {
     const map = new Map<string, Set<SessionType>>();
-    activeSessions.forEach(s => {
+    activeSessions.forEach((s) => {
       if (s.startDateObj) {
         const key = `${s.startDateObj.getFullYear()}-${s.startDateObj.getMonth()}-${s.startDateObj.getDate()}`;
         if (!map.has(key)) {
@@ -254,6 +241,7 @@ export default function ScheduleCalendar({ sessions: initialSessions = [], activ
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
             <input
               type="text"
+              aria-label="Search sessions"
               placeholder="Search sessions..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -273,7 +261,7 @@ export default function ScheduleCalendar({ sessions: initialSessions = [], activ
             >
               All
             </button>
-            {(['lecture', 'td', 'tp', 'exam'] as SessionType[]).map(type => (
+            {(['lecture', 'td', 'tp', 'exam'] as SessionType[]).map((type) => (
               <button
                 key={type}
                 onClick={() => setSelectedType(type)}
@@ -295,51 +283,14 @@ export default function ScheduleCalendar({ sessions: initialSessions = [], activ
         {viewMode === 'daily' ? (
           <div className="space-y-2">
             {dailySessions.length > 0 ? (
-              dailySessions.map(session => (
-                <div
+              dailySessions.map((session) => (
+                <SessionCard
                   key={session.id}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => onSelectSession(session)}
-                  onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onSelectSession(session)}
-                  className={`glass-card rounded-xl p-3 flex flex-row items-center justify-between cursor-pointer hover:border-sky-aqua-500/40 transition-colors relative overflow-hidden ${getGlowClass(session.type)}`}
-                >
-                  <div className="flex flex-col flex-grow pr-3">
-                    <div className="flex items-center gap-1.5 mb-1.5 flex-wrap">
-                      <span className={`${getPillClass(session.type)} text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded`}>
-                        {session.typeLabel || session.type}
-                      </span>
-                      {session.groups && session.groups.length > 0 && (
-                        <span className="pill-group text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded flex items-center gap-1">
-                          <Users className="w-2.5 h-2.5" />
-                          {getGroupBadgeLabel(session.groups)}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="text-sm font-bold text-[var(--text-primary)] mb-1 leading-tight">
-                      {session.title}
-                    </h3>
-                    <div className="flex items-center gap-3 text-[11px] text-[var(--text-muted)] flex-wrap">
-                      <div className="flex items-center gap-1">
-                        <User className="w-3 h-3 text-amber-adaptive" />
-                        <span>{getProfessorName(session)}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-teal-adaptive" />
-                        <span>{getLocationName(session)}</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="flex flex-col items-end justify-center min-w-[60px]">
-                    <span className="text-base font-extrabold font-mono text-[var(--text-primary)] leading-none mb-1">
-                      {session.startTime}
-                    </span>
-                    <span className="text-[10px] font-mono text-[var(--text-muted)] leading-none">
-                      {session.endTime}
-                    </span>
-                  </div>
-                </div>
+                  session={session}
+                  onSelectSession={onSelectSession}
+                  getPillClass={getPillClass}
+                  getGlowClass={getGlowClass}
+                />
               ))
             ) : (
               <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
@@ -349,63 +300,16 @@ export default function ScheduleCalendar({ sessions: initialSessions = [], activ
             )}
           </div>
         ) : (
-          <div className="w-full">
-            <div className="grid grid-cols-7 gap-1 mb-2">
-              {WEEKDAYS.map(day => (
-                <div key={day} className="text-center text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--text-muted)] py-1">
-                  {day}
-                </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 gap-1">
-              {monthCells.map((cell, idx) => {
-                const dateKey = `${cell.date.getFullYear()}-${cell.date.getMonth()}-${cell.date.getDate()}`;
-                const typesPresent = sessionsByDate.get(dateKey) ? Array.from(sessionsByDate.get(dateKey)!).slice(0, 4) : [];
-                const isSelected = isSameDay(cell.date, selectedDate);
-                const isToday = isSameDay(cell.date, today);
-                const isPast = cell.date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
-
-                let bgClass = 'bg-[var(--bg-card)]';
-                let textClass = 'text-[var(--text-primary)]';
-                let borderClass = 'border border-[var(--bg-glass-border)]';
-                let opacityClass = 'opacity-100';
-
-                if (!cell.isCurrentMonth) {
-                  opacityClass = 'opacity-20';
-                } else if (isPast && !isSelected) {
-                  opacityClass = 'opacity-40';
-                }
-
-                if (isSelected) {
-                  bgClass = 'bg-sky-aqua-500';
-                  textClass = 'text-black';
-                  borderClass = 'border-transparent';
-                } else if (isToday) {
-                  borderClass = 'ring-2 ring-sky-aqua-500 ring-inset';
-                  bgClass = 'bg-[var(--bg-card-hover)]';
-                }
-
-                return (
-                  <button
-                    key={idx}
-                    onClick={() => {
-                      setSelectedDate(cell.date);
-                      setViewMode('daily');
-                    }}
-                    aria-label={cell.date.toLocaleDateString()}
-                    className={`min-h-[52px] sm:min-h-[64px] rounded-lg p-1 flex flex-col items-center pt-2 transition-colors ${bgClass} ${textClass} ${borderClass} ${opacityClass} hover:bg-[var(--bg-card-hover)] ${isSelected ? 'hover:bg-sky-aqua-400' : ''}`}
-                  >
-                    <span className="text-xs font-semibold">{cell.day}</span>
-                    <div className="flex gap-0.5 justify-center mt-1">
-                      {typesPresent.map(type => (
-                        <div key={type} className={`w-1.5 h-1.5 rounded-full ${getTypeDotClass(type)}`} />
-                      ))}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <MonthGrid
+            weekdays={WEEKDAYS}
+            monthCells={monthCells}
+            sessionsByDate={sessionsByDate}
+            selectedDate={selectedDate}
+            setSelectedDate={setSelectedDate}
+            setViewMode={setViewMode}
+            getTypeDotClass={getTypeDotClass}
+            isSameDay={isSameDay}
+          />
         )}
       </div>
     </div>
