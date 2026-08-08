@@ -219,7 +219,7 @@ export function GroupsSection({
                 readOnly
                 value={formData.id}
                 placeholder="Auto-generated"
-                className="w-full bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-muted)] cursor-not-allowed font-mono text-sm"
+                className="w-full bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-lg px-3 py-2 text-[var(--text-muted)] cursor-not-allowed font-sans text-sm"
               />
               <span className="text-xs text-[var(--text-muted)] mt-1">Used internally to link sessions.</span>
             </div>

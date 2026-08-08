@@ -119,7 +119,7 @@ function MixedCarousel({ sessions, activeGroup, onSelectSession }: MixedCarousel
           <button
             key={opt.id}
             onClick={() => setActiveFilter(opt.id)}
-            className={`px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold font-mono whitespace-nowrap transition-colors duration-200 min-h-[36px] flex items-center ${
+            className={`px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold font-sans whitespace-nowrap transition-colors duration-200 min-h-[36px] flex items-center ${
               activeFilter === opt.id
                 ? 'bg-sky-aqua-500 text-black font-extrabold shadow-md shadow-sky-aqua-500/20 scale-102'
                 : 'bg-[var(--bg-card)] text-[var(--text-secondary)] border border-[var(--bg-glass-border)] hover:border-sky-aqua-500/40 hover:text-[var(--text-primary)]'

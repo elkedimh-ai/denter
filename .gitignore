@@ -13,6 +13,8 @@ dist-ssr
 supabase/functions
 *.local
 .env
+.netlify
+.agents
 
 # Editor directories and files
 .vscode/*

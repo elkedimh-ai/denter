@@ -84,7 +84,7 @@ export const SessionExtraFields: React.FC<SessionExtraFieldsProps> = ({
           })}
         </div>
         {isAllGroupsSelected && (
-          <p className="text-xs text-[var(--text-muted)] mt-1 font-mono">
+          <p className="text-xs text-[var(--text-muted)] mt-1 font-sans">
             ℹ️ "All Groups" includes every academic group. Click "All Groups" to unselect and choose individual groups.
           </p>
         )}

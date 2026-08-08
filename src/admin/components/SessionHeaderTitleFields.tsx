@@ -48,7 +48,7 @@ export const SessionHeaderTitleFields: React.FC<SessionHeaderTitleFieldsProps> =
           type="text"
           readOnly
           value={code}
-          className="w-full bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl px-3.5 py-2.5 text-[var(--text-muted)] cursor-not-allowed font-mono text-sm"
+          className="w-full bg-[var(--bg-card)] border border-[var(--bg-glass-border)] rounded-xl px-3.5 py-2.5 text-[var(--text-muted)] cursor-not-allowed font-sans text-sm"
         />
         <span className="text-xs text-[var(--text-muted)] block">Collision-free SQL UUID generated automatically.</span>
       </div>

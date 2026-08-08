@@ -115,7 +115,7 @@ export default function FullScheduleDrawer({ isOpen, onClose, sessions, onSelect
               <button
                 key={type}
                 onClick={() => setSelectedType(type)}
-                className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-sans font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
                   selectedType === type
                     ? 'bg-sky-aqua-500 text-black font-bold'
                     : 'bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--bg-glass-border)]'

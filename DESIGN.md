@@ -40,12 +40,12 @@ typography:
     lineHeight: 1
     letterSpacing: "-0.02em"
   headline:
-    fontFamily: "'Plus Jakarta Sans', sans-serif"
+    fontFamily: "'Montserrat', sans-serif"
     fontSize: "1.25rem"
     fontWeight: 800
     lineHeight: 1.25
   body:
-    fontFamily: "'Plus Jakarta Sans', sans-serif"
+    fontFamily: "'Google Sans', sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.5
@@ -120,13 +120,14 @@ The color system uses deep Sky Aqua streaming wall foundations (`#011922` / `#02
 ## Typography
 
 **Display Font:** JetBrains Mono (monospace display for numerals, times, codes, and badges)
-**Body Font:** Plus Jakarta Sans (sans-serif for titles, headings, and descriptions)
+**Headline Font:** Montserrat (sans-serif for module titles and section headers)
+**Body Font:** Google Sans (sans-serif for body, titles, descriptions, and UI text)
 
 ### Hierarchy
 - **Display** (JetBrains Mono 900 Black, `clamp(1.875rem, 5vw, 3rem)`, line-height 1): Large session time numerals (`14:30`).
-- **Headline** (Plus Jakarta Sans 800 ExtraBold, `1.25rem`, line-height 1.25): Module titles and modal section headers.
-- **Title** (Plus Jakarta Sans 700 Bold, `1rem`, line-height 1.3): Card titles and search input text.
-- **Body** (Plus Jakarta Sans 400/500, `0.875rem`, line-height 1.5): Session descriptions and professor metadata.
+- **Headline** (Montserrat 800 ExtraBold, `1.25rem`, line-height 1.25): Module titles and modal section headers.
+- **Title** (Montserrat / Google Sans 700 Bold, `1rem`, line-height 1.3): Card titles and search input text.
+- **Body** (Google Sans 400/500, `0.875rem`, line-height 1.5): Session descriptions and professor metadata.
 - **Label** (JetBrains Mono 700 Bold, `0.625rem - 0.75rem`, uppercase, letter-spacing 0.05em): Session type badges, group badges, and countdown timer pills.
 
 ## Layout
@@ -167,7 +168,7 @@ Depth is established through frosted glass translucent layering (`backdrop-filte
 
 ### Buttons
 - **Shape:** Rounded pill (`rounded-full`) or rounded rectangle (`rounded-xl`, 12px).
-- **Primary:** Background Sky Aqua 500 (`#09b3f6`), text black (`#000000`), font-mono extra-bold, min touch target 44px on mobile.
+- **Primary:** Background Sky Aqua 500 (`#09b3f6`), text black (`#000000`), font-sans extra-bold, min touch target 44px on mobile.
 - **Hover / Focus:** Background Sky Aqua 400 (`#3ac2f8`), scale transform (`scale-102`), border glow shift, and active scale down (`scale-98`).
 
 ### Chips / Badges

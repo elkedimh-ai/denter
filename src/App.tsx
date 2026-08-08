@@ -335,7 +335,7 @@ export default function App() {
 
       {/* Footer */}
       <footer className="w-full max-w-6xl mx-auto px-4 py-8 mt-8 border-t border-[var(--bg-glass-border)] text-center text-xs text-[var(--text-muted)]">
-        <p className="font-mono">
+        <p className="font-sans font-medium">
           Denter • Dental School Promotion Hub
         </p>
         <p className="mt-1">

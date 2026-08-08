@@ -129,7 +129,7 @@ export default function SessionDetailModal({ session, onClose }: SessionDetailMo
         {/* Description / Objectives */}
         <div className="space-y-3 mb-5 text-xs text-[var(--text-secondary)] leading-relaxed">
           <div>
-            <h4 className="font-mono text-[10px] uppercase font-bold text-[var(--text-muted)] mb-1">Overview</h4>
+            <h4 className="font-sans text-[10px] uppercase font-bold text-[var(--text-muted)] mb-1">Overview</h4>
             <p>{session.description}</p>
           </div>
 
@@ -147,7 +147,7 @@ export default function SessionDetailModal({ session, onClose }: SessionDetailMo
         {/* Action Button */}
         <button
           onClick={handleAddToCalendar}
-          className={`w-full py-2.5 px-4 rounded-xl font-bold text-xs font-mono transition-all flex items-center justify-center gap-2 min-h-[44px] ${
+          className={`w-full py-2.5 px-4 rounded-xl font-bold text-xs font-sans transition-all flex items-center justify-center gap-2 min-h-[44px] ${
             addedToCalendar
               ? 'bg-emerald-500 text-black shadow-lg shadow-emerald-500/25'
               : 'bg-sky-aqua-500 hover:bg-sky-aqua-400 text-black shadow-lg shadow-sky-aqua-500/25 active:scale-98'

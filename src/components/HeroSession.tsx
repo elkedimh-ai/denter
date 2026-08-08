@@ -101,7 +101,7 @@ function HeroSession({ session, onSelectSession }: HeroSessionProps) {
       <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between mb-3 sm:mb-4">
         <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-sky-aqua-500 animate-ping"></span>
-          <h2 className="text-[11px] sm:text-xs font-mono uppercase tracking-wider text-amber-adaptive font-extrabold">
+          <h2 className="text-[11px] sm:text-xs font-sans uppercase tracking-wider text-amber-adaptive font-extrabold">
             Next Session for {groupLabel}
           </h2>
         </div>
